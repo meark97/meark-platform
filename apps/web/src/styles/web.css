@@ -40,13 +40,13 @@
   .wb-nav {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: 1.5rem;
     font-size: var(--mk-text-sm);
     color: var(--wb-muted);
   }
 
   .wb-nav a {
-    padding-block: 0.375rem;
+    padding-block: 0.5rem;
     transition: color var(--mk-dur-fast) var(--mk-ease);
   }
 
@@ -60,7 +60,7 @@
 
   /* --------------------------------------------------------------- hero */
   .wb-hero {
-    padding-top: 1.25rem;
+    padding-top: 1.5rem;
   }
 
   .wb-hero__band {
@@ -86,7 +86,7 @@
   }
 
   .wb-hero__meta {
-    margin-top: var(--mk-space-5);
+    margin-top: 1.5rem;
     font-size: 0.8125rem;
     color: var(--wb-muted);
   }
@@ -103,7 +103,7 @@
     grid-column: 10 / 12;
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--mk-space-5);
+    gap: 1.5rem;
   }
 
   .wb-list-label {
@@ -152,7 +152,7 @@
     align-items: end;
     justify-content: space-between;
     gap: var(--mk-space-6);
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.5rem;
   }
 
   .wb-sheet__head h2 {
@@ -171,7 +171,7 @@
   .wb-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.875rem;
+    gap: 1rem;
     font-size: 0.8125rem;
   }
 
@@ -203,8 +203,8 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--mk-space-3) var(--mk-space-5);
-    margin-bottom: 0.75rem;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
   }
 
   .wb-run__head h3 {
@@ -262,8 +262,8 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 0.15rem;
-    padding: 0.75rem;
+    gap: 0.5rem;
+    padding: 1rem;
     background: linear-gradient(
       to top,
       color-mix(in srgb, var(--mk-inverse-bg) 88%, transparent) 0%,
@@ -341,7 +341,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 1.25rem;
+    padding: 1.5rem;
     background: var(--mk-text);
     color: var(--mk-bg);
   }
@@ -376,7 +376,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     max-width: 20rem;
-    margin-top: 0.375rem;
+    margin-top: 0.5rem;
     font-size: 0.8125rem;
     color: var(--mk-text);
   }
@@ -458,7 +458,7 @@
 
   /* ---------------------------------------------------------- statement */
   .wb-statement {
-    margin-top: 6rem;
+    margin-top: 0;
     padding-inline: 0;
   }
 
@@ -474,7 +474,7 @@
     grid-row: 1 / 3;
     display: flex;
     align-items: flex-end;
-    padding: 1.25rem;
+    padding: 1.5rem;
     background: var(--mk-text);
     color: var(--mk-bg);
   }
@@ -493,7 +493,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 1.25rem;
+    padding: 1.5rem;
     background: var(--wb-surface);
   }
 
@@ -505,7 +505,7 @@
   }
 
   .wb-statement__count p {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
     font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--wb-muted);
@@ -530,7 +530,7 @@
     grid-row: 3;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    padding-block: 2.5rem;
+    padding-block: 1.5rem 0;
   }
 
   .wb-statement__text p {
@@ -559,7 +559,7 @@
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr);
     gap: 0.5rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     font-size: var(--mk-text-md);
     line-height: 1.4;
   }
@@ -579,8 +579,8 @@
   .wb-about__lists {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-    margin-top: 3.5rem;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
   }
 
   .wb-about__lists h3 {
@@ -591,7 +591,7 @@
   }
 
   .wb-about__lists ul {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
     padding: 0;
     list-style: none;
   }
@@ -601,7 +601,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    padding-block: 0.375rem;
+    padding-block: 0.5rem;
     font-size: 0.8125rem;
     line-height: 1.5;
   }
@@ -617,7 +617,7 @@
   }
 
   .wb-about__more {
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
     font-size: 0.8125rem;
     color: var(--wb-muted);
   }
@@ -630,13 +630,13 @@
 
   /* ------------------------------------------------------------ contact */
   .wb-contact {
-    margin-top: 6rem;
+    margin-top: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 4rem;
+    gap: 1.5rem;
     min-height: 56svh;
-    padding: 6rem var(--wb-pad) 2.5rem;
+    padding: 6rem var(--wb-pad) 3rem;
     background: var(--mk-accent);
     color: var(--mk-text-inverse);
   }
@@ -651,7 +651,7 @@
 
   .wb-contact__top p {
     max-width: 40ch;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     font-size: var(--mk-text-md);
     line-height: 1.6;
     color: var(--mk-text-inverse);
@@ -727,7 +727,7 @@
   .wb-footer {
     background: var(--mk-text);
     color: var(--mk-bg);
-    padding: 4rem var(--wb-pad) 1.5rem;
+    padding: 3rem var(--wb-pad) 1.5rem;
   }
 
   .wb-footer__logo {
@@ -753,7 +753,7 @@
   .wb-footer__nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 
   .wb-footer a:hover {
@@ -883,8 +883,8 @@
 
     .wb-about__lists {
       grid-template-columns: 1fr;
-      gap: 2rem;
-      margin-top: 2.5rem;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
     }
 
     .wb-about__lead {
@@ -948,7 +948,7 @@
     }
 
     .wb-run {
-      margin-top: 2.5rem;
+      margin-top: 3rem;
     }
 
     .wb-run__head {
@@ -1019,7 +1019,7 @@
     }
 
     .wb-statement {
-      margin-top: 6rem;
+      margin-top: 0;
       padding-inline: 0;
     }
 
@@ -1058,7 +1058,8 @@
       grid-column: 1 / 3;
       grid-row: 3;
       display: block;
-      padding-block: 1.25rem;
+      padding-block: 1.5rem 0;
+      padding-inline: var(--wb-pad);
     }
 
     .wb-statement__text p {
@@ -1072,9 +1073,9 @@
     }
 
     .wb-contact {
-      margin-top: 6rem;
+      margin-top: 0;
       min-height: 60svh;
-      padding: 4rem var(--wb-pad) 2rem;
+      padding: 3rem var(--wb-pad);
     }
 
     .wb-contact h2 {
@@ -1087,7 +1088,7 @@
 
     .wb-footer__bottom {
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1.5rem;
     }
   }
 
