@@ -52,6 +52,8 @@
   --text-hero: var(--mk-text-hero);
   --text-2xl: var(--mk-text-2xl);
   --text-3xl: var(--mk-text-3xl);
+  --text-poster: var(--mk-text-poster);
+  --text-wordmark: var(--mk-text-wordmark);
 
   /* 圆角 */
   --radius-xs: var(--mk-radius-xs);

@@ -70,8 +70,12 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 | `--mk-text-display` | `clamp(2.5rem, 6vw, 4.5rem)` | 通用展示标题（40–72px） |
 | `--mk-text-hero` | `clamp(1.75rem, 4.6vw, 3.75rem)` | hero 紧凑档（28–60px） |
 | `--mk-text-hero-full` | `clamp(1.75rem, 6vw, 4.5rem)` | hero 满档（28–72px） |
+| `--mk-text-poster` | 132px | 图形字；仅图形锚点，不进入正文阶梯（当前仅 web 宣言） |
+| `--mk-text-wordmark` | 180px | 图形字；仅图形锚点，不进入正文阶梯（当前仅 web 页脚） |
 
 行高：`tight 1.1` / `snug 1.35` / `base 1.65`。字距：display `-0.035em`、标题 `-0.02em`、标签 `0.14em`。
+
+132 / 180 是图形字，不属于正文/标题阶梯；其行高按图形档单独处理，不参与正文行高比较。
 
 ## 4. 间距 / 圆角 / 阴影 / 动效
 
@@ -128,7 +132,7 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 
 | 站点 | 角色 | 实际材质 | 前缀 |
 |---|---|---|---|
-| 主站 | 个人主页 / 作品联系表 | 纯色块 + 超大字号 + 截图；无圆角、无阴影 | `wb-` |
+| 主站 | 个人主页 / 作品联系表 | 纯色块 + 超大字号 + 截图；无圆角、无玻璃、无装饰渐变、无阴影；页宽上限 1440px | `wb-` |
 | 知识库 | 长文阅读 | 纸：浅底、黑字、打字机/书照片、细描边；无圆角 | `wk-` |
 | 积木库 | 工具台 | 黑 hero + 强调色演示台 + 无边框截图；抽屉玻璃遮罩 | `bl-` |
 | 后台 | 控制台 | 一档描边、低层级、密排；无营销装饰 | `ad-` |
@@ -171,7 +175,7 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 - 文字：`text-ink`、`text-ink-2`、`text-ink-3`、`text-ink-inverse`
 - 强调：`text-accent`、`bg-accent`、`bg-accent-soft`、`text-danger`
 - 字体：`font-sans`、`font-mono`
-- 字号：`text-micro / xs / sm / base / md / lg / xl / 2xl / 3xl / hero`
+- 字号：`text-micro / xs / sm / base / md / lg / xl / 2xl / 3xl / hero / poster / wordmark`
 - 圆角：`rounded-xs / sm / md / lg / xl`
 - 阴影：`shadow-1 / 2 / 3`
 - 缓动：`ease-mk`
