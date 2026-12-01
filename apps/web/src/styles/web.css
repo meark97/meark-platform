@@ -44,6 +44,7 @@
     gap: 1.5rem;
     font-size: var(--mk-text-sm);
     color: var(--wb-muted);
+    white-space: nowrap;
   }
 
   .wb-nav a {
@@ -871,7 +872,14 @@
     }
 
     .wb-hero__links {
-      display: none;
+      display: flex;
+      grid-column: 1 / 4;
+      grid-row: 4;
+      flex-direction: row;
+      justify-content: flex-start;
+      justify-self: start;
+      align-self: start;
+      gap: 1.5rem;
     }
 
     .wb-sheet__head {
@@ -886,7 +894,16 @@
     }
 
     .wb-about__facts {
-      display: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .wb-about__facts p {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0;
     }
 
     .wb-about__lists {
@@ -907,15 +924,11 @@
     }
 
     .wb-header__inner {
-      gap: 0.75rem;
+      gap: 1rem;
     }
 
     .wb-nav {
-      gap: 0.875rem;
-    }
-
-    .wb-nav__ext {
-      display: none;
+      gap: 1rem;
     }
 
     .wb-hero__band {
@@ -949,7 +962,7 @@
       flex-direction: row;
       justify-content: flex-start;
       align-self: flex-start;
-      gap: 1.25rem;
+      gap: 1.5rem;
     }
 
     .wb-sheet {
@@ -965,7 +978,7 @@
     }
 
     .wb-run__head p {
-      margin-top: 0.375rem;
+      margin-top: 0.5rem;
     }
 
     .wb-frame img,
@@ -1063,6 +1076,17 @@
     .wb-about {
       margin-top: 6rem;
       padding-bottom: 6rem;
+    }
+
+    .wb-about__facts {
+      display: block;
+    }
+
+    .wb-about__facts p {
+      display: grid;
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
     }
 
     .wb-contact {
