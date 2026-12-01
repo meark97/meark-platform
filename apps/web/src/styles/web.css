@@ -1,10 +1,13 @@
 @layer components {
   .wb-shell {
-    --wb-pad: 0.875rem;
+    --wb-pad: 1.5rem;
+    --wb-max: 90rem;
     --wb-ink: var(--mk-text);
     --wb-muted: var(--mk-text-2);
     --wb-surface: var(--mk-surface-2);
     position: relative;
+    max-width: var(--wb-max);
+    margin-inline: auto;
     min-height: 100dvh;
     overflow-x: clip;
   }
@@ -63,7 +66,7 @@
   .wb-hero__band {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0.875rem;
+    gap: 1.5rem;
     align-items: start;
     padding-inline: var(--wb-pad);
     margin-bottom: 6rem;
@@ -456,14 +459,14 @@
   /* ---------------------------------------------------------- statement */
   .wb-statement {
     margin-top: 6rem;
-    padding-inline: 0.5rem;
+    padding-inline: 0;
   }
 
   .wb-statement__grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: 38svh 38svh auto;
-    gap: 0.5rem;
+    gap: 1.5rem;
   }
 
   .wb-statement__slogan {
@@ -890,6 +893,10 @@
   }
 
   @media (max-width: 40rem) {
+    .wb-shell {
+      --wb-pad: 1rem;
+    }
+
     .wb-header__inner {
       gap: 0.75rem;
     }
@@ -1013,13 +1020,13 @@
 
     .wb-statement {
       margin-top: 6rem;
-      padding-inline: 0.375rem;
+      padding-inline: 0;
     }
 
     .wb-statement__grid {
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 46svh 46svh auto;
-      gap: 0.375rem;
+      gap: 1.5rem;
     }
 
     .wb-statement__slogan {
@@ -1067,7 +1074,7 @@
     .wb-contact {
       margin-top: 6rem;
       min-height: 60svh;
-      padding: 4rem 0.875rem 2rem;
+      padding: 4rem var(--wb-pad) 2rem;
     }
 
     .wb-contact h2 {
