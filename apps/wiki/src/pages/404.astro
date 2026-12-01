@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+
+Astro.response.status = 404;
+---
+
+<Base title="页面不存在" description="没有找到这篇笔记">
+  <header class="wk-index-head">
+    <h1>这篇笔记不在这里。</h1>
+    <p>链接可能过期，或者文章还没发布。回到 <a class="wk-text-link" href="/knowledge/">全部笔记</a> 找找看。</p>
+  </header>
+</Base>

@@ -1,0 +1,162 @@
+---
+import Base from "../layouts/Base.astro";
+import { noteCover } from "../lib/covers";
+import { SITE_NAME, categoryLabel, formatDate, publishedPosts } from "../lib/site";
+
+const posts = await publishedPosts(Astro.locals, 100);
+const categories = [...new Set(posts.map((post) => post.category))];
+const totalMinutes = posts.reduce((sum, post) => sum + post.readingMinutes, 0);
+const latest = posts[0];
+
+Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
+---
+
+<Base title={SITE_NAME}>
+  <section class="wk-mast" aria-label="知识库题图">
+    <div class="wk-mast__grid">
+      <figure class="wk-mast__type">
+        <img
+          src="/images/typewriter.jpg"
+          width="1600"
+          height="1000"
+          alt="一台老式打字机，上面夹着一张白纸"
+        />
+      </figure>
+      <figure class="wk-mast__book">
+        <img src="/images/book.jpg" width="1600" height="1000" alt="一本摊开的书，字迹虚化在光里" />
+      </figure>
+      <div class="wk-mast__count">
+        <strong>{posts.length}</strong>
+        <span>篇长笔记</span>
+      </div>
+      {
+        latest && (
+          <a class="wk-mast__latest" href={`/knowledge/${latest.category}/${latest.slug}/`}>
+            <strong>{latest.title}</strong>
+            <span class="wk-mast__latest-meta">
+              {formatDate(latest.publishedAt ?? latest.updatedAt)} · {latest.readingMinutes} 分钟
+            </span>
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="wk-intro">
+    <p class="wk-standfirst wk-reveal">
+      前端、AI 工具与写作方法的长期笔记。每篇都在后台编辑，保存即上线，正文不会在请求时重新解析。
+    </p>
+    <div class="wk-intro__main">
+      <h1>
+        <span class="wk-headline-line"><span>把学到的，</span></span>
+        <span class="wk-headline-line"><span>写成能查的笔记。</span></span>
+      </h1>
+      <div class="wk-actions">
+        <a class="wk-button" href="/knowledge/">翻开笔记</a>
+        <a
+          class="wk-text-link"
+          href="/knowledge/frontend/css-grid-sucha/"
+          data-wk-random
+          data-wk-hrefs={posts.map((post) => `/knowledge/${post.category}/${post.slug}/`).join("|")}
+        >
+          随便翻一篇 →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wk-notes">
+    <div class="wk-notes__intro wk-reveal">
+      <h2>最近写的</h2>
+      <p>按时间排，不按分类。三篇都写完了，不是占位。</p>
+      <a class="wk-text-link" href="/knowledge/">全部笔记 →</a>
+    </div>
+    <div class="wk-notes__list">
+      {
+        posts.slice(0, 6).map((post, index) => (
+          <a class="wk-note wk-reveal" href={`/knowledge/${post.category}/${post.slug}/`}>
+            <figure class="wk-note__cover">
+              <img
+                src={noteCover(post.slug)}
+                width="900"
+                height="1125"
+                alt={`《${post.title}》文章页预览`}
+                loading={index === 0 ? "eager" : "lazy"}
+              />
+            </figure>
+            <div class="wk-note__body">
+              <h3>{post.title}</h3>
+              <div class="wk-note__meta">
+                <span>{categoryLabel(post.category)}</span>
+                <span>{formatDate(post.publishedAt ?? post.updatedAt)}</span>
+                <span>{post.readingMinutes} 分钟</span>
+              </div>
+              <p>{post.description}</p>
+              <span class="wk-note__go">读这篇 →</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wk-cats">
+    <div class="wk-cats__inner">
+      <h2>按分类读</h2>
+      <div class="wk-cats__list">
+        {
+          categories.map((category) => (
+            <a class="wk-cat wk-reveal" href={`/knowledge/${category}/`}>
+              <span class="wk-cat__name">{categoryLabel(category)}</span>
+              <span class="wk-cat__count">{posts.filter((post) => post.category === category).length} 篇</span>
+              <span class="wk-cat__go">这一类的笔记 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wk-about">
+    <p class="wk-about__lead wk-reveal">
+      不追热点，只写已经想清楚的东西：前端、AI 工具、笔记方法。
+    </p>
+    <dl class="wk-about__facts wk-reveal">
+      <div>
+        <dt>内容</dt>
+        <dd>前端工程、AI 工具、通用方法</dd>
+      </div>
+      <div>
+        <dt>更新</dt>
+        <dd>不定期，写完就发</dd>
+      </div>
+      <div>
+        <dt>体量</dt>
+        <dd>{posts.length} 篇 · 约 {totalMinutes} 分钟</dd>
+      </div>
+      <div>
+        <dt>编辑</dt>
+        <dd>后台保存即上线</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wk-contact">
+    <div class="wk-contact__inner">
+      <p class="wk-contact__lead wk-reveal">有想让我写清楚的，发邮件。通常两天内回。</p>
+      <a class="wk-contact__mail" href="mailto:hi@meark.cn">hi@meark.cn</a>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  document.querySelectorAll("[data-wk-random]").forEach((link) => {
+    const hrefs = (link.getAttribute("data-wk-hrefs") || "").split("|").filter(Boolean);
+    if (hrefs.length < 2) return;
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      link.setAttribute("href", hrefs[Math.floor(Math.random() * hrefs.length)]);
+      link.click();
+    });
+  });
+</script>

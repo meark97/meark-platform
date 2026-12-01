@@ -1,0 +1,41 @@
+{
+  "name": "meark-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:admin": "yarn workspace @meark/admin dev",
+    "dev:api": "yarn workspace @meark/admin dev:api",
+    "build:admin": "yarn workspace @meark/admin build",
+    "typecheck": "yarn workspace @meark/admin typecheck",
+    "typecheck:all": "yarn workspace @meark/admin typecheck && yarn workspace @meark/web typecheck && yarn workspace @meark/wiki typecheck && yarn workspace @meark/blocks typecheck",
+    "db:migrate:local": "yarn workspace @meark/admin db:migrate:local",
+    "db:migrate:remote": "yarn workspace @meark/admin db:migrate:remote",
+    "db:seed:local": "yarn workspace @meark/admin seed:local",
+    "deploy:admin": "yarn workspace @meark/admin deploy",
+    "dev:wiki": "yarn workspace @meark/wiki dev",
+    "build:wiki": "yarn workspace @meark/wiki build",
+    "deploy:wiki": "yarn workspace @meark/wiki deploy",
+    "dev:web": "yarn workspace @meark/web dev",
+    "build:web": "yarn workspace @meark/web build",
+    "deploy:web": "yarn workspace @meark/web deploy",
+    "dev:blocks": "yarn workspace @meark/blocks dev",
+    "design:check": "node scripts/design-check.mjs",
+    "design:check:seo": "node scripts/design-check.mjs --seo",
+    "design:rebaseline": "node scripts/design-check.mjs --update-baseline",
+    "hooks:install": "node scripts/install-hooks.mjs",
+    "dev:blocks:api": "yarn workspace @meark/blocks dev:api",
+    "build:blocks": "yarn workspace @meark/blocks build",
+    "deploy:blocks": "yarn workspace @meark/blocks deploy",
+    "visual:update": "node scripts/visual-snapshot.mjs --update",
+    "visual:check": "node scripts/visual-snapshot.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "typescript": "5.9.3"
+  }
+}

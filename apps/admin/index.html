@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#08080a" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="MEARK 站群管理后台：文章、媒体、积木与站点一站管理。" />
+    <meta property="og:title" content="站群管理后台 · MEARK Console" />
+    <meta property="og:description" content="MEARK 站群管理后台：文章、媒体、积木与站点一站管理。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://admin.meark.cn/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>MEARK · 站群控制台</title>
+    <script>
+      (() => {
+        try {
+          const mode = localStorage.getItem("meark.theme");
+          if (mode === "light" || mode === "dark") {
+            document.documentElement.dataset.theme = mode;
+          }
+          const dark =
+            mode === "dark" ||
+            (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#08080a" : "#fbfbfc");
+        } catch {
+          /* 隐私模式下读不到存储，保持系统主题 */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

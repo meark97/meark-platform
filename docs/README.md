@@ -1,0 +1,57 @@
+# 文档索引
+
+本目录按 GitHub 仓库的常见组织方式拆分：根目录放入口与社区健康文件，`docs/` 放长期维护的技术文档；一篇文档只回答一类问题，避免 README 变成大杂烩。
+
+## 怎么读
+
+| 你是谁 / 要做什么 | 阅读顺序 |
+|---|---|
+| 第一次接触项目 | [README](../README.md) → [architecture](architecture.md) → [development](development.md) |
+| 要改后台或 API | [architecture](architecture.md) → [data-model](data-model.md) → [api](api.md) → [admin](admin.md) |
+| 要改视觉 | [design-system](design-system.md) → [ui-spec](ui-spec.md) → [theme-boundary](theme-boundary.md) |
+| 要改主站 / 知识库 / 积木库 | [web](web.md) / [wiki](wiki.md) / [blocks](blocks.md) |
+| 要部署或排障 | [deployment](deployment.md) → [auth](auth.md) → [development](development.md) |
+| 要复刻某个页面 | 对应站点文档的“页面结构 + 视觉规格 + 验收清单”三节 |
+
+## 状态图例
+
+文档头部或表格里的状态只有三种，含义固定：
+
+- **现状**：描述代码此刻的行为，允许被代码推翻；发现不一致先改文档或改代码。
+- **规范**：约束以后必须怎么写，不保证现网已全部满足；未满足项列在“已知偏差”。
+- **历史**：某次验收 / 决策的快照，不再随代码更新，只用于追溯。
+
+## 文档清单
+
+| 文档 | 状态 | 读者 | 回答什么 | 最后核对 |
+|---|---|---|---|---|
+| [architecture.md](architecture.md) | 现状 | 所有人 | 为什么是四个 Worker、共享 D1、写入时渲染；请求怎么流动 | 2026-11-30 |
+| [data-model.md](data-model.md) | 现状 | 后端 / 数据 | 六张表长什么样、JSON 字段怎么约定、迁移怎么加 | 2026-11-30 |
+| [api.md](api.md) | 现状 | 前后端 | 每个接口的入参、返回、错误码、鉴权头 | 2026-11-30 |
+| [auth.md](auth.md) | 现状 | 运维 / 后端 | GitHub OAuth 怎么走、会话怎么签、Access 还留了什么 | 2026-11-30 |
+| [deployment.md](deployment.md) | 现状 | 运维 | 资源 ID、变量、DNS 顺序、部署与回滚 | 2026-12-01 |
+| [development.md](development.md) | 现状 | 开发者 | 本地怎么起、命令做什么、质量闸门怎么过 | 2026-12-01 |
+| [admin.md](admin.md) | 现状 | 前端 / 设计 | 后台七个页面各有什么、交互与视觉规范 | 2026-12-01 |
+| [web.md](web.md) | 现状 | 前端 / 设计 | 主站页面顺序、资料字段、视觉与验收 | 2026-12-01 |
+| [wiki.md](wiki.md) | 现状 | 前端 / 设计 | 知识库路由、文章渲染、目录与相关阅读 | 2026-12-01 |
+| [blocks.md](blocks.md) | 现状 | 前端 / 设计 | 积木库数据、筛选、抽屉、组合与 demo 约定 | 2026-12-01 |
+| [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、四站材质、复刻清单 | 2026-12-01 |
+| [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-11-30 |
+| [theme-boundary.md](theme-boundary.md) | 规范 | 设计 / 前端 | 哪些必须四站统一、哪些可声明、怎么判违规 | 2026-12-01 |
+| [audit-2026-11-22.md](audit-2026-11-22.md) | 历史 | 设计 / 运维 | 2026-11-22 验收证据、11-30 后台重做与 12-01 公开站交互记录 | 2026-12-01 |
+
+根目录的社区健康文件：
+
+- [AI_CONTEXT.md](../AI_CONTEXT.md)：给外部 AI 的最小上下文包，先读这一份，再按任务读下面的文档。
+- [CONTRIBUTING.md](../CONTRIBUTING.md)：环境、分支、提交、质量闸门、设计改动流程。
+- [SECURITY.md](../SECURITY.md)：漏洞报告、密钥、部署侧安全清单、已知限制。
+- [CHANGELOG.md](../CHANGELOG.md)：按 Keep a Changelog 记录的变更。
+
+## 写作约定
+
+1. **一篇文档一个主题**：架构不抄表结构，API 不抄鉴权流程；用链接串起来。
+2. **先写现状，再写规范**：现状必须能被代码验证；规范另开文档或明确标注。
+3. **命令可复制**：按文档给出的工作目录直接执行；Wrangler 命令进 `apps/admin`，其余默认在仓库根目录。
+4. **数字带出处**：色值、字号、限额写具体值，并说明来自 `tokens.css`、`site.contract.json` 还是代码常量。
+5. **改完代码同步文档**：至少改对应文档与本表的“最后核对”；涉及跨端行为时同时改 [architecture](architecture.md)。
+6. **不把计划写成现状**：未上线的功能放进“未开始 / 已知限制”，不要用现在时描述。

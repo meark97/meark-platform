@@ -1,0 +1,22 @@
+name = "meark-web"
+main = "dist/_worker.js/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "meark"
+database_id = "18f260e2-095b-4bf1-b883-8d1266507360"
+migrations_dir = "../../packages/db/migrations"
+
+[[routes]]
+pattern = "meark.cn"
+custom_domain = true
+
+[[routes]]
+pattern = "www.meark.cn"
+custom_domain = true

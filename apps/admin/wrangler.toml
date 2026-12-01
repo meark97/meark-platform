@@ -1,0 +1,41 @@
+name = "meark-admin"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/", "/index.html", "/api/*", "/media/*", "/auth/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "meark"
+database_id = "18f260e2-095b-4bf1-b883-8d1266507360"
+migrations_dir = "../../packages/db/migrations"
+
+# R2 需先在 Cloudflare 控制台手动开通（需绑支付方式），开通后取消下面两行注释再重新部署
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "meark-media"
+
+[[routes]]
+pattern = "admin.meark.cn"
+custom_domain = true
+
+# R2 未开通期间媒体落在 KV；开通 R2 后加回 [[r2_buckets]]，代码会自动优先用 R2
+[[kv_namespaces]]
+binding = "MEDIA_KV"
+id = "3af71a26f60b4fecbb1c3fe362394f90"
+
+[vars]
+ALLOW_DEV_AUTH = "0"
+# Access 未启用；启用时在 Cloudflare 侧填真实白名单邮箱，不要把个人邮箱提交到公开仓库
+ADMIN_EMAILS = "admin@example.com"
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+PUBLIC_MEDIA_BASE = ""
+GITHUB_CLIENT_ID = "Ov23li3VXdxkICDNLehd"
+# 允许登录的 GitHub 用户名，逗号分隔
+GITHUB_ALLOWED_LOGIN = "meark97"

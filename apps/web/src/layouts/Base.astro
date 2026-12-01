@@ -1,0 +1,76 @@
+---
+import "@meark/design/tokens.css";
+import "@meark/design/base.css";
+import "@meark/design/recipes.css";
+import "../styles/web.css";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "../lib/profile";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const fullTitle = title === SITE_NAME ? `${SITE_NAME} · ${SITE_TAGLINE}` : `${title} · ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://meark.cn");
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content="https://meark.cn/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body id="top">
+    <a class="mk-skip" href="#main">跳到主内容</a>
+    <div class="wb-shell">
+      <header class="wb-header">
+        <div class="wb-header__inner">
+          <a class="wb-brand" href="/">MEARK</a>
+          <nav class="wb-nav" aria-label="主导航">
+            <a href="#sheet">作品</a>
+            <a href="#about">关于</a>
+            <a href="#contact">联系</a>
+            <a class="wb-nav__ext" href="https://github.com/meark97" target="_blank" rel="noopener">
+              GitHub
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="wb-footer">
+        <div class="wb-footer__inner">
+          <p class="wb-footer__logo">MEARK</p>
+          <div class="wb-footer__bottom">
+            <p>前端开发 · 河北唐山 · 2026</p>
+            <nav class="wb-footer__nav" aria-label="站群导航">
+              <a href="https://wiki.meark.cn/">知识库</a>
+              <a href="https://blocks.meark.cn/">积木库</a>
+              <a href="https://github.com/meark97" target="_blank" rel="noopener">GitHub</a>
+              <a href="mailto:hi@meark.cn">邮件</a>
+              <a href="#top">回到顶部</a>
+            </nav>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+# 构建产物带内容哈希，可永久缓存；HTML 不缓存由 Pages 默认处理
+/_astro/*
+  cache-control: public, max-age=31536000, immutable
+
+/images/*
+  cache-control: public, max-age=604800

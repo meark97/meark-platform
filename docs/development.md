@@ -1,0 +1,173 @@
+# 本地开发
+
+> 状态：现状 · 最后核对 2026-11-30
+> 命令默认在仓库根目录执行；Wrangler 相关命令需进 `apps/admin`，用该 workspace 的 4.166.0，避免根目录旧版。
+
+## 1. 环境
+
+| 项 | 要求 | 检查 |
+|---|---|---|
+| Node | ≥ 22（验证 22.23.2） | `node -v` |
+| Yarn | 1.22.22 | `yarn -v` |
+| Wrangler | 随 admin 依赖安装 4.166.0 | `(cd apps/admin && npx wrangler -v)` |
+| Chromium | 视觉回归用 | `npx playwright install chromium` |
+| Cloudflare 账号 | 仅部署需要 | `(cd apps/admin && npx wrangler whoami)` |
+
+不要用 npm / pnpm 混装；`yarn.lock` 是唯一锁文件。
+
+## 2. 第一次启动
+
+```bash
+yarn install
+yarn db:migrate:local
+yarn dev:api        # 终端 A：Worker 8787
+yarn dev:admin      # 终端 B：Vite 5174
+yarn db:seed:local  # 可选：导入 wiki 文章、blocks 积木、三站设置
+```
+
+- 打开 <http://localhost:5174>。
+- 本地 `apps/admin/.dev.vars` 提供 `ALLOW_DEV_AUTH=1`；登录卡填入任意邮箱即可进入。
+- 前端 `/api` 与 `/media/` 代理到 `http://127.0.0.1:8787`（`vite.config.ts`）。
+- 本地 D1 存在 `.wrangler/state`；清库：删 `apps/admin/.wrangler/state` 后重跑迁移与种子。
+
+## 3. 端口
+
+| 服务 | 端口 | 命令 |
+|---|---|---|
+| 后台前端 | 5174 | `yarn dev:admin` |
+| 后台 Worker | 8787 | `yarn dev:api` |
+| 主站 | 4321 | `yarn dev:web` |
+| 知识库 | 4321 | `yarn dev:wiki`（与主站冲突时加 `-- --port 4323`） |
+| 积木库前端 | 5180 | `yarn dev:blocks` |
+| 积木库 API | 8790 | `yarn dev:blocks:api` |
+
+主站与知识库都是 Astro，默认端口相同；同时开两个时：
+
+```bash
+yarn dev:wiki -- --port 4323
+```
+
+## 4. 命令
+
+| 命令 | 作用 | 备注 |
+|---|---|---|
+| `yarn dev:admin` | 后台 Vite | HMR |
+| `yarn dev:api` | admin Worker | 读写本地 D1 |
+| `yarn dev:web` / `dev:wiki` | Astro dev + Workers 模拟 | 读本地 D1 |
+| `yarn dev:blocks` / `dev:blocks:api` | 积木库前后端 | 5174 / 8790 |
+| `yarn build:*` | 四端构建到 `dist/` | admin 先 typecheck |
+| `yarn typecheck` | 只检查后台 | 前端 + Worker 两套配置 |
+| `yarn typecheck:all` | 四端全量 | 提交前建议 |
+| `yarn db:migrate:local` | 本地迁移 | 幂等 |
+| `yarn db:migrate:remote` | 线上迁移 | 需登录 |
+| `yarn db:seed:local` | 本地种子 | 要求 8787 在跑 |
+| `yarn design:check` | 设计边界 30 项 | 阻断 |
+| `yarn design:check:seo` | 追加线上 SEO | 提示 |
+| `yarn design:rebaseline` | 重写字面量基线 | 确认后使用 |
+| `yarn visual:update` | 重写 16 张基线 | 需 Chromium |
+| `yarn visual:check` | 比对基线 | 阈值 0.02% |
+| `yarn hooks:install` | 安装 pre-commit | 跑 `design:check` |
+
+## 5. 本地数据
+
+### 迁移
+
+`packages/db/migrations/*.sql` 由 `wrangler d1 migrations apply meark --local` 顺序执行；已应用的记录在 D1 的 `d1_migrations` 表里，不要手改。
+
+### 种子
+
+`apps/admin/scripts/seed-local.ts`：
+
+- 通过 `http://127.0.0.1:8787` 调后台 API，需要 Worker 在跑，并用 `x-meark-dev-email` 模拟管理员。
+- 文章读取 `../meark-wiki/src/content/knowledge/**` 的 frontmatter + Markdown；按 `slug` 判断新增 / 更新。
+- 积木读取 `../meark-blocks/effects/*/meta.json` 与 `prompt.md`；按 `(site, slug)` upsert。
+- 设置写入三站默认键；只写 `site_name`、`tagline`、`description`、`contact_email`、`footer_note`。
+- 幂等：重复跑不会产生重复行；不会删除源目录里已移除的条目（需要手动删）。
+
+### 媒体
+
+- 本地 KV 也在 `.wrangler/state`，重启不丢；清库会一起清。
+- `/media/<key>` 由 Worker 直出；前端代理只代理 `/media/`（带斜杠），避免误伤 SPA 路由 `/media`。
+
+## 6. 质量闸门做什么
+
+### `design:check`（V-01–V-10，30 项）
+
+| 检查 | 内容 |
+|---|---|
+| V-01 | 四份 `site.contract.json` 存在、字段齐全、枚举值合法 |
+| V-02 | 值域：强调色数量、字体、圆角、密度、页头项数、SEO 字段 |
+| V-03 | 字面量 ratchet：新增 hex / px / 字体家族 / 时长会红，已有基线只能减 |
+| V-04 | 组件尺寸：按钮高度 28/36/44、输入框、卡片、表格行 |
+| V-05 | 对比度：正文 / 次级 / 弱化 / 强调在亮暗两套都 ≥ 4.5:1；五个底色校验 |
+| V-06 | SEO：title / description 长度、canonical、OG（线上模式才查） |
+| V-07 | 例外额度 ≤3、≤90 天、必须写理由与复查日 |
+| V-08 | 组件前缀：`mk-` 共享、`wb-` / `wk-` / `bl-` / `ad-` 各站专属，禁止串用 |
+| V-09 | 性能记账：`perfBudget` 的 target / measured 分离，measured 必须有样本与日期 |
+| V-10 | 积木 demo 双主题：画布与 `--mk-accent-2` 在亮暗下一致 |
+
+`--update-baseline` 会重写字面量基线；只在确认“新增值符合令牌”时用，不要用它掩盖违规。
+
+### `visual:check`
+
+- 用 Chromium 截 4 站 × 1440/375 × 暗/亮 = 16 张，和 `docs/visual-baseline/` 比对。
+- 差异超过 0.02% 判红，输出 `.visual-diff/*.png` 热力图。
+- 动态内容（时间、随机）应在截图前固定；首屏有意的改动在部署后用 `visual:update` 重建线上基线并复测，基线与代码分开提交。未部署的本地界面不要用 `visual:check` 验收。
+
+### pre-commit
+
+`yarn hooks:install` 写入 `.git/hooks/pre-commit`，提交前跑 `design:check`；失败会阻止提交。紧急绕过用 `git commit --no-verify`，但 CI 仍会查。
+
+### CI
+
+`.github/workflows/design-check.yml`：push / PR 到 main 时 `yarn install --frozen-lockfile` → `design:check`；线上 SEO 只输出提示。CI 不跑视觉回归（需要浏览器与线上环境）。
+
+## 7. 常见问题
+
+**登录卡一直不消失**
+本地确认 `dev:api` 在跑、`.dev.vars` 有 `ALLOW_DEV_AUTH=1`；浏览器 Application 里删 `mk_session` 后重试。线上检查 `SESSION_SECRET` 是否设置。
+
+**`/api` 404 或代理到 HTML**
+Vite 代理只匹配 `/api`；确认访问的是 5174 而不是 8787 的静态服务。Worker 端 `run_worker_first` 必须包含 `/api/*`。
+
+**`/media` 页面打不开**
+代理规则是 `"/media/"`（带斜杠），SPA 路由 `/media` 不应被代理。若改了代理，注意这条。
+
+**D1 表不存在 / 空数据**
+本地跑 `yarn db:migrate:local`；线上跑 `yarn db:migrate:remote`。四个 `wrangler.toml` 的 `database_id` 必须一致。
+
+**种子报 401 / 403**
+种子走 8787，必须带 `x-meark-dev-email`；确认 `ALLOW_DEV_AUTH=1`。写请求还要 `x-meark-request: admin`（脚本已带）。
+
+**端口占用**
+`lsof -i :5174` 找到进程；Astro 用 `-- --port 4323` 换端口。不要同时开两个 Astro 默认端口。
+
+**构建时 `nodejs_compat` 报错**
+确认 `compatibility_date = "2026-11-01"` 与 `compatibility_flags = ["nodejs_compat"]` 没被改动；Node 版本 ≥22。
+
+**视觉检查大量红**
+先看 `docs/.visual-diff/` 热力图；字体没加载、暗色模式没切换、线上内容变化都会造成整片差异。确认原因后再决定改代码还是更新基线。
+
+## 8. 加页面 / 加端
+
+### Astro 站加页面
+
+1. 在 `apps/<site>/src/pages/` 建 `.astro`，复用 `Base.astro`。
+2. 数据从 `Astro.locals.runtime.env.DB` 走 `packages/db` 查询；不要在页面里写 SQL。
+3. 设置 `cache-control`（公开页 300 秒）；`Astro.response.status` 默认 200，404 用 `rewrite("/404")`。
+4. 新组件前缀用站点前缀（`wb-` / `wk-`）；尺寸与颜色只用令牌。
+5. 更新对应站点文档与 `site.contract.json` 的 `pages` / `headerNavItems`。
+
+### React 端加页面
+
+1. 路由加在 `App.tsx` / `main.tsx`；页面放 `src/pages/`。
+2. 数据走 `src/lib/api.ts`，不要组件内直接 fetch。
+3. 列表页复用 `Table` / `Empty` / `Skeleton`；表单复用 `Field` / `Input` / `Select`。
+4. 写操作加确认（`confirmAction`）与 toast；失败文案给下一步。
+5. 更新 [admin.md](admin.md) 或 [blocks.md](blocks.md) 的路由表。
+
+## 9. 文档维护
+
+- 改命令、端口、表、接口、视觉规则时，同步改对应文档与 [docs/README](README.md) 的“最后核对”。
+- 新增文档先在索引登记状态（现状 / 规范 / 历史），再写正文。
+- 不把计划写成现状；未上线内容进“未开始 / 已知限制”。

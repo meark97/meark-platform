@@ -1,0 +1,416 @@
+---
+import Base from "../layouts/Base.astro";
+import { loadHome, SITE_DESCRIPTION, SITE_NAME } from "../lib/profile";
+
+const { hero, skillGroups, nowCards, timeline, works, likeTags, likePhotos, contact } =
+  await loadHome(Astro.locals);
+
+const email = contact?.label ?? "hi@meark.cn";
+const emailNote = contact?.value.note ?? "想聊聊工作，或推荐一首歌。";
+const heroPhoto = hero.photo || "/images/img-338.webp";
+const heroPhotoAlt = hero.photoAlt || "海边，想看一次海";
+
+const blockFrames = [
+  { title: "Bento 网格", file: "block-01.jpg" },
+  { title: "数据卡片", file: "block-02.jpg" },
+  { title: "玻璃拟态", file: "block-03.jpg" },
+  { title: "渐变流动背景", file: "block-04.jpg" },
+  { title: "悬停预览", file: "block-05.jpg" },
+  { title: "光斑跟随卡片", file: "block-06.jpg" },
+  { title: "惯性拖拽", file: "block-07.jpg" },
+  { title: "磁吸按钮", file: "block-08.jpg" },
+  { title: "瀑布流布局", file: "block-09.jpg" },
+  { title: "噪点纹理", file: "block-10.jpg" },
+  { title: "噪声波浪背景", file: "block-11.jpg" },
+  { title: "数字增长", file: "block-12.jpg" },
+  { title: "粒子跟随", file: "block-13.jpg" },
+  { title: "滚动视差", file: "block-14.jpg" },
+  { title: "分段控件", file: "block-15.jpg" },
+  { title: "骨架屏", file: "block-16.jpg" },
+  { title: "粘性侧栏", file: "block-17.jpg" },
+  { title: "标签输入", file: "block-18.jpg" },
+  { title: "文字逐行入场", file: "block-19.jpg" },
+  { title: "Toast 队列", file: "block-20.jpg" },
+];
+
+const workFiles: Record<string, string> = {
+  "meark-blocks": "work-blocks.jpg",
+  "meark-wiki": "work-wiki.jpg",
+};
+
+const siteFrames = [
+  { title: "meark.cn", note: "主站", file: "work-web.jpg", href: "/" },
+  ...works
+    .filter((work) => workFiles[work.label])
+    .map((work) => ({
+      title: work.label,
+      note: work.value.host,
+      file: workFiles[work.label],
+      href: work.value.url,
+    })),
+];
+
+const nowFocus = nowCards
+  .filter((card) => card.label !== "当前状态")
+  .flatMap((card) =>
+    card.value.items.map((item) => ({ group: card.label, name: item.name, meta: item.meta })),
+  );
+const skillItems = skillGroups.flatMap((group) =>
+  group.value.items.map((item) => ({ group: group.label, name: item.name })),
+);
+const likeText = likeTags.map((tag) => tag.label).join("、");
+
+Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
+---
+
+<Base title={SITE_NAME} description={SITE_DESCRIPTION}>
+  <section class="wb-hero" aria-labelledby="wb-hero-title">
+    <div class="wb-hero__band">
+      <div class="wb-hero__claim">
+        <h1 id="wb-hero-title" class="wb-reveal">
+          {hero.display}<br />{hero.displayTail}
+        </h1>
+        <p class="wb-hero__meta">{hero.city} · 前端开发 · 设计系统</p>
+        <p>{hero.body}</p>
+      </div>
+
+      <div class="wb-hero__lists">
+        <div>
+          <p class="wb-list-label">在做</p>
+          <ul>
+            {nowFocus.slice(0, 3).map((item) => <li>{item.name}</li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="wb-list-label">工具</p>
+          <ul>
+            {skillItems.slice(0, 3).map((item) => <li>{item.name}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <nav class="wb-hero__links" aria-label="联系方式">
+        <a href="https://github.com/meark97" target="_blank" rel="noopener">GitHub</a>
+        <a href={`mailto:${email}`}>写邮件</a>
+      </nav>
+    </div>
+
+    <section class="wb-sheet" id="sheet" aria-labelledby="wb-sheet-title">
+      <div class="wb-sheet__head">
+        <div>
+          <h2 id="wb-sheet-title">做过的东西</h2>
+          <p>按项目排，不按时间。点开是线上站点。</p>
+        </div>
+        <div class="wb-filters" role="group" aria-label="筛选作品">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="site" aria-pressed="false">站点</button>
+          <button type="button" data-filter="block" aria-pressed="false">积木</button>
+          <button type="button" data-filter="like" aria-pressed="false">喜欢</button>
+        </div>
+      </div>
+
+      <div class="wb-run" data-kind="site">
+        <div class="wb-run__head">
+          <h3>站点矩阵</h3>
+          <p>三个入口，一个 monorepo，一套设计变量。</p>
+        </div>
+        <div class="wb-run__frames">
+          {siteFrames.map((frame) => (
+            <a
+              class="wb-frame wb-frame--site"
+              href={frame.href}
+              target={frame.href.startsWith("http") ? "_blank" : undefined}
+              rel={frame.href.startsWith("http") ? "noopener" : undefined}
+            >
+              <span class="wb-frame__media">
+                <img
+                  src={`/images/sheet/${frame.file}`}
+                  alt={`${frame.title} 页面截图`}
+                  width="1440"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="wb-frame__overlay" aria-hidden="true">
+                  <strong>{frame.title}</strong>
+                  <small>站点 · {frame.note}</small>
+                </span>
+              </span>
+              <span class="wb-frame__caption">
+                {frame.title}
+                <small>{frame.note}</small>
+              </span>
+            </a>
+          ))}
+          <a
+            class="wb-frame wb-frame--text"
+            href="https://github.com/meark97"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>GitHub</span>
+            <small>源码、实验和其余站点</small>
+          </a>
+        </div>
+      </div>
+
+      <div class="wb-run" data-kind="block">
+        <div class="wb-run__head">
+          <h3>积木库</h3>
+          <p>二十块可复用的前端积木，每一块都带一份可执行的规格。</p>
+        </div>
+        <div class="wb-run__frames wb-run__frames--dense">
+          {blockFrames.map((frame, index) => (
+            <a
+              class="wb-frame"
+              href="https://blocks.meark.cn/"
+              target="_blank"
+              rel="noopener"
+              aria-label={`${frame.title}，在积木库查看`}
+            >
+              <span class="wb-frame__media">
+                <img
+                  src={`/images/sheet/${frame.file}`}
+                  alt={`${frame.title} 积木预览`}
+                  width="710"
+                  height="444"
+                  loading={index < 6 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <span class="wb-frame__overlay" aria-hidden="true">
+                  <strong>{frame.title}</strong>
+                  <small>积木</small>
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {likePhotos.length > 0 && (
+        <div class="wb-run" data-kind="like">
+          <div class="wb-run__head">
+            <h3>喜欢</h3>
+            <p>{likeText || "攒起来的东西，也是我的一部分。"}</p>
+          </div>
+          <div class="wb-run__frames">
+            {likePhotos.map((photo) => (
+              <figure class="wb-frame wb-frame--like">
+                <img
+                  src={photo.value.img}
+                  alt={photo.label}
+                  width="1200"
+                  height="1500"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption class="wb-frame__caption">{photo.value.caption || photo.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <p class="wb-empty" data-filter-empty hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="m8 16 3-3 2.5 2.5L17 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>这一类还没有收进来。</span>
+        <button type="button" data-filter-reset>看全部</button>
+      </p>
+    </section>
+  </section>
+
+  <section class="wb-statement" id="statement" aria-labelledby="wb-statement-title">
+    <h2 id="wb-statement-title" class="wb-sr-only">关于这套站点</h2>
+    <div class="wb-statement__grid">
+      <div class="wb-statement__slogan wb-reveal">
+        <h2>一套变量，<br />三个站。</h2>
+      </div>
+      <div class="wb-statement__count wb-reveal">
+        <span>1</span>
+        <p>个 monorepo<br />共用一个后台</p>
+      </div>
+      <figure class="wb-statement__photo wb-reveal">
+        <img src={heroPhoto} alt={heroPhotoAlt} loading="lazy" decoding="async" />
+      </figure>
+      <div class="wb-statement__text wb-reveal">
+        <p>
+          {hero.body}
+          平时喜欢{likeText || "咖啡、海、书和打字机"}。网站不是作品集的外壳，是我把喜欢的东西收在一起的方式。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wb-about" id="about" aria-labelledby="wb-about-title">
+    <h2 id="wb-about-title" class="wb-sr-only">关于</h2>
+    <div class="wb-about__grid">
+      <div class="wb-about__facts wb-reveal">
+        <p><span>在</span>{hero.city}</p>
+        <p><span>做</span>前端 · 设计系统</p>
+        <p><span>现在</span>meark.cn 重构</p>
+      </div>
+      <div class="wb-about__body">
+        <p class="wb-about__lead wb-reveal">
+          先定设计变量，再写页面。能抽成配方的，不留在单个站里。
+        </p>
+        <div class="wb-about__lists">
+          <div class="wb-reveal">
+            <h3>做过</h3>
+            <ul>
+              {timeline.map((entry) => (
+                <li>
+                  <span>{entry.value.title}</span>
+                  <small>{entry.label}</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="wb-reveal">
+            <h3>现在</h3>
+            <ul>
+              {nowFocus.map((item) => (
+                <li>
+                  <span>{item.name}</span>
+                  <small>{item.meta}</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="wb-reveal">
+            <h3>工具</h3>
+            <ul>
+              {skillItems.map((item) => (
+                <li>
+                  <span>{item.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p class="wb-about__more wb-reveal">
+          其余源码和实验在 <a href="https://github.com/meark97" target="_blank" rel="noopener">GitHub</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wb-contact" id="contact" aria-labelledby="wb-contact-title">
+    <div class="wb-contact__top">
+      <h2 id="wb-contact-title" class="wb-reveal">写封邮件。</h2>
+      <p class="wb-reveal">{emailNote}</p>
+    </div>
+    <div class="wb-contact__actions wb-reveal">
+      <a class="wb-contact__mail" href={`mailto:${email}`}>{email}</a>
+      <button class="wb-contact__copy" type="button" data-copy-email={email}>
+        复制邮箱
+      </button>
+    </div>
+    <div class="wb-toast" data-wb-toast role="status" aria-live="polite" hidden></div>
+  </section>
+</Base>
+
+<script>
+  document.documentElement.classList.add("wb-js");
+
+  const images = document.querySelectorAll<HTMLImageElement>("img");
+  images.forEach((image) => {
+    const ready = () => image.classList.add("mk-img-ready");
+    if (image.complete) ready();
+    else {
+      image.addEventListener("load", ready, { once: true });
+      image.addEventListener("error", ready, { once: true });
+    }
+  });
+
+  const reveals = document.querySelectorAll(".wb-reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("wb-in");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.15 },
+    );
+    reveals.forEach((element) => observer.observe(element));
+    setTimeout(() => reveals.forEach((element) => element.classList.add("wb-in")), 1600);
+  } else {
+    reveals.forEach((element) => element.classList.add("wb-in"));
+  }
+
+  const filters = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+  const runs = Array.from(document.querySelectorAll<HTMLElement>(".wb-run"));
+  const empty = document.querySelector<HTMLElement>("[data-filter-empty]");
+
+  function applyFilter(filter: string): void {
+    let visible = 0;
+    filters.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.filter === filter)));
+    runs.forEach((run) => {
+      const show = filter === "all" || run.dataset.kind === filter;
+      run.hidden = !show;
+      if (!show) return;
+      visible += 1;
+      run.classList.remove("wb-run--enter");
+      void run.offsetWidth;
+      run.classList.add("wb-run--enter");
+    });
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  filters.forEach((button) => {
+    button.addEventListener("click", () => applyFilter(button.dataset.filter ?? "all"));
+  });
+  document.querySelector("[data-filter-reset]")?.addEventListener("click", () => applyFilter("all"));
+
+  const toast = document.querySelector<HTMLElement>("[data-wb-toast]");
+  let toastTimer: number | undefined;
+
+  function showToast(message: string): void {
+    if (!toast) return;
+    window.clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toast.classList.remove("wb-toast--in");
+    void toast.offsetWidth;
+    toast.classList.add("wb-toast--in");
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+      toast.textContent = "";
+    }, 2200);
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.insetBlockStart = "0";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      try {
+        return document.execCommand("copy");
+      } finally {
+        field.remove();
+      }
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-email]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const email = button.dataset.copyEmail ?? "";
+      if (!email) return;
+      const ok = await copyText(email);
+      showToast(ok ? "邮箱已复制" : "复制失败，请手动选择邮箱");
+    });
+  });
+</script>

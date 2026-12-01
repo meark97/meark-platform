@@ -1,0 +1,91 @@
+{
+  "web": {
+    "apps/web/src/styles/web.css|560px": 1,
+    "apps/web/src/styles/web.css|14px": 1,
+    "apps/web/src/styles/web.css|64px": 2,
+    "apps/web/src/styles/web.css|128px": 1,
+    "apps/web/src/styles/web.css|40px": 1,
+    "apps/web/src/styles/web.css|72px": 2,
+    "apps/web/src/styles/web.css|280px": 1,
+    "apps/web/src/styles/web.css|32px": 1,
+    "apps/web/src/styles/web.css|30px": 1,
+    "apps/web/src/styles/web.css|42px": 1,
+    "apps/web/src/styles/web.css|56px": 1,
+    "apps/web/src/styles/web.css|96px": 1,
+    "apps/web/src/styles/web.css|3px": 1,
+    "apps/web/src/styles/web.css|132px": 1,
+    "apps/web/src/styles/web.css|190px": 1,
+    "apps/web/src/styles/web.css|112px": 1,
+    "apps/web/src/styles/web.css|640px": 2,
+    "apps/web/src/styles/web.css|960px": 1,
+    "apps/web/src/styles/web.css|320px": 1
+  },
+  "web#control": {
+    "apps/web/src/styles/web.css|height 560px": 1,
+    "apps/web/src/styles/web.css|height 3px": 1,
+    "apps/web/src/styles/web.css|height 190px": 1
+  },
+  "wiki": {
+    "apps/wiki/src/styles/wiki.css|420px": 1,
+    "apps/wiki/src/styles/wiki.css|12px": 1,
+    "apps/wiki/src/styles/wiki.css|40px": 1,
+    "apps/wiki/src/styles/wiki.css|68px": 1,
+    "apps/wiki/src/styles/wiki.css|280px": 1,
+    "apps/wiki/src/styles/wiki.css|220px": 1,
+    "apps/wiki/src/styles/wiki.css|30px": 1,
+    "apps/wiki/src/styles/wiki.css|44px": 1,
+    "apps/wiki/src/styles/wiki.css|24px": 1,
+    "apps/wiki/src/styles/wiki.css|640px": 1,
+    "apps/wiki/src/styles/wiki.css|900px": 1
+  },
+  "wiki#control": {
+    "apps/wiki/src/styles/wiki.css|height 420px": 1
+  },
+  "blocks": {
+    "apps/blocks/src/App.tsx|560px": 1,
+    "apps/blocks/src/App.tsx|220px": 1,
+    "apps/blocks/src/components/BlockCard.tsx|200px": 1,
+    "apps/blocks/src/components/BlockDrawer.tsx|680px": 1,
+    "apps/blocks/src/components/BlockDrawer.tsx|480px": 1,
+    "apps/blocks/src/components/BlockDrawer.tsx|320px": 1,
+    "apps/blocks/src/components/BlockDrawer.tsx|360px": 1,
+    "apps/blocks/src/components/ComposerPanel.tsx|900px": 1,
+    "apps/blocks/src/components/ComposerPanel.tsx|340px": 1,
+    "apps/blocks/src/components/ComposerPanel.tsx|240px": 1,
+    "apps/blocks/src/lib/composer.ts|375px": 1,
+    "apps/blocks/src/styles.css|24px": 1,
+    "apps/blocks/src/styles.css|16px": 1,
+    "apps/blocks/src/styles.css|8px": 2,
+    "apps/blocks/src/styles.css|999px": 1
+  },
+  "blocks#control": {
+    "apps/blocks/src/styles.css|height 8px": 1
+  },
+  "admin": {
+    "apps/admin/src/App.tsx|420px": 1,
+    "apps/admin/src/components/Shell.tsx|244px": 2,
+    "apps/admin/src/components/Shell.tsx|56px": 2,
+    "apps/admin/src/components/Shell.tsx|11px": 3,
+    "apps/admin/src/components/Shell.tsx|1240px": 1,
+    "apps/admin/src/components/ui/index.tsx|360px": 1,
+    "apps/admin/src/pages/Blocks.tsx|140px": 1,
+    "apps/admin/src/pages/Blocks.tsx|320px": 1,
+    "apps/admin/src/pages/Media.tsx|11px": 1,
+    "apps/admin/src/pages/PostEditor.tsx|72px": 1,
+    "apps/admin/src/pages/PostEditor.tsx|560px": 2,
+    "apps/admin/src/pages/PostEditor.tsx|13px": 1,
+    "apps/admin/src/pages/Posts.tsx|200px": 1,
+    "apps/admin/src/pages/Posts.tsx|150px": 1,
+    "apps/admin/src/pages/Posts.tsx|130px": 1,
+    "apps/admin/src/pages/Posts.tsx|360px": 1,
+    "apps/admin/src/pages/Profile.tsx|11px": 3,
+    "apps/admin/src/pages/Profile.tsx|260px": 1,
+    "apps/admin/src/pages/Profile.tsx|300px": 1,
+    "apps/admin/src/pages/Settings.tsx|11px": 1,
+    "apps/admin/src/pages/Settings.tsx|90px": 1,
+    "apps/admin/src/styles.css|420px": 1
+  },
+  "admin#control": {
+    "apps/admin/src/styles.css|height 420px": 1
+  }
+}
