@@ -226,10 +226,18 @@
     gap: 0.5rem;
   }
 
+  .wb-run[data-kind="site"] .wb-run__frames,
+  .wb-run[data-kind="like"] .wb-run__frames {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
   .wb-run__frames--dense {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--mk-space-4);
+    gap: 1.5rem;
     align-items: start;
   }
 
@@ -320,22 +328,19 @@
     animation: wb-shimmer 1.4s linear infinite;
   }
 
-  .wb-frame--site img,
+  .wb-frame--site,
   .wb-frame--text {
-    width: 20rem;
-    height: 12.5rem;
+    width: 100%;
   }
 
   .wb-frame--site .wb-frame__media {
-    width: 20rem;
+    width: 100%;
   }
 
   .wb-frame--site img {
-    height: 12.5rem;
-  }
-
-  .wb-frame--site {
-    width: 20rem;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
 
   .wb-frame--text {
@@ -361,13 +366,14 @@
   }
 
   .wb-frame--like {
-    flex: 1 1 0;
+    width: 100%;
     min-width: 0;
   }
 
   .wb-frame--like img {
     width: 100%;
-    height: 12.5rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
   }
 
@@ -391,7 +397,7 @@
   .wb-frame--site .wb-frame__caption,
   .wb-frame--like figcaption {
     display: block;
-    max-width: 20rem;
+    max-width: 100%;
   }
 
   .wb-frame--site .wb-frame__caption small {
@@ -964,17 +970,18 @@
 
     .wb-frame img,
     .wb-frame--like img {
-      height: 7rem;
-    }
-
-    .wb-frame--like {
-      flex: 1 1 46%;
+      height: auto;
     }
 
     .wb-run__frames--dense {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
+      gap: 1.5rem;
+    }
+
+    .wb-run[data-kind="site"] .wb-run__frames,
+    .wb-run[data-kind="like"] .wb-run__frames {
+      grid-template-columns: 1fr 1fr;
     }
 
     .wb-run__frames--dense .wb-frame {
@@ -987,22 +994,13 @@
       aspect-ratio: 710 / 444;
     }
 
-    .wb-frame--site,
-    .wb-frame--text {
-      width: calc(50% - 0.25rem);
-    }
-
     .wb-frame--site .wb-frame__media {
       width: 100%;
     }
 
-    .wb-frame--text {
-      height: 10rem;
-    }
-
     .wb-frame--site img {
       width: 100%;
-      height: 10rem;
+      height: auto;
     }
 
     .wb-frame--text span {
