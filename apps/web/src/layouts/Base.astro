@@ -3,14 +3,16 @@ import "@meark/design/tokens.css";
 import "@meark/design/base.css";
 import "@meark/design/recipes.css";
 import "../styles/web.css";
+import AmbientBackground from "../components/AmbientBackground.astro";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "../lib/profile";
 
 interface Props {
   title: string;
   description?: string;
+  email?: string;
 }
 
-const { title, description = SITE_DESCRIPTION } = Astro.props;
+const { title, description = SITE_DESCRIPTION, email = "hi@meark.cn" } = Astro.props;
 const fullTitle = title === SITE_NAME ? `${SITE_NAME} · ${SITE_TAGLINE}` : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://meark.cn");
 ---
@@ -37,40 +39,128 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://meark.cn");
   </head>
   <body id="top">
     <a class="mk-skip" href="#main">跳到主内容</a>
-    <div class="wb-shell">
-      <header class="wb-header">
-        <div class="wb-header__inner">
-          <a class="wb-brand" href="/">MEARK</a>
+    <AmbientBackground />
+    <div class="wb-stage" data-wb-stage>
+      <div class="wb-shell">
+        <header class="wb-top">
+          <a class="wb-top__brand" href="/">meark.cn</a>
           <nav class="wb-nav" aria-label="主导航">
-            <a href="#sheet">作品</a>
-            <a href="#about">关于</a>
-            <a href="#contact">联系</a>
-            <a class="wb-nav__ext" href="https://github.com/meark97" target="_blank" rel="noopener">
-              GitHub
-            </a>
+            <a href="/#works">作品</a>
+            <a href="/#now">最近</a>
+            <a href="/#about">关于</a>
+            <a href={`mailto:${email}`}>联系</a>
           </nav>
-        </div>
-      </header>
+        </header>
 
-      <main id="main">
-        <slot />
-      </main>
+        <main id="main">
+          <slot />
+        </main>
 
-      <footer class="wb-footer">
-        <div class="wb-footer__inner">
-          <p class="wb-footer__logo">MEARK</p>
-          <div class="wb-footer__bottom">
-            <p>前端开发 · 河北唐山 · 2026</p>
-            <nav class="wb-footer__nav" aria-label="站群导航">
-              <a href="https://wiki.meark.cn/">知识库</a>
-              <a href="https://blocks.meark.cn/">积木库</a>
-              <a href="https://github.com/meark97" target="_blank" rel="noopener">GitHub</a>
-              <a href="mailto:hi@meark.cn">邮件</a>
-              <a href="#top">回到顶部</a>
-            </nav>
-          </div>
-        </div>
-      </footer>
+        <footer class="wb-foot">
+          <span>© 2026 meark.cn</span>
+          <span class="wb-foot__links">
+            <a href={`mailto:${email}`}>Email</a>
+            <a href="https://github.com/meark97" target="_blank" rel="noopener">GitHub</a>
+          </span>
+        </footer>
+      </div>
     </div>
+
+    <script>
+      if (typeof window !== "undefined" && typeof document !== "undefined") {
+        const stage = document.querySelector<HTMLElement>("[data-wb-stage]");
+        const shell = document.querySelector<HTMLElement>(".wb-shell");
+
+        if (stage && shell) {
+          const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+          const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+          // 1.5° 是硬上限；实际只取 30%，避免长页面底部出现明显斜切。
+          const tiltLimit = 1.5;
+          const tiltRestraint = 0.3;
+          const clamp = (value: number): number =>
+            Math.max(-tiltLimit, Math.min(tiltLimit, value));
+
+          let frameId = 0;
+          let targetX = 0;
+          let targetY = 0;
+          let currentX = 0;
+          let currentY = 0;
+
+          const render = (): void => {
+            currentX += (targetX - currentX) * 0.11;
+            currentY += (targetY - currentY) * 0.11;
+
+            const settled =
+              targetX === 0 &&
+              targetY === 0 &&
+              Math.abs(currentX) < 0.01 &&
+              Math.abs(currentY) < 0.01;
+
+            if (settled) {
+              shell.style.setProperty("--wb-tilt-x", "0deg");
+              shell.style.setProperty("--wb-tilt-y", "0deg");
+              stage.removeAttribute("data-wb-tilt");
+              frameId = 0;
+              return;
+            }
+
+            shell.style.setProperty("--wb-tilt-x", `${currentX.toFixed(3)}deg`);
+            shell.style.setProperty("--wb-tilt-y", `${currentY.toFixed(3)}deg`);
+            frameId = window.requestAnimationFrame(render);
+          };
+
+          const start = (): void => {
+            stage.dataset.wbTilt = "on";
+            if (!frameId) frameId = window.requestAnimationFrame(render);
+          };
+
+          const reset = (): void => {
+            targetX = 0;
+            targetY = 0;
+            start();
+          };
+
+          const onPointerMove = (event: PointerEvent): void => {
+            if (event.pointerType !== "mouse" || !finePointer.matches || reduceMotion.matches) return;
+            const x = (event.clientX / window.innerWidth - 0.5) * 2;
+            const y = (event.clientY / window.innerHeight - 0.5) * 2;
+            targetX = clamp(-y * tiltLimit) * tiltRestraint;
+            targetY = clamp(x * tiltLimit) * tiltRestraint;
+            start();
+          };
+
+          const clearTilt = (): void => {
+            targetX = 0;
+            targetY = 0;
+            currentX = 0;
+            currentY = 0;
+            if (frameId) {
+              window.cancelAnimationFrame(frameId);
+              frameId = 0;
+            }
+            shell.style.setProperty("--wb-tilt-x", "0deg");
+            shell.style.setProperty("--wb-tilt-y", "0deg");
+            stage.removeAttribute("data-wb-tilt");
+          };
+
+          const syncPreference = (): void => {
+            clearTilt();
+            if (finePointer.matches && !reduceMotion.matches) {
+              window.addEventListener("pointermove", onPointerMove, { passive: true });
+              document.documentElement.addEventListener("pointerleave", reset);
+              window.addEventListener("blur", reset);
+            } else {
+              window.removeEventListener("pointermove", onPointerMove);
+              document.documentElement.removeEventListener("pointerleave", reset);
+              window.removeEventListener("blur", reset);
+            }
+          };
+
+          finePointer.addEventListener("change", syncPreference);
+          reduceMotion.addEventListener("change", syncPreference);
+          syncPreference();
+        }
+      }
+    </script>
   </body>
 </html>
