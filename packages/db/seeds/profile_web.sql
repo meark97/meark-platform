@@ -1,0 +1,63 @@
+-- 主站资料种子：可重复执行（按 site+section+key 唯一索引覆盖）
+INSERT OR REPLACE INTO profile_entries (site, section, key, label, value_json, sort_order, visible, updated_at)
+VALUES
+  ('web', 'hero', 'main', 'Meark',
+   '{"lead":"MEARK · 人物面板","display":"做前端","displayTail":"把喜欢的东西攒成站点。","body":"河北唐山，一年多的前端开发。现在把 meark.cn 下的主站、知识库、积木库收进同一套皮肤，逐个迁到 Astro + Cloudflare 全栈架构上。","city":"河北 · 唐山","avatar":"M","photo":"/images/img-338.jpg","photoAlt":"海边，想看一次海"}',
+   1, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'skills', 'frontend', '前端开发',
+   '{"items":[{"name":"HTML / CSS","level":75},{"name":"JavaScript","level":65},{"name":"React / TypeScript","level":55},{"name":"Git 协作","level":60}]}',
+   1, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'skills', 'tools', '工具与折腾',
+   '{"items":[{"name":"自建服务","level":50},{"name":"NAS 折腾","level":55},{"name":"音乐播放器","level":40}]}',
+   2, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'now', 'state', '当前状态',
+   '{"items":[{"name":"方向","meta":"前端开发"},{"name":"进行中","meta":"meark 网站系"},{"name":"坐标","meta":"河北 · 唐山"}]}',
+   1, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'now', 'doing', '近期在做',
+   '{"items":[{"name":"完善 meark 网站系","meta":"进行中"},{"name":"前端技术与作品沉淀","meta":"进行中"}]}',
+   2, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'now', 'plan', '中期计划',
+   '{"items":[{"name":"NAS 自建","meta":"计划中"},{"name":"音乐站 audio","meta":"计划中"},{"name":"视频站 video","meta":"计划中"}]}',
+   3, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'timeline', 'y2024', '2025',
+   '{"title":"前端开发 · 一年实战","desc":"从第一个 HTML 页面到独立交付业务页面与组件，一路自己折腾过来。"}',
+   1, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'timeline', 'y2025', '2025',
+   '{"title":"个人站点 · meark 网站系","desc":"域名 meark.cn，从 GitHub Pages 静态站一路改到 v3，几个子站各自一套皮。"}',
+   2, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'timeline', 'y2026', '2026',
+   '{"title":"全栈重构 · Astro + Cloudflare","desc":"三个站点收进一个 monorepo，共用设计令牌与同一个后台，内容统一落在 D1。"}',
+   3, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'works', 'blocks', 'meark-blocks',
+   '{"desc":"前端交互效果积木库，20 块可复用的效果与规格，正在按统一设计重写为 React 版本。","url":"https://blocks.meark.cn","host":"blocks.meark.cn"}',
+   1, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'works', 'wiki', 'meark-wiki',
+   '{"desc":"个人知识库，Astro 5 服务端输出，内容来自 D1，后台保存即上线。","url":"https://wiki.meark.cn","host":"wiki.meark.cn"}',
+   2, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'works', 'github', 'GitHub',
+   '{"desc":"其余实验项目、个人站点与源码都放在这里。","url":"https://github.com/meark97","host":"github.com/meark97"}',
+   3, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'likes', 'tag-coffee', '咖啡', '{"kind":"tag"}', 1, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'likes', 'tag-sea', '海边', '{"kind":"tag"}', 2, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'likes', 'tag-typewriter', '打字机', '{"kind":"tag"}', 3, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'likes', 'tag-books', '书', '{"kind":"tag"}', 4, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'likes', 'tag-huangshan', '黄山', '{"kind":"tag"}', 5, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'likes', 'photo-huangshan', '黄山',
+   '{"kind":"photo","img":"/images/img-473.jpg","caption":"黄山 · 雾海长存"}',
+   6, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'likes', 'photo-books', '书',
+   '{"kind":"photo","img":"/images/obj-24.jpg","caption":"书 · 随时翻几页"}',
+   7, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'likes', 'photo-typewriter', '打字机',
+   '{"kind":"photo","img":"/images/obj-486.jpg","caption":"打字机 · 写作的工具"}',
+   8, 1, '2026-11-22T00:00:00.000Z'),
+
+  ('web', 'contact', 'mail', 'hi@meark.cn',
+   '{"note":"想聊聊工作，或推荐一首歌。"}',
+   1, 1, '2026-11-22T00:00:00.000Z');

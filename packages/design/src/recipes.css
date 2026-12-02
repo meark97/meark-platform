@@ -1,0 +1,483 @@
+@layer components {
+
+/* ==========================================================================
+   @meark/design · recipes
+   框架无关的组件配方：Astro / Vue / React 都能直接吃。
+   命名统一 mk- 前缀，样式全部走 tokens，不写死颜色。
+   ========================================================================== */
+
+/* ---------- 卡片 ---------- */
+
+.mk-card {
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-lg);
+  padding: var(--mk-space-6);
+}
+
+.mk-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.mk-card--hover {
+  transition:
+    border-color var(--mk-dur-base) var(--mk-ease),
+    background var(--mk-dur-base) var(--mk-ease),
+    transform var(--mk-dur-base) var(--mk-ease);
+}
+
+.mk-card--hover:hover {
+  border-color: var(--mk-line-strong);
+  background: var(--mk-surface-2);
+  transform: translateY(-2px);
+}
+
+/* ---------- 按钮 ---------- */
+
+.mk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mk-space-2);
+  height: var(--mk-control-md);
+  padding-inline: var(--mk-space-4);
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-sm);
+  background: transparent;
+  color: var(--mk-text-2);
+  font-size: var(--mk-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background var(--mk-dur-fast) var(--mk-ease),
+    border-color var(--mk-dur-fast) var(--mk-ease),
+    color var(--mk-dur-fast) var(--mk-ease);
+}
+
+.mk-btn:hover {
+  color: var(--mk-text);
+  border-color: var(--mk-line-strong);
+  background: var(--mk-surface-2);
+}
+
+.mk-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.mk-btn--primary {
+  background: var(--mk-text);
+  border-color: var(--mk-text);
+  color: var(--mk-text-inverse);
+}
+
+.mk-btn--primary:hover {
+  background: var(--mk-text-2);
+  border-color: var(--mk-text-2);
+  color: var(--mk-text-inverse);
+}
+
+.mk-btn--accent {
+  background: var(--mk-accent-soft);
+  border-color: var(--mk-accent-line);
+  color: var(--mk-accent);
+}
+
+.mk-btn--accent:hover {
+  background: color-mix(in srgb, var(--mk-accent) 18%, transparent);
+  color: var(--mk-accent);
+}
+
+.mk-btn--danger {
+  border-color: color-mix(in srgb, var(--mk-danger) 32%, transparent);
+  color: var(--mk-danger);
+}
+
+.mk-btn--danger:hover {
+  background: var(--mk-danger-soft);
+  border-color: color-mix(in srgb, var(--mk-danger) 50%, transparent);
+  color: var(--mk-danger);
+}
+
+.mk-btn--ghost {
+  border-color: transparent;
+}
+
+.mk-btn--ghost:hover {
+  background: var(--mk-surface-2);
+}
+
+.mk-btn--sm {
+  height: var(--mk-control-sm);
+  padding-inline: var(--mk-space-3);
+  font-size: var(--mk-text-xs);
+}
+
+.mk-btn--lg {
+  height: var(--mk-control-lg);
+  padding-inline: var(--mk-space-6);
+  font-size: var(--mk-text-base);
+}
+
+.mk-btn--icon {
+  width: var(--mk-control-md);
+  padding: 0;
+}
+
+.mk-btn--icon.mk-btn--sm {
+  width: var(--mk-control-sm);
+}
+
+/* ---------- 表单 ---------- */
+
+.mk-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mk-space-2);
+}
+
+.mk-label {
+  font-family: var(--mk-font-mono);
+  font-size: var(--mk-text-xs);
+  letter-spacing: var(--mk-tracking-label);
+  text-transform: uppercase;
+  color: var(--mk-text-3);
+}
+
+.mk-input,
+.mk-textarea,
+.mk-select {
+  width: 100%;
+  min-height: var(--mk-control-md);
+  padding: var(--mk-space-2) var(--mk-space-3);
+  background: var(--mk-surface-2);
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-sm);
+  color: var(--mk-text);
+  font-size: var(--mk-text-sm);
+  line-height: 1.5;
+  transition:
+    border-color var(--mk-dur-fast) var(--mk-ease),
+    background var(--mk-dur-fast) var(--mk-ease);
+}
+
+.mk-input::placeholder,
+.mk-textarea::placeholder {
+  color: var(--mk-text-3);
+}
+
+.mk-input:hover,
+.mk-textarea:hover,
+.mk-select:hover {
+  border-color: var(--mk-line-strong);
+}
+
+.mk-input:focus,
+.mk-textarea:focus,
+.mk-select:focus {
+  outline: none;
+  border-color: var(--mk-accent-line);
+  box-shadow: 0 0 0 3px var(--mk-accent-soft);
+}
+
+.mk-textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: var(--mk-font-mono);
+  font-size: var(--mk-text-sm);
+  line-height: 1.7;
+}
+
+.mk-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a8a95' fill='none' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.mk-hint {
+  font-size: var(--mk-text-xs);
+  color: var(--mk-text-3);
+}
+
+.mk-error {
+  font-size: var(--mk-text-xs);
+  color: var(--mk-danger);
+}
+
+/* ---------- 徽标 ---------- */
+
+.mk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mk-space-1);
+  height: var(--mk-space-6);
+  padding-inline: var(--mk-space-2);
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-surface-2);
+  color: var(--mk-text-2);
+  font-family: var(--mk-font-mono);
+  font-size: var(--mk-text-micro);
+  letter-spacing: 0.04em;
+}
+
+.mk-badge--accent {
+  border-color: var(--mk-accent-line);
+  background: var(--mk-accent-soft);
+  color: var(--mk-accent);
+}
+
+.mk-badge--success {
+  border-color: color-mix(in srgb, var(--mk-success) 28%, transparent);
+  background: var(--mk-success-soft);
+  color: var(--mk-success);
+}
+
+.mk-badge--warning {
+  border-color: color-mix(in srgb, var(--mk-warning) 28%, transparent);
+  background: var(--mk-warning-soft);
+  color: var(--mk-warning);
+}
+
+.mk-badge--danger {
+  border-color: color-mix(in srgb, var(--mk-danger) 28%, transparent);
+  background: var(--mk-danger-soft);
+  color: var(--mk-danger);
+}
+
+/* ---------- 表格 ---------- */
+
+.mk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mk-text-sm);
+}
+
+.mk-table th {
+  padding: var(--mk-space-2) var(--mk-space-4);
+  text-align: left;
+  font-family: var(--mk-font-mono);
+  font-size: var(--mk-text-micro);
+  font-weight: 500;
+  letter-spacing: var(--mk-tracking-label);
+  text-transform: uppercase;
+  color: var(--mk-text-3);
+  border-bottom: 1px solid var(--mk-line);
+  white-space: nowrap;
+}
+
+.mk-table td {
+  padding: var(--mk-space-3) var(--mk-space-4);
+  color: var(--mk-text-2);
+  border-bottom: 1px solid var(--mk-line);
+  vertical-align: middle;
+}
+
+.mk-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mk-table tbody tr {
+  transition: background var(--mk-dur-fast) var(--mk-ease);
+}
+
+.mk-table tbody tr:hover {
+  background: var(--mk-surface-2);
+}
+
+.mk-table .mk-table__strong {
+  color: var(--mk-text);
+  font-weight: 500;
+}
+
+/* ---------- 其他 ---------- */
+
+.mk-divider {
+  height: 1px;
+  background: var(--mk-line);
+  border: none;
+}
+
+.mk-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: var(--mk-space-5);
+  padding-inline: var(--mk-space-2);
+  border: 1px solid var(--mk-line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--mk-radius-xs);
+  font-family: var(--mk-font-mono);
+  font-size: var(--mk-text-micro);
+  color: var(--mk-text-3);
+  background: var(--mk-surface-2);
+}
+
+.mk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mk-space-2);
+  padding: var(--mk-space-16) var(--mk-space-6);
+  text-align: center;
+  color: var(--mk-text-3);
+  font-size: var(--mk-text-sm);
+}
+
+.mk-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mk-space-3);
+  flex-wrap: wrap;
+}
+
+.mk-skeleton {
+  border-radius: var(--mk-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--mk-surface-2) 0%,
+    var(--mk-surface-3) 50%,
+    var(--mk-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: mk-skeleton 1.4s linear infinite;
+}
+
+@keyframes mk-skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- 文章排版（wiki / 主站共用） ---------- */
+
+.mk-prose {
+  font-size: var(--mk-text-md);
+  line-height: var(--mk-leading-base);
+  color: var(--mk-text-2);
+}
+
+.mk-prose > * + * {
+  margin-top: 1.25em;
+}
+
+.mk-prose h2,
+.mk-prose h3,
+.mk-prose h4 {
+  margin-top: 2.4em;
+  margin-bottom: 0.6em;
+  color: var(--mk-text);
+  scroll-margin-top: calc(var(--mk-shell-header) + 24px);
+}
+
+.mk-prose h2 {
+  font-size: 1.5rem;
+  letter-spacing: var(--mk-tracking-tight);
+}
+
+.mk-prose h3 {
+  font-size: 1.2rem;
+}
+
+.mk-prose h4 {
+  font-size: 1rem;
+  font-family: var(--mk-font-mono);
+  letter-spacing: 0.02em;
+}
+
+.mk-prose a {
+  color: var(--mk-accent);
+  border-bottom: 1px solid var(--mk-accent-line);
+  transition: border-color var(--mk-dur-fast) var(--mk-ease);
+}
+
+.mk-prose a:hover {
+  border-bottom-color: var(--mk-accent);
+}
+
+.mk-prose strong {
+  color: var(--mk-text);
+  font-weight: 600;
+}
+
+.mk-prose ul,
+.mk-prose ol {
+  padding-left: 1.4em;
+}
+
+.mk-prose li + li {
+  margin-top: 0.4em;
+}
+
+.mk-prose li::marker {
+  color: var(--mk-text-3);
+}
+
+.mk-prose blockquote {
+  padding: 12px 18px;
+  border-left: 2px solid var(--mk-accent-line);
+  background: var(--mk-surface-2);
+  border-radius: 0 var(--mk-radius-sm) var(--mk-radius-sm) 0;
+  color: var(--mk-text-2);
+}
+
+.mk-prose code {
+  padding: 2px 6px;
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-xs);
+  background: var(--mk-surface-2);
+  color: var(--mk-text);
+}
+
+.mk-prose pre {
+  overflow-x: auto;
+  padding: 16px 20px;
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-md);
+  background: var(--mk-bg-sunken);
+  line-height: 1.7;
+}
+
+.mk-prose pre code {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--mk-text);
+}
+
+.mk-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mk-text-sm);
+}
+
+.mk-prose th,
+.mk-prose td {
+  padding: 8px 12px;
+  border: 1px solid var(--mk-line);
+}
+
+.mk-prose th {
+  background: var(--mk-surface-2);
+  color: var(--mk-text);
+}
+
+.mk-prose img {
+  border-radius: var(--mk-radius-md);
+  border: 1px solid var(--mk-line);
+}
+
+.mk-prose hr {
+  height: 1px;
+  border: none;
+  background: var(--mk-line);
+  margin-block: 2.4em;
+}
+
+}

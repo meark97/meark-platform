@@ -1,0 +1,15 @@
+{
+  "name": "@meark/design",
+  "version": "0.1.0",
+  "private": true,
+  "files": [
+    "src"
+  ],
+  "exports": {
+    ".": "./src/tokens.css",
+    "./tokens.css": "./src/tokens.css",
+    "./base.css": "./src/base.css",
+    "./recipes.css": "./src/recipes.css",
+    "./tailwind.css": "./src/tailwind.css"
+  }
+}

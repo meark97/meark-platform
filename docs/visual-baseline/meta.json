@@ -1,0 +1,41 @@
+{
+  "updatedAt": "2026-12-01T05:11:12.197Z",
+  "platform": "darwin-arm64",
+  "chromiumVersion": "131.0.6778.33",
+  "viewports": [
+    {
+      "label": "1440",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "label": "375",
+      "width": 375,
+      "height": 812
+    }
+  ],
+  "schemes": [
+    "dark",
+    "light"
+  ],
+  "pixelTolerance": 12,
+  "diffRatioLimit": 0.0002,
+  "files": {
+    "web-1440-dark.png": "8229e8ba453c6f82",
+    "web-1440-light.png": "440668998e45b240",
+    "web-375-dark.png": "cafe0e6170ab8e5c",
+    "web-375-light.png": "6a23e00cd8b17002",
+    "wiki-1440-dark.png": "e58dc8e7f3d27562",
+    "wiki-1440-light.png": "d2d050fe13914731",
+    "wiki-375-dark.png": "186368c6b7a11602",
+    "wiki-375-light.png": "5477a7912f09c4ca",
+    "blocks-1440-dark.png": "4ef8c375a81cdb23",
+    "blocks-1440-light.png": "937814cbea7c49ae",
+    "blocks-375-dark.png": "e594f3e195bccd06",
+    "blocks-375-light.png": "a0d4c975c14750e4",
+    "admin-1440-dark.png": "57e1a89248360ba3",
+    "admin-1440-light.png": "3036abb414ead5c8",
+    "admin-375-dark.png": "07aca321fd3f7f6f",
+    "admin-375-light.png": "69855d933f8abc72"
+  }
+}

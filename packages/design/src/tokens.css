@@ -1,0 +1,297 @@
+/* ==========================================================================
+   自托管字体：Inter / JetBrains Mono 的 latin 可变字重子集
+   来源 @fontsource-variable/* 5.3.0（OFL-1.1，授权见同目录 fonts/LICENSE-*.txt）
+   只带 latin：CJK 仍走系统 PingFang / 微软雅黑，故中文排版不受跨机字体差异影响
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-var-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-var-latin.woff2") format("woff2");
+}
+
+/* ==========================================================================
+   @meark/design · tokens
+   设计方向参照 21st.dev：近黑底、低对比描边、超大标题、单一强调色。
+   所有站点共享这一份令牌；换肤只改这里，不改组件。
+   ========================================================================== */
+
+:root {
+  /* 默认暗色；系统亮色由下面的媒体查询覆盖，显式主题由 data-theme 覆盖 */
+  color-scheme: dark;
+
+  /* ---------- 底色与表面 ---------- */
+  --mk-bg: #08080a;
+  --mk-bg-sunken: #050506;
+  --mk-surface: #0f0f12;
+  --mk-surface-2: #15151a;
+  --mk-surface-3: #1c1c22;
+  --mk-surface-glass: rgba(20, 20, 25, 0.72);
+
+  /* ---------- 描边 ---------- */
+  --mk-line: rgba(255, 255, 255, 0.08);
+  --mk-highlight-line: rgba(255, 255, 255, 0.04); /* 卡片顶高光：区分 surface 与 page */
+  --mk-line-strong: rgba(255, 255, 255, 0.16);
+  --mk-line-accent: rgba(120, 166, 255, 0.32);
+  --mk-track: rgba(255, 255, 255, 0.1);
+
+  /* ---------- 文字 ---------- */
+  --mk-text: #f2f2f4;
+  --mk-text-2: #a6a6b0;
+  --mk-text-3: #8a8a95;
+  --mk-text-inverse: #0a0a0c;
+  /* 固定墨底：工具台/页脚等不随主题翻面的实色块 */
+  --mk-inverse-bg: #111114;
+  --mk-inverse-ink: #f6f6f8;
+  --mk-inverse-muted: #a6a6b0;
+
+  /* ---------- 强调与语义 ---------- */
+  --mk-accent: #78a6ff;
+  --mk-accent-strong: #5b8dff;
+  --mk-accent-soft: rgba(120, 166, 255, 0.12);
+  --mk-accent-line: rgba(120, 166, 255, 0.28);
+
+  /* 第二强调色：只服务 blocks 的特效画布（demo 自带金色调），别处不得使用 */
+  --mk-accent-2: #e8b86d;
+  --mk-accent-2-soft: rgba(232, 184, 109, 0.12);
+  --mk-accent-2-line: rgba(232, 184, 109, 0.28);
+
+  --mk-success: #59d99a;
+  --mk-success-soft: rgba(89, 217, 154, 0.12);
+  --mk-warning: #e8c069;
+  --mk-warning-soft: rgba(232, 192, 105, 0.12);
+  --mk-danger: #f2777a;
+  --mk-danger-soft: rgba(242, 119, 122, 0.12);
+
+  /* ---------- 光效 ---------- */
+  --mk-glow: radial-gradient(
+    ellipse 70% 55% at 50% -10%,
+    rgba(120, 166, 255, 0.18) 0%,
+    rgba(120, 166, 255, 0.06) 40%,
+    transparent 70%
+  );
+  --mk-glow-warm: radial-gradient(
+    ellipse 60% 50% at 80% 0%,
+    rgba(232, 192, 105, 0.12) 0%,
+    transparent 65%
+  );
+
+  /* ---------- 字体 ---------- */
+  --mk-font-sans: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mk-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  --mk-font-display: var(--mk-font-sans);
+
+  /* ---------- 字号 ---------- */
+  --mk-text-micro: 0.6875rem; /* 11px · 仅等宽大写西文标签用 */
+  --mk-text-xs: 0.75rem;
+  --mk-text-sm: 0.8125rem;
+  --mk-text-base: 0.9375rem;
+  --mk-text-md: 1rem;
+  --mk-text-lg: 1.125rem;
+  --mk-text-xl: 1.375rem;
+  --mk-text-2xl: 1.75rem;
+  --mk-text-3xl: 2.25rem;
+  --mk-text-display: clamp(2.5rem, 6vw, 4.5rem);
+  --mk-text-hero: clamp(1.75rem, 4.6vw, 3.75rem); /* 28–60px · hero 紧凑档（F-03 允许上限 60） */
+  --mk-text-hero-full: clamp(1.75rem, 6vw, 4.5rem); /* 28–72px · hero 满档（F-03 允许上限 72），移动端与紧凑档同底 */
+
+  /* ---------- 行高与字距 ---------- */
+  --mk-leading-tight: 1.1;
+  --mk-leading-snug: 1.35;
+  --mk-leading-base: 1.65;
+  --mk-tracking-display: -0.035em;
+  --mk-tracking-tight: -0.02em;
+  --mk-tracking-label: 0.14em;
+
+  /* ---------- 间距 ---------- */
+  --mk-space-1: 4px;
+  --mk-space-2: 8px;
+  --mk-space-3: 12px;
+  --mk-space-4: 16px;
+  --mk-space-5: 20px;
+  --mk-space-6: 24px;
+  --mk-space-8: 32px;
+  --mk-space-10: 40px;
+  --mk-space-12: 48px;
+  --mk-space-16: 64px;
+  --mk-space-24: 96px;
+
+  /* ---------- 圆角 ---------- */
+  --mk-radius-xs: 4px;
+  --mk-radius-sm: 6px;
+  --mk-radius-md: 8px;
+  --mk-radius-lg: 12px;
+  --mk-radius-xl: 16px;
+  --mk-radius-pill: 999px;
+
+  /* ---------- 阴影 ---------- */
+  --mk-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --mk-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --mk-shadow-3: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  /* ---------- 动效 ---------- */
+  --mk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mk-dur-fast: 120ms;
+  --mk-dur-base: 200ms;
+  --mk-dur-slow: 400ms;
+
+  /* ---------- 控件与浮层尺寸 ---------- */
+  --mk-control-sm: 28px;
+  --mk-control-md: 36px;
+  --mk-control-lg: 44px;
+  --mk-overlay: rgba(5, 5, 6, 0.72);
+
+  /* ---------- 布局 ---------- */
+  --mk-shell-sidebar: 244px;
+  /* 章节轨 / 时间线年份列宽 */
+  --mk-shell-rail: 176px;
+  --mk-timeline-year: 132px;
+  --mk-shell-header: 56px;
+  --mk-page-max: 1200px;
+  --mk-page-pad: clamp(20px, 4vw, 48px);
+  --mk-z-sticky: 10;
+  --mk-z-overlay: 40;
+  --mk-z-toast: 60;
+}
+
+/* ==========================================================================
+   亮色主题
+   1) 系统亮色：未显式指定主题时跟随 prefers-color-scheme
+   2) 显式亮色：:root[data-theme="light"]（后台三态切换用）
+   两块必须同值；V-05 会比对各颜色键，缺一边或值不同即红
+   ========================================================================== */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+
+    --mk-bg: #fbfbfc;
+    --mk-bg-sunken: #f3f3f5;
+    --mk-surface: #ffffff;
+    --mk-surface-2: #f6f6f8;
+    --mk-surface-3: #ececf0;
+    --mk-surface-glass: rgba(255, 255, 255, 0.72);
+
+    --mk-line: rgba(15, 15, 20, 0.1);
+    --mk-highlight-line: rgba(255, 255, 255, 0.9);
+    --mk-line-strong: rgba(15, 15, 20, 0.2);
+    --mk-line-accent: rgba(31, 91, 226, 0.24);
+    --mk-track: rgba(15, 15, 20, 0.08);
+    --mk-overlay: rgba(17, 17, 20, 0.6);
+
+    --mk-text: #111114;
+    --mk-text-2: #55555f;
+    --mk-text-3: #6a6a75;
+    --mk-text-inverse: #ffffff;
+    --mk-inverse-bg: #111114;
+    --mk-inverse-ink: #f6f6f8;
+    --mk-inverse-muted: #a6a6b0;
+
+    --mk-accent: #1f5be2;
+    --mk-accent-strong: #1a52cc;
+    --mk-accent-soft: rgba(31, 91, 226, 0.1);
+    --mk-accent-line: rgba(37, 99, 235, 0.22);
+
+    --mk-accent-2: #8a5a12;
+    --mk-accent-2-soft: rgba(138, 90, 16, 0.1);
+    --mk-accent-2-line: rgba(138, 90, 16, 0.22);
+
+    --mk-success: #146b45;
+    --mk-success-soft: rgba(20, 107, 69, 0.1);
+    --mk-warning: #7f5409;
+    --mk-warning-soft: rgba(127, 84, 9, 0.1);
+    --mk-danger: #a32a2d;
+    --mk-danger-soft: rgba(163, 42, 45, 0.1);
+
+    --mk-glow: radial-gradient(
+      ellipse 70% 55% at 50% -10%,
+      rgba(31, 91, 226, 0.1) 0%,
+      rgba(31, 91, 226, 0.03) 40%,
+      transparent 70%
+    );
+    --mk-glow-warm: radial-gradient(
+      ellipse 60% 50% at 80% 0%,
+      rgba(180, 120, 20, 0.08) 0%,
+      transparent 65%
+    );
+
+    --mk-shadow-1: 0 1px 2px rgba(17, 17, 20, 0.06);
+    --mk-shadow-2: 0 8px 24px rgba(17, 17, 20, 0.08);
+    --mk-shadow-3: 0 24px 64px rgba(17, 17, 20, 0.12);
+  }
+}
+
+/* 显式亮色：必须与上面的系统亮色块逐键同值（V-05 卡点） */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --mk-bg: #fbfbfc;
+  --mk-bg-sunken: #f3f3f5;
+  --mk-surface: #ffffff;
+  --mk-surface-2: #f6f6f8;
+  --mk-surface-3: #ececf0;
+  --mk-surface-glass: rgba(255, 255, 255, 0.72);
+
+  --mk-line: rgba(15, 15, 20, 0.1);
+  --mk-highlight-line: rgba(255, 255, 255, 0.9);
+  --mk-line-strong: rgba(15, 15, 20, 0.2);
+  --mk-line-accent: rgba(31, 91, 226, 0.24);
+  --mk-track: rgba(15, 15, 20, 0.08);
+  --mk-overlay: rgba(17, 17, 20, 0.6);
+
+  --mk-text: #111114;
+  --mk-text-2: #55555f;
+  --mk-text-3: #6a6a75;
+  --mk-text-inverse: #ffffff;
+  --mk-inverse-bg: #111114;
+  --mk-inverse-ink: #f6f6f8;
+  --mk-inverse-muted: #a6a6b0;
+
+  --mk-accent: #1f5be2;
+  --mk-accent-strong: #1a52cc;
+  --mk-accent-soft: rgba(31, 91, 226, 0.1);
+  --mk-accent-line: rgba(37, 99, 235, 0.22);
+
+  --mk-accent-2: #8a5a12;
+  --mk-accent-2-soft: rgba(138, 90, 16, 0.1);
+  --mk-accent-2-line: rgba(138, 90, 16, 0.22);
+
+  --mk-success: #146b45;
+  --mk-success-soft: rgba(20, 107, 69, 0.1);
+  --mk-warning: #7f5409;
+  --mk-warning-soft: rgba(127, 84, 9, 0.1);
+  --mk-danger: #a32a2d;
+  --mk-danger-soft: rgba(163, 42, 45, 0.1);
+
+  --mk-glow: radial-gradient(
+    ellipse 70% 55% at 50% -10%,
+    rgba(31, 91, 226, 0.1) 0%,
+    rgba(31, 91, 226, 0.03) 40%,
+    transparent 70%
+  );
+  --mk-glow-warm: radial-gradient(
+    ellipse 60% 50% at 80% 0%,
+    rgba(180, 120, 20, 0.08) 0%,
+    transparent 65%
+  );
+
+  --mk-shadow-1: 0 1px 2px rgba(17, 17, 20, 0.06);
+  --mk-shadow-2: 0 8px 24px rgba(17, 17, 20, 0.08);
+  --mk-shadow-3: 0 24px 64px rgba(17, 17, 20, 0.12);
+}
+
+/* 显式暗色：只锁 color-scheme，色值继承 :root */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

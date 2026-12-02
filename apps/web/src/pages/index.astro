@@ -1,0 +1,371 @@
+---
+import Base from "../layouts/Base.astro";
+import { loadHome, SITE_DESCRIPTION, SITE_NAME } from "../lib/profile";
+
+const { hero, skillGroups, nowCards, timeline, works, likeTags, contact } = await loadHome(
+  Astro.locals,
+);
+
+const email = contact?.label ?? "hi@meark.cn";
+const emailNote = contact?.value.note ?? "";
+
+interface WorkVisual {
+  title: string;
+  image: string;
+  alt: string;
+  stack: string;
+}
+
+const mainDescription = timeline.find((entry) => entry.label === "2026")?.value.desc ?? SITE_DESCRIPTION;
+
+const workVisuals: Record<string, WorkVisual> = {
+  "meark-blocks": {
+    title: "Blocks 积木库",
+    image: "work-blocks-current.jpg",
+    alt: "Blocks 积木库线上首页截图",
+    stack: "React 19 · 纯 CSS · D1",
+  },
+  "meark-wiki": {
+    title: "MeArk Wiki",
+    image: "work-wiki.jpg",
+    alt: "MeArk Wiki 首页截图",
+    stack: "Astro 5 · D1 · Cloudflare",
+  },
+  github: {
+    title: "GitHub",
+    image: "work-github-current.jpg",
+    alt: "meark97 的 GitHub 主页截图",
+    stack: "TypeScript · 开源 · 实验",
+  },
+};
+
+const workItems = [
+  {
+    key: "meark-main",
+    title: "Meark 站群",
+    meta: "meark.cn",
+    description: mainDescription,
+    href: "https://meark.cn/",
+    image: "work-meark-current.jpg",
+    alt: "meark.cn 主站首页截图",
+    stack: "Astro 5 · Cloudflare Workers · D1",
+    external: true,
+  },
+  ...works
+    .filter((work) => work.label !== "meark-main")
+    .map((work) => {
+      const visual = workVisuals[work.label.toLowerCase()];
+      const title = visual?.title ?? work.label;
+      const href = work.value.url || "#";
+      return {
+        key: work.key,
+        title,
+        meta: work.value.host || href.replace(/^https?:\/\//, ""),
+        description: work.value.desc || SITE_DESCRIPTION,
+        href,
+        image: visual?.image ?? "work-web.jpg",
+        alt: visual?.alt ?? `${title} 页面截图`,
+        stack: visual?.stack ?? "",
+        external: /^https?:\/\//.test(href),
+      };
+    }),
+];
+
+const accentWord = "喜欢";
+const tailParts = hero.displayTail.split(accentWord);
+const tailBefore = tailParts[0] ?? hero.displayTail;
+const tailAfter = tailParts.slice(1).join(accentWord);
+const hasTailAccent = tailParts.length > 1;
+
+const leadParagraphs = hero.body
+  .split("。")
+  .map((part, index, all) => {
+    const text = part.trim();
+    if (!text) return "";
+    return index < all.length - 1 ? `${text}。` : text;
+  })
+  .filter(Boolean);
+
+const currentState = nowCards.find((card) => card.label === "当前状态")?.value.items ?? [];
+const stateText = currentState.map((item) => `${item.name}：${item.meta}`).join(" · ");
+const nowFocus = nowCards
+  .filter((card) => card.label !== "当前状态")
+  .flatMap((card) =>
+    card.value.items.map((item) => ({
+      group: card.label,
+      name: item.name,
+      meta: item.meta,
+    })),
+  );
+const likeText = likeTags.map((tag) => tag.label).join("、");
+const skillRows = skillGroups.map((group) => ({
+  name: group.label,
+  detail: group.value.items.map((item) => item.name).join(" / "),
+  count: group.value.items.length,
+}));
+
+Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
+---
+
+<Base title={SITE_NAME} description={SITE_DESCRIPTION} email={email}>
+  <section class="wb-hero" aria-labelledby="wb-hero-title">
+    <h1 id="wb-hero-title">
+      <span class="wb-line"><span>{hero.display}</span></span>
+      <span class="wb-line"><span>{tailBefore}{hasTailAccent && <em>{accentWord}</em>}{tailAfter}</span></span>
+    </h1>
+
+    <div class="wb-hero__lead">
+      {leadParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+
+    <div class="wb-hero__contact">
+      <a href={`mailto:${email}`}>{email}</a>
+      <a href="https://github.com/meark97" target="_blank" rel="noopener">GitHub</a>
+      {emailNote && <span>{emailNote}</span>}
+    </div>
+
+    <a class="wb-scroll" href="#works" aria-label="继续浏览作品">
+      继续浏览 <span aria-hidden="true">↓</span>
+    </a>
+  </section>
+
+  <section class="wb-section wb-works" id="works" aria-labelledby="wb-works-title">
+    <div class="wb-section__head">
+      <h2 id="wb-works-title">Selected Works</h2>
+      <span>{workItems.length} 个项目</span>
+    </div>
+
+    <div class="wb-works__list">
+      {workItems.map((work, index) => (
+        <a
+          class:list={["wb-work", "wb-reveal", { "wb-work--reverse": index % 2 === 1 }]}
+          data-wb-work
+          href={work.href}
+          target={work.external ? "_blank" : undefined}
+          rel={work.external ? "noopener" : undefined}
+        >
+          <div class="wb-work__visual">
+            <img
+              src={`/images/sheet/${work.image}`}
+              alt={work.alt}
+              width="1440"
+              height="900"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="wb-work__info">
+            <div class="wb-work__meta">{work.meta}</div>
+            <h3>{work.title}</h3>
+            <p>{work.description}</p>
+            {work.stack && <div class="wb-work__stack">{work.stack}</div>}
+            <span class="wb-work__link">
+              查看项目 <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wb-section wb-now" id="now" aria-labelledby="wb-now-title">
+    <div class="wb-section__head">
+      <h2 id="wb-now-title">Now</h2>
+      <span>最近在做什么</span>
+    </div>
+
+    {nowFocus.length > 0 ? (
+      <div class="wb-now__list">
+        {nowFocus.map((item) => (
+          <div class="wb-now__item wb-reveal">
+            <span class="wb-now__dot" aria-hidden="true"></span>
+            <p>
+              <span class="wb-now__group">{item.group}</span>
+              {item.name}
+              {item.meta && <span class="wb-now__meta">{item.meta}</span>}
+            </p>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <p class="wb-empty">资料面板里还没有“现在”条目。</p>
+    )}
+  </section>
+
+  <section class="wb-section wb-about" id="about" aria-labelledby="wb-about-title">
+    <div class="wb-about__head">
+      <h2 id="wb-about-title">About</h2>
+      {skillGroups.length > 0 && (
+        <div class="wb-rule" data-wb-rule>
+          <button
+            class="wb-rule__button"
+            type="button"
+            aria-label="查看技能分组说明"
+            aria-expanded="false"
+            aria-controls="wb-rule-pop"
+            aria-describedby="wb-rule-pop"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M9.6 9.3a2.4 2.4 0 1 1 3.5 2.1c-.7.4-1.1 1-1.1 1.8v.2"></path>
+              <path d="M12 16.6h.01"></path>
+            </svg>
+          </button>
+          <div class="wb-rule__pop" id="wb-rule-pop" role="tooltip" aria-hidden="true">
+            <h3>技能分组</h3>
+            <p class="wb-rule__lead">来自资料面板的 skills，按组归档；“项”是组内条目数。</p>
+            {skillGroups.map((group) => (
+              <dl class="wb-rule__tier">
+                <dt>{group.label}</dt>
+                <dd>{group.value.items.length} 项</dd>
+              </dl>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <div class="wb-about__intro-block">
+      <p class="wb-about__intro allow-select wb-reveal">{SITE_DESCRIPTION}</p>
+      {stateText && <p class="wb-about__facts">{stateText}</p>}
+      {likeText && <p class="wb-about__likes">喜欢：{likeText}</p>}
+    </div>
+
+    {skillRows.length > 0 ? (
+      <dl class="wb-skills allow-select wb-reveal">
+        {skillRows.map((row) => (
+          <div class="wb-skill">
+            <dt>{row.name}</dt>
+            <dd>{row.detail}</dd>
+            <dd class="wb-skill__proof is-strong">{row.count} 项</dd>
+          </div>
+        ))}
+      </dl>
+    ) : (
+      <p class="wb-empty">资料面板里还没有技能条目。</p>
+    )}
+
+    {timeline.length > 0 && (
+      <div class="wb-about__timeline">
+        <h3 class="wb-about__subhead">做过</h3>
+        <dl class="wb-timeline allow-select">
+          {timeline.map((entry) => (
+            <div class="wb-timeline__row">
+              <dt>{entry.label}</dt>
+              <dd>
+                <strong>{entry.value.title}</strong>
+                <p>{entry.value.desc}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+  </section>
+</Base>
+
+<script>
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    document.documentElement.classList.add("wb-js");
+
+    const reveals = document.querySelectorAll<HTMLElement>(".wb-reveal");
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("wb-in");
+            observer.unobserve(entry.target);
+          });
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.15 },
+      );
+      reveals.forEach((element) => observer.observe(element));
+      window.setTimeout(() => reveals.forEach((element) => element.classList.add("wb-in")), 1800);
+    } else {
+      reveals.forEach((element) => element.classList.add("wb-in"));
+    }
+
+    const rule = document.querySelector<HTMLElement>("[data-wb-rule]");
+    const ruleButton = rule?.querySelector<HTMLButtonElement>(".wb-rule__button");
+    const rulePop = rule?.querySelector<HTMLElement>(".wb-rule__pop");
+
+    if (rule && ruleButton && rulePop) {
+      const setRuleOpen = (open: boolean): void => {
+        rule.dataset.open = String(open);
+        ruleButton.setAttribute("aria-expanded", String(open));
+        rulePop.setAttribute("aria-hidden", String(!open));
+      };
+
+      ruleButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setRuleOpen(rule.dataset.open !== "true");
+      });
+
+      document.addEventListener("click", (event) => {
+        if (event.target instanceof Node && !rule.contains(event.target)) setRuleOpen(false);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && rule.dataset.open === "true") {
+          setRuleOpen(false);
+          ruleButton.focus();
+        }
+      });
+    }
+
+    const workItems = Array.from(document.querySelectorAll<HTMLElement>("[data-wb-work]"));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const clamp = (value: number, min: number, max: number): number =>
+      Math.max(min, Math.min(max, value));
+
+    let parallaxFrame = 0;
+
+    const updateParallax = (): void => {
+      parallaxFrame = 0;
+      if (reduceMotion.matches || document.visibilityState === "hidden") return;
+
+      const viewportHeight = window.innerHeight;
+      for (const work of workItems) {
+        const box = work.getBoundingClientRect();
+        if (box.bottom < -80 || box.top > viewportHeight + 80) continue;
+
+        const center = box.top + box.height / 2;
+        const progress = clamp(
+          (viewportHeight / 2 - center) / (viewportHeight / 2 + box.height / 2),
+          -1,
+          1,
+        );
+
+        work.style.setProperty("--wb-media-y", `${(progress * 12).toFixed(2)}px`);
+        work.style.setProperty("--wb-text-y", `${(progress * -8).toFixed(2)}px`);
+      }
+    };
+
+    const requestParallax = (): void => {
+      if (!parallaxFrame) parallaxFrame = window.requestAnimationFrame(updateParallax);
+    };
+
+    const syncParallax = (): void => {
+      if (workItems.length === 0) return;
+      if (reduceMotion.matches) {
+        document.documentElement.classList.remove("wb-parallax");
+        for (const work of workItems) {
+          work.style.removeProperty("--wb-media-y");
+          work.style.removeProperty("--wb-text-y");
+        }
+        window.removeEventListener("scroll", requestParallax);
+        window.removeEventListener("resize", requestParallax);
+        return;
+      }
+
+      document.documentElement.classList.add("wb-parallax");
+      window.addEventListener("scroll", requestParallax, { passive: true });
+      window.addEventListener("resize", requestParallax);
+      requestParallax();
+    };
+
+    reduceMotion.addEventListener("change", syncParallax);
+    syncParallax();
+  }
+</script>

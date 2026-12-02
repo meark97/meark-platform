@@ -1,0 +1,70 @@
+{
+  "site": "admin.meark.cn",
+  "role": "后台",
+  "owner": "meark97",
+  "reviewDate": "2027-02-28",
+  "uiAccent": "accent",
+  "contentAccent": null,
+  "heroScale": "compact",
+  "gridColumns": 1,
+  "pageGrid": 24,
+  "cardDensity": "compact",
+  "mediaPrimary": null,
+  "mediaSecondary": null,
+  "displayFont": "sans",
+  "themeMode": "system",
+  "entryMotion": "none",
+  "tableRowHeight": 44,
+  "rowAction": "icon",
+  "footerColumns": null,
+  "vocabulary": [
+    "文章",
+    "媒体",
+    "积木",
+    "站点"
+  ],
+  "exclusiveComponents": [
+    "ad-sidebar",
+    "ad-editor-split",
+    "ad-status-table",
+    "ad-shell",
+    "ad-command",
+    "ad-drawer",
+    "ad-datatable",
+    "ad-kpi",
+    "ad-icon",
+    "ad-inspector",
+    "ad-notice",
+    "ad-placeholder"
+  ],
+  "seoTitlePattern": "{name} · MEARK Console",
+  "spa": true,
+  "seoExempt": true,
+  "exceptions": [],
+  "perfBudget": {
+    "target": {
+      "lcp": 2500,
+      "cls": 0.1,
+      "inp": 200
+    },
+    "measured": {
+      "sampledAt": "2026-11-30",
+      "method": "playwright-live · 未降速 · 每档 3 次取中位数（首访，冷连接）",
+      "note": "首访实验室口径，非字段数据；跨境 TTFB 在 600–2200ms 间抖动，同一档跨轮可差 1s 以上，故 measured 只作记录、不作门槛",
+      "viewports": {
+        "1440": {
+          "lcp": 1652,
+          "min": 1395,
+          "max": 1937,
+          "cls": 0
+        },
+        "375": {
+          "lcp": 1484,
+          "min": 1332,
+          "max": 1607,
+          "cls": 0
+        }
+      }
+    }
+  }
+}

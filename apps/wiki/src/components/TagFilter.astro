@@ -1,0 +1,79 @@
+---
+import type { PostSummary } from "@meark/db";
+
+interface Props {
+  posts: PostSummary[];
+}
+
+const { posts } = Astro.props;
+
+const counts = new Map<string, number>();
+posts.forEach((post) => {
+  post.tags.forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
+});
+
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"));
+---
+
+{
+  tags.length > 0 && (
+    <div class="wk-tagbar-wrap">
+      <div class="wk-tagbar" data-wk-tagbar>
+        <span class="wk-tagbar__label">标签</span>
+        <div class="wk-tagbar__options" role="group" aria-label="按标签筛选">
+          <button type="button" data-wk-tag="" aria-pressed="true">
+            全部 <span>{posts.length}</span>
+          </button>
+          {tags.map(([tag, count]) => (
+            <button type="button" data-wk-tag={tag} aria-pressed="false">
+              {tag} <span>{count}</span>
+            </button>
+          ))}
+        </div>
+        <span class="wk-tagbar__count" data-wk-tag-count>
+          {posts.length} 篇
+        </span>
+      </div>
+    </div>
+  )
+}
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", () => {
+    const bar = document.querySelector("[data-wk-tagbar]");
+    if (!bar) return;
+
+    const buttons = Array.from(bar.querySelectorAll("[data-wk-tag]"));
+    const notes = Array.from(document.querySelectorAll("[data-wk-tags]"));
+    const count = document.querySelector("[data-wk-tag-count]");
+    const empty = document.querySelector("[data-wk-empty]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function apply(tag) {
+      let visible = 0;
+      notes.forEach((note) => {
+        const tags = (note.getAttribute("data-wk-tags") || "").split("|").filter(Boolean);
+        const show = !tag || tags.includes(tag);
+        note.hidden = !show;
+        if (!show) return;
+        visible += 1;
+        if (reduce) return;
+        note.classList.remove("wk-filter-in");
+        void note.offsetWidth;
+        note.classList.add("wk-filter-in");
+      });
+
+      buttons.forEach((button) => {
+        button.setAttribute("aria-pressed", String((button.getAttribute("data-wk-tag") || "") === tag));
+      });
+      if (count) count.textContent = `${visible} 篇`;
+      if (empty) empty.hidden = visible !== 0;
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => apply(button.getAttribute("data-wk-tag") || ""));
+    });
+
+    document.querySelector("[data-wk-reset]")?.addEventListener("click", () => apply(""));
+  });
+</script>

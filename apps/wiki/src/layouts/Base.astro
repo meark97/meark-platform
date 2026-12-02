@@ -1,0 +1,108 @@
+---
+import "@meark/design/tokens.css";
+import "@meark/design/base.css";
+import "@meark/design/recipes.css";
+import "../styles/wiki.css";
+import { SITE_DESCRIPTION, SITE_NAME } from "../lib/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://wiki.meark.cn");
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <meta name="robots" content="index, follow" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://wiki.meark.cn/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add("wk-js");</script>
+  </head>
+  <body id="top">
+    <a class="mk-skip" href="#main">跳到主内容</a>
+    <div class="wk-shell">
+      <header class="wk-header">
+        <div class="wk-header__inner">
+          <a class="wk-brand" href="/">MEARK WIKI</a>
+          <nav class="wk-nav" aria-label="主导航">
+            <a href="/knowledge/">全部笔记</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="https://meark.cn">主站</a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="wk-footer">
+        <div class="wk-footer__inner">
+          <a class="wk-footer__mark" href="/">MEARK WIKI</a>
+          <nav class="wk-footer__nav" aria-label="页脚导航">
+            <a href="/knowledge/">全部笔记</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="https://meark.cn">主站</a>
+            <a href="https://blocks.meark.cn">积木库</a>
+            <a href="https://github.com/meark97">GitHub</a>
+            <a href="#top">回到顶部</a>
+          </nav>
+          <a class="wk-footer__mail" href="mailto:hi@meark.cn">hi@meark.cn</a>
+          <p class="wk-footer__note">MEARK · 2026 · 写在唐山与海边</p>
+        </div>
+      </footer>
+    </div>
+    <script is:inline>
+      (() => {
+        const items = Array.from(document.querySelectorAll(".wk-reveal"));
+        if (!items.length) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce) {
+          items.forEach((item) => item.classList.add("wk-in"));
+          return;
+        }
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("wk-in");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: "0px 0px -8% 0px" },
+        );
+        items.forEach((item) => observer.observe(item));
+        window.setTimeout(() => items.forEach((item) => item.classList.add("wk-in")), 1600);
+      })();
+
+      document.querySelectorAll("img").forEach((image) => {
+        const ready = () => image.classList.add("mk-img-ready");
+        if (image.complete) ready();
+        else {
+          image.addEventListener("load", ready, { once: true });
+          image.addEventListener("error", ready, { once: true });
+        }
+      });
+    </script>
+  </body>
+</html>

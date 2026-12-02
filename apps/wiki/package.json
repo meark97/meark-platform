@@ -1,0 +1,24 @@
+{
+  "name": "@meark/wiki",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "deploy": "yarn build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.0",
+    "@astrojs/rss": "^4.0.12",
+    "@meark/db": "0.1.0",
+    "@meark/design": "0.1.0",
+    "astro": "^5.14.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "wrangler": "^4.0.0"
+  }
+}

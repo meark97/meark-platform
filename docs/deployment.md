@@ -1,0 +1,174 @@
+# 部署与运维
+
+> 状态：现状 · 最后核对 2026-12-01
+> 配置事实源：四个 `apps/*/wrangler.toml`。本文不重复密钥值，只说明放在哪、怎么轮换。
+
+## 1. 资源清单
+
+| 资源 | 名称 | 标识 | 绑定 |
+|---|---|---|---|
+| D1 | `meark` | `18f260e2-095b-4bf1-b883-8d1266507360` | 四端 `DB` |
+| KV | `meark-media` | `3af71a26f60b4fecbb1c3fe362394f90` | admin `MEDIA_KV` |
+| Worker | `meark-admin` | — | `admin.meark.cn` |
+| Worker | `meark-web` | — | `meark.cn`、`www.meark.cn` |
+| Worker | `meark-wiki` | — | `wiki.meark.cn` |
+| Worker | `meark-blocks` | — | `blocks.meark.cn` |
+| R2 | `meark-media`（未开通） | — | 开通后加 `MEDIA` 绑定 |
+
+四个 `wrangler.toml` 都指向同一个 D1。**改库 ID 必须四处一起改**，否则某一端会读到空库。
+
+## 2. 变量与密钥
+
+### admin
+
+| 名称 | 类型 | 当前值 / 说明 |
+|---|---|---|
+| `ALLOW_DEV_AUTH` | var | 线上 `"0"`；本地 `.dev.vars` 才为 `"1"` |
+| `ADMIN_EMAILS` | var | Access 路径的白名单邮箱，逗号分隔；未启用 Access 时仅保留 |
+| `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` | var | Access 未启用，留空 |
+| `PUBLIC_MEDIA_BASE` | var | 留空 → `/media/<key>`；挂独立媒体域后填 `https://media.meark.cn` |
+| `GITHUB_CLIENT_ID` | var | OAuth App 的 Client ID（公开） |
+| `GITHUB_ALLOWED_LOGIN` | var | 允许登录的 GitHub 用户名 |
+| `GITHUB_CLIENT_SECRET` | **secret** | `wrangler secret put` |
+| `SESSION_SECRET` | **secret** | 32 字节随机 hex，`openssl rand -hex 32` |
+
+### web / wiki / blocks
+
+只有 D1 绑定与 `ASSETS`，没有业务变量。blocks 的公开 Origin 在代码里写死为 `https://blocks.meark.cn`；换域名要改 `apps/blocks/worker/index.ts`。
+
+## 3. 首次部署（换账号 / 换机器）
+
+```bash
+# 0. 登录（进入 admin 使用本地 Wrangler 4.166，避免根目录旧版）
+cd apps/admin
+npx wrangler login
+
+# 1. 建库（已有 ID 可跳过；新建后把四个 toml 的 database_id 全部替换）
+npx wrangler d1 create meark
+npx wrangler kv namespace create meark-media
+cd ../..
+
+# 2. 应用迁移
+yarn db:migrate:remote
+
+# 3. 写 secret（admin）
+cd apps/admin
+npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler secret put SESSION_SECRET
+cd ../..
+
+# 4. 依次部署（顺序不敏感，但建议先 admin）
+yarn deploy:admin
+yarn deploy:web
+yarn deploy:wiki
+yarn deploy:blocks
+```
+
+首次部署后：
+
+1. 在 GitHub OAuth App 填回调：`https://admin.meark.cn/auth/github/callback`。
+2. 确认四个自定义域状态为 Active；域必须已托管在同一个 Cloudflare 账号。
+3. 打开 `https://admin.meark.cn/api/health`，应返回 `{ ok: true }`。
+4. 登录一次，确认会话 cookie 为 `Secure; HttpOnly; SameSite=Lax`。
+5. 线上内容：迁移只建表，不灌数据。现有内容通过后台录入；本地种子脚本只打 `127.0.0.1:8787`，不会写线上。
+
+## 4. 日常发布
+
+```bash
+yarn typecheck:all
+yarn design:check
+yarn build:admin && yarn build:web && yarn build:wiki && yarn build:blocks
+
+yarn deploy:admin     # 后台 / API / 媒体
+yarn deploy:web       # 主站
+yarn deploy:wiki      # 知识库
+yarn deploy:blocks    # 积木库
+```
+
+- 只改一个端就只部署那一个；四端独立版本、独立回滚。
+- 表结构变更：**先** `yarn db:migrate:remote`，**再**部署新代码；新代码要兼容旧数据一个版本。
+- 部署后跑 `yarn design:check:seo`；SEO 是提示项，不阻断，但要看一眼。
+- 首屏或令牌有改动：先部署并确认新界面，再 `yarn visual:update` 重建线上基线、`yarn visual:check` 复测，基线单独提交。`visual:check` 固定对比线上，不能用于未部署的本地界面。
+
+## 5. 域名与 DNS
+
+| 域名 | Worker | 备注 |
+|---|---|---|
+| `meark.cn` | `meark-web` | 裸域直接是主站，不是门户（P5 未做） |
+| `www.meark.cn` | `meark-web` | 与裸域同站，不做跳转 |
+| `wiki.meark.cn` | `meark-wiki` | |
+| `blocks.meark.cn` | `meark-blocks` | |
+| `admin.meark.cn` | `meark-admin` | 唯一写入口 |
+| `media.meark.cn` | 未绑定 | 规划中；当前 `/media/*` 由 admin 直出 |
+
+`custom_domain = true` 由 Wrangler 自动创建 DNS 记录与证书；删除 Worker 不会自动删域名，需在控制台清理。
+
+## 6. 缓存与生效时间
+
+| 内容 | 缓存 | 改完多久生效 |
+|---|---|---|
+| 公开页 HTML | `s-maxage=300` | ≤5 分钟 |
+| blocks API | `max-age=300, s-maxage=300` | ≤5 分钟 |
+| 媒体 | 1 年 immutable | 立即（key 变） |
+| `/_astro/*` | 1 年 immutable | 立即（文件名哈希变） |
+| 后台 API | `no-store` | 立即 |
+
+没有主动 purge。紧急内容下线：先把 D1 状态改为 `archived` / `draft`，再在 Cloudflare 控制台 Purge Everything，或临时给对应路由加 `no-store` 后部署。
+
+## 7. 回滚
+
+### Worker
+
+```bash
+# 发布前记录线上 version id；回滚参数是 version id，不是 deployment id
+npx wrangler versions list --name meark-admin
+npx wrangler rollback <version-id> --name meark-admin
+
+# deployment 列表只用于核对发布时间、作者与对应 version id
+npx wrangler deployments list --name meark-admin
+```
+
+`meark-web` / `meark-wiki` / `meark-blocks` 同理。回滚只换代码，不动 D1。
+
+### 数据库
+
+- 迁移前先导出：`npx wrangler d1 export meark --remote --output backup-$(date +%F).sql`。
+- 小范围错误：用 D1 Time Travel 恢复到时间点（控制台或 `wrangler d1 time-travel`），恢复前确认没有并发写入。
+- 破坏性迁移必须单独提交，并在 PR 里写恢复步骤。
+
+### 域名
+
+Worker 回滚不影响域名；如果新域名解析错了，在 Cloudflare DNS 删记录并重新绑定旧 Worker。
+
+## 8. 媒体存储切换（KV → R2）
+
+1. 控制台开通 R2（需绑支付方式），建 bucket `meark-media`。
+2. 取消 `apps/admin/wrangler.toml` 里 `[[r2_buckets]]` 的注释，`binding = "MEDIA"`。
+3. `yarn deploy:admin`。代码优先用 R2，R2 没有时回落 KV；旧对象仍可读。
+4. 需要迁移旧对象时，写一次性脚本 `KV get → R2 put`，校验 key 与 Content-Type。
+5. 全量迁移后可以移除 KV 绑定；`PUBLIC_MEDIA_BASE` 可指向独立媒体域。
+
+## 9. 成本与额度（免费计划，量级参考）
+
+| 项 | 免费额度 | 当前用量判断 |
+|---|---|---|
+| Workers 请求 | 10 万 / 天 | 个人站远低于 |
+| Worker CPU | 10 ms / 请求 | SSR + D1 查询在范围内 |
+| D1 存储 | 5 GB | 文章 + 元数据，MB 级 |
+| D1 读 | 500 万行 / 天 | 远低于 |
+| KV 读 | 10 万 / 天 | 媒体按需，低于 |
+| KV 写 | 1,000 / 天 | 上传频率低 |
+| KV 单值 | 25 MB | 应用层限 10 MB |
+
+免费额度会调整，以 Cloudflare 当前定价页为准；超过时优先看 Worker 请求与 KV 读。
+
+## 10. 部署后检查清单
+
+- [ ] `https://admin.meark.cn/api/health` 返回 200
+- [ ] 登录 → 新建草稿 → 预览 → 发布 → 公开页 5 分钟内可见
+- [ ] 上传一张 <10 MB 的 WebP，`/media/<key>` 可访问且带 `nosniff`
+- [ ] `https://meark.cn`、`https://wiki.meark.cn`、`https://blocks.meark.cn` 首屏 200
+- [ ] `yarn design:check:seo` 无红项
+- [ ] 审计日志出现刚才的写操作
+- [ ] `ALLOW_DEV_AUTH` 仍为 `"0"`
+- [ ] 回滚版本号已记录在发布说明里

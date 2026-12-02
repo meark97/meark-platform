@@ -1,0 +1,62 @@
+{
+  "site": "meark.cn",
+  "role": "个人站",
+  "owner": "meark97",
+  "reviewDate": "2027-02-28",
+  "uiAccent": "accent",
+  "contentAccent": null,
+  "heroScale": "full",
+  "gridColumns": 4,
+  "pageGrid": 12,
+  "cardDensity": "compact",
+  "mediaPrimary": "16:10",
+  "mediaSecondary": "4:5",
+  "displayFont": "sans",
+  "themeMode": "system",
+  "entryMotion": "rise-400ms",
+  "tableRowHeight": null,
+  "rowAction": null,
+  "footerColumns": 2,
+  "headerNavItems": 4,
+  "vocabulary": [
+    "作品",
+    "站点",
+    "积木",
+    "喜欢"
+  ],
+  "exclusiveComponents": [
+    "wb-sheet",
+    "wb-frame",
+    "wb-run",
+    "wb-statement",
+    "wb-contact"
+  ],
+  "seoTitlePattern": "{name} · MEARK",
+  "exceptions": [],
+  "perfBudget": {
+    "target": {
+      "lcp": 2500,
+      "cls": 0.1,
+      "inp": 200
+    },
+    "measured": {
+      "sampledAt": "2026-11-30",
+      "method": "playwright-live · 未降速 · 每档 3 次取中位数（首访，冷连接）",
+      "note": "首访实验室口径，非字段数据；跨境 TTFB 在 600–2200ms 间抖动，同一档跨轮可差 1s 以上，故 measured 只作记录、不作门槛",
+      "viewports": {
+        "1440": {
+          "lcp": 1205,
+          "min": 983,
+          "max": 1225,
+          "cls": 0
+        },
+        "375": {
+          "lcp": 1179,
+          "min": 1172,
+          "max": 1424,
+          "cls": 0.013
+        }
+      }
+    }
+  }
+}
