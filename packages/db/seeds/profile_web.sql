@@ -2,14 +2,17 @@
 INSERT OR REPLACE INTO profile_entries (site, section, key, label, value_json, sort_order, visible, updated_at)
 VALUES
   ('web', 'hero', 'main', 'Meark',
-   '{"lead":"MEARK · 人物面板","display":"做前端","displayTail":"把喜欢的东西攒成站点。","body":"河北唐山，一年多的前端开发。现在把 meark.cn 下的主站、知识库、积木库收进同一套皮肤，逐个迁到 Astro + Cloudflare 全栈架构上。","city":"河北 · 唐山","avatar":"M","photo":"/images/img-338.jpg","photoAlt":"海边，想看一次海"}',
+   '{"display":"做前端","displayTail":"把喜欢的东西攒成站点。","accent":"喜欢","body":"河北唐山，一年多的前端开发。现在把 meark.cn 下的主站、知识库、积木库收进同一套皮肤，逐个迁到 Astro + Cloudflare 全栈架构上。"}',
+   1, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'about', 'main', 'Meark',
+   '{"intro":"Meark 的个人站点：主站、知识库、积木库，以及海边、书和打字机。"}',
    1, 1, '2026-11-22T00:00:00.000Z'),
 
   ('web', 'skills', 'frontend', '前端开发',
-   '{"items":[{"name":"HTML / CSS","level":75},{"name":"JavaScript","level":65},{"name":"React / TypeScript","level":55},{"name":"Git 协作","level":60}]}',
+   '{"items":[{"name":"HTML / CSS"},{"name":"JavaScript"},{"name":"React / TypeScript"},{"name":"Git 协作"}]}',
    1, 1, '2026-11-22T00:00:00.000Z'),
   ('web', 'skills', 'tools', '工具与折腾',
-   '{"items":[{"name":"自建服务","level":50},{"name":"NAS 折腾","level":55},{"name":"音乐播放器","level":40}]}',
+   '{"items":[{"name":"自建服务"},{"name":"NAS 折腾"},{"name":"音乐播放器"}]}',
    2, 1, '2026-11-22T00:00:00.000Z'),
 
   ('web', 'now', 'state', '当前状态',
@@ -32,14 +35,17 @@ VALUES
    '{"title":"全栈重构 · Astro + Cloudflare","desc":"三个站点收进一个 monorepo，共用设计令牌与同一个后台，内容统一落在 D1。"}',
    3, 1, '2026-11-22T00:00:00.000Z'),
 
-  ('web', 'works', 'blocks', 'meark-blocks',
-   '{"desc":"前端交互效果积木库，20 块可复用的效果与规格，正在按统一设计重写为 React 版本。","url":"https://blocks.meark.cn","host":"blocks.meark.cn"}',
+  ('web', 'works', 'meark-main', 'Meark 站群',
+   '{"desc":"三个站点收进一个 monorepo，共用设计令牌与同一个后台，内容统一落在 D1。","url":"https://meark.cn/","host":"meark.cn","image":"work-meark-current.jpg","imageAlt":"meark.cn 主站首页截图","stack":"Astro 7 · Cloudflare Workers · D1"}',
+   0, 1, '2026-11-22T00:00:00.000Z'),
+  ('web', 'works', 'blocks', 'Blocks 积木库',
+   '{"desc":"前端交互效果积木库，20 块可复用的效果与规格，正在按统一设计重写为 React 版本。","url":"https://blocks.meark.cn","host":"blocks.meark.cn","image":"work-blocks-current.jpg","imageAlt":"Blocks 积木库线上首页截图","stack":"React 19 · 纯 CSS · D1"}',
    1, 1, '2026-11-22T00:00:00.000Z'),
-  ('web', 'works', 'wiki', 'meark-wiki',
-   '{"desc":"个人知识库，Astro 5 服务端输出，内容来自 D1，后台保存即上线。","url":"https://wiki.meark.cn","host":"wiki.meark.cn"}',
+  ('web', 'works', 'wiki', 'MeArk Wiki',
+   '{"desc":"个人知识库，Astro 7 服务端输出，内容来自 D1，后台保存即上线。","url":"https://wiki.meark.cn","host":"wiki.meark.cn","image":"work-wiki.jpg","imageAlt":"MeArk Wiki 首页截图","stack":"Astro 7 · D1 · Cloudflare"}',
    2, 1, '2026-11-22T00:00:00.000Z'),
   ('web', 'works', 'github', 'GitHub',
-   '{"desc":"其余实验项目、个人站点与源码都放在这里。","url":"https://github.com/meark97","host":"github.com/meark97"}',
+   '{"desc":"其余实验项目、个人站点与源码都放在这里。","url":"https://github.com/meark97","host":"github.com/meark97","image":"work-github-current.jpg","imageAlt":"meark97 的 GitHub 主页截图","stack":"TypeScript · 开源 · 实验"}',
    3, 1, '2026-11-22T00:00:00.000Z'),
 
   ('web', 'likes', 'tag-coffee', '咖啡', '{"kind":"tag"}', 1, 1, '2026-11-22T00:00:00.000Z'),

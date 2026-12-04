@@ -2,80 +2,95 @@
 import Base from "../layouts/Base.astro";
 import { loadHome, SITE_DESCRIPTION, SITE_NAME } from "../lib/profile";
 
-const { hero, skillGroups, nowCards, timeline, works, likeTags, contact } = await loadHome(
-  Astro.locals,
-);
+const { hero, about, skillGroups, nowCards, timeline, works, likeTags, contact } = await loadHome();
 
+const aboutIntro = about?.value.intro || SITE_DESCRIPTION;
 const email = contact?.label ?? "hi@meark.cn";
 const emailNote = contact?.value.note ?? "";
 
-interface WorkVisual {
+interface LegacyWorkVisual {
   title: string;
   image: string;
-  alt: string;
+  imageAlt: string;
   stack: string;
 }
 
-const mainDescription = timeline.find((entry) => entry.label === "2026")?.value.desc ?? SITE_DESCRIPTION;
-
-const workVisuals: Record<string, WorkVisual> = {
+const legacyWorkVisuals: Record<string, LegacyWorkVisual> = {
   "meark-blocks": {
     title: "Blocks 积木库",
     image: "work-blocks-current.jpg",
-    alt: "Blocks 积木库线上首页截图",
+    imageAlt: "Blocks 积木库线上首页截图",
     stack: "React 19 · 纯 CSS · D1",
   },
   "meark-wiki": {
     title: "MeArk Wiki",
     image: "work-wiki.jpg",
-    alt: "MeArk Wiki 首页截图",
-    stack: "Astro 5 · D1 · Cloudflare",
+    imageAlt: "MeArk Wiki 首页截图",
+    stack: "Astro 7 · D1 · Cloudflare",
   },
   github: {
     title: "GitHub",
     image: "work-github-current.jpg",
-    alt: "meark97 的 GitHub 主页截图",
+    imageAlt: "meark97 的 GitHub 主页截图",
     stack: "TypeScript · 开源 · 实验",
+  },
+  "meark-main": {
+    title: "Meark 站群",
+    image: "work-meark-current.jpg",
+    imageAlt: "meark.cn 主站首页截图",
+    stack: "Astro 7 · Cloudflare Workers · D1",
   },
 };
 
-const workItems = [
-  {
-    key: "meark-main",
-    title: "Meark 站群",
-    meta: "meark.cn",
-    description: mainDescription,
-    href: "https://meark.cn/",
+const fallbackMainDescription = timeline.find((entry) => entry.label === "2026")?.value.desc ?? SITE_DESCRIPTION;
+const fallbackMain = {
+  key: "meark-main",
+  label: "Meark 站群",
+  value: {
+    desc: fallbackMainDescription,
+    url: "https://meark.cn/",
+    host: "meark.cn",
     image: "work-meark-current.jpg",
-    alt: "meark.cn 主站首页截图",
-    stack: "Astro 5 · Cloudflare Workers · D1",
-    external: true,
+    imageAlt: "meark.cn 主站首页截图",
+    stack: "Astro 7 · Cloudflare Workers · D1",
   },
-  ...works
-    .filter((work) => work.label !== "meark-main")
-    .map((work) => {
-      const visual = workVisuals[work.label.toLowerCase()];
-      const title = visual?.title ?? work.label;
-      const href = work.value.url || "#";
-      return {
-        key: work.key,
-        title,
-        meta: work.value.host || href.replace(/^https?:\/\//, ""),
-        description: work.value.desc || SITE_DESCRIPTION,
-        href,
-        image: visual?.image ?? "work-web.jpg",
-        alt: visual?.alt ?? `${title} 页面截图`,
-        stack: visual?.stack ?? "",
-        external: /^https?:\/\//.test(href),
-      };
-    }),
-];
+};
 
-const accentWord = "喜欢";
-const tailParts = hero.displayTail.split(accentWord);
+const workSources = works.some((work) => work.key === "meark-main") ? works : [fallbackMain, ...works];
+
+const resolveWorkImage = (value: string): string => {
+  if (!value) return "/images/sheet/work-web.jpg";
+  if (/^(https?:)?\/\//.test(value) || value.startsWith("/")) return value;
+  return `/images/sheet/${value}`;
+};
+
+const workItems = workSources.map((work) => {
+  const legacy = legacyWorkVisuals[work.key] ?? legacyWorkVisuals[work.label.toLowerCase()];
+  const href = work.value.url || "#";
+  const title =
+    work.label === work.key || work.label.startsWith("meark-")
+      ? legacy?.title ?? work.label
+      : work.label;
+  const image = work.value.image || legacy?.image || "work-web.jpg";
+
+  return {
+    key: work.key,
+    title,
+    meta: work.value.host || href.replace(/^https?:\/\//, ""),
+    description: work.value.desc || SITE_DESCRIPTION,
+    href,
+    image: resolveWorkImage(image),
+    alt: work.value.imageAlt || legacy?.imageAlt || `${title} 页面截图`,
+    stack: work.value.stack || legacy?.stack || "",
+    external: /^https?:\/\//.test(href),
+  };
+});
+
+const accentWord = hero.accent.trim();
+const tailParts = accentWord ? hero.displayTail.split(accentWord) : [hero.displayTail];
 const tailBefore = tailParts[0] ?? hero.displayTail;
-const tailAfter = tailParts.slice(1).join(accentWord);
-const hasTailAccent = tailParts.length > 1;
+const tailAfter = accentWord ? tailParts.slice(1).join(accentWord) : "";
+const hasTailAccent = accentWord.length > 0 && tailParts.length > 1;
 
 const leadParagraphs = hero.body
   .split("。")
@@ -107,7 +122,7 @@ const skillRows = skillGroups.map((group) => ({
 Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 ---
 
-<Base title={SITE_NAME} description={SITE_DESCRIPTION} email={email}>
+<Base title={SITE_NAME} description={aboutIntro} email={email}>
   <section class="wb-hero" aria-labelledby="wb-hero-title">
     <h1 id="wb-hero-title">
       <span class="wb-line"><span>{hero.display}</span></span>
@@ -146,7 +161,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
         >
           <div class="wb-work__visual">
             <img
-              src={`/images/sheet/${work.image}`}
+              src={work.image}
               alt={work.alt}
               width="1440"
               height="900"
@@ -226,7 +241,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     </div>
 
     <div class="wb-about__intro-block">
-      <p class="wb-about__intro allow-select wb-reveal">{SITE_DESCRIPTION}</p>
+      <p class="wb-about__intro allow-select wb-reveal">{aboutIntro}</p>
       {stateText && <p class="wb-about__facts">{stateText}</p>}
       {likeText && <p class="wb-about__likes">喜欢：{likeText}</p>}
     </div>

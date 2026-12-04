@@ -1,17 +1,18 @@
 /**
  * 本地一次性导入：把现有 wiki 文章与 blocks 积木元数据灌进 D1。
- * 用法：先起 worker（yarn dev:api），再 yarn seed:local。
+ * 用法：先起 worker（yarn dev:admin-api），再 yarn seed:local。
  * 幂等：文章按 slug 判断新增/更新，积木按 (site, slug) upsert。
  */
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
+import { SITE_KEY, type SiteKey } from "@meark/sites";
+import { readBlockSources } from "./blocks-source";
 
 const API_BASE = process.env.API_BASE ?? "http://127.0.0.1:8787";
 const DEV_EMAIL = process.env.DEV_EMAIL ?? "dev@meark.cn";
 const WIKI_DIR =
   process.env.WIKI_DIR ?? path.resolve(process.cwd(), "../../../meark-wiki/src/content/knowledge");
-const BLOCKS_DIR = process.env.BLOCKS_DIR ?? path.resolve(process.cwd(), "../../../meark-blocks/effects");
 
 interface FrontMatter {
   title?: string;
@@ -31,11 +32,6 @@ interface WikiArticle {
   publishedAt: string | null;
 }
 
-interface ExistingPost {
-  id: number;
-  slug: string;
-}
-
 void main();
 
 async function main(): Promise<void> {
@@ -45,7 +41,7 @@ async function main(): Promise<void> {
   const importedPosts = await upsertArticles(articles);
   console.log(`wiki：${importedPosts.created} 篇新增，${importedPosts.updated} 篇更新`);
 
-  const blocks = await readBlocks();
+  const blocks = await readBlockSources({ blocksDir: process.env.BLOCKS_DIR });
   await pushBlocks(blocks);
   console.log(`blocks：${blocks.length} 个积木已写入`);
 
@@ -119,15 +115,11 @@ function splitFrontMatter(rawInput: string): { data: unknown; body: string } {
 }
 
 async function upsertArticles(articles: WikiArticle[]): Promise<{ created: number; updated: number }> {
-  const existing = await call<{ posts: ExistingPost[] }>("/api/posts?site=wiki&status=all");
-  const bySlug = new Map(existing.posts.map((post) => [post.slug, post.id]));
-
   let created = 0;
   let updated = 0;
 
   for (const article of articles) {
     const payload = {
-      site: "wiki",
       category: article.category,
       slug: article.slug,
       title: article.title,
@@ -139,97 +131,18 @@ async function upsertArticles(articles: WikiArticle[]): Promise<{ created: numbe
       publishedAt: article.publishedAt,
     };
 
-    const id = bySlug.get(article.slug);
-    if (id) {
-      await call(`/api/posts/${id}`, { method: "PUT", body: JSON.stringify(payload) });
-      updated += 1;
-    } else {
-      await call<{ id: number }>("/api/posts", { method: "POST", body: JSON.stringify(payload) });
-      created += 1;
-    }
+    const result = await call<{ id: number; mode: "created" | "updated" }>("/api/posts/import", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    if (result.mode === "created") created += 1;
+    else updated += 1;
   }
 
   return { created, updated };
 }
 
-interface RawMeta {
-  id: string;
-  name: string;
-  category?: string;
-  subcategory?: string;
-  scenes?: string[];
-  preview?: string;
-}
-
-interface BlockPayload {
-  site: "blocks";
-  slug: string;
-  name: string;
-  summary: string;
-  tags: string[];
-  metaJson: string;
-  promptMd: string;
-  demoKey: string;
-  status: "published";
-  sortOrder: number;
-}
-
-async function readBlocks(): Promise<BlockPayload[]> {
-  const dirs = await readdir(BLOCKS_DIR, { withFileTypes: true });
-  const blocks: BlockPayload[] = [];
-  let order = 0;
-
-  for (const dir of dirs) {
-    if (!dir.isDirectory()) continue;
-
-    const metaPath = path.join(BLOCKS_DIR, dir.name, "meta.json");
-    const metaExists = await stat(metaPath).catch(() => null);
-    if (!metaExists) continue;
-
-    const meta = JSON.parse(await readFile(metaPath, "utf8")) as RawMeta;
-    const promptPath = path.join(BLOCKS_DIR, dir.name, "prompt.md");
-    const prompt = await readFile(promptPath, "utf8").catch(() => "");
-
-    blocks.push({
-      site: "blocks",
-      slug: dir.name,
-      name: meta.name,
-      summary: extractSummary(prompt),
-      tags: dedupeTags([meta.category, meta.subcategory, ...(meta.scenes ?? [])]),
-      metaJson: JSON.stringify(meta),
-      promptMd: prompt,
-      demoKey: `${dir.name}/${meta.preview ?? "demo.html"}`,
-      status: "published",
-      sortOrder: (order += 10),
-    });
-  }
-
-  return blocks;
-}
-
-function dedupeTags(tags: Array<string | undefined>): string[] {
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const tag of tags) {
-    if (!tag || seen.has(tag)) continue;
-    seen.add(tag);
-    result.push(tag);
-  }
-  return result;
-}
-
-function extractSummary(prompt: string): string {
-  const goal = prompt.split("## 目标")[1];
-  const source = goal ?? prompt;
-  const paragraph = source
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#") && !line.startsWith("-"))[0];
-
-  return (paragraph ?? "").slice(0, 140);
-}
-
-async function pushBlocks(blocks: BlockPayload[]): Promise<void> {
+async function pushBlocks(blocks: Array<{ site: SiteKey; slug: string; name: string; summary: string; tags: string[]; metaJson: string; promptMd: string; demoKey: string; status: "published" | "archived"; sortOrder: number }>): Promise<void> {
   if (blocks.length === 0) return;
   await call("/api/blocks", { method: "POST", body: JSON.stringify({ blocks }) });
 }
@@ -237,7 +150,7 @@ async function pushBlocks(blocks: BlockPayload[]): Promise<void> {
 async function seedSettings(): Promise<void> {
   const payloads: Array<{ site: string; values: Record<string, unknown> }> = [
     {
-      site: "wiki",
+      site: SITE_KEY.WIKI,
       values: {
         site_name: "meark-wiki",
         tagline: "沉淀学过与搜过的知识",
@@ -247,7 +160,7 @@ async function seedSettings(): Promise<void> {
       },
     },
     {
-      site: "web",
+      site: SITE_KEY.WEB,
       values: {
         site_name: "MeArkInfo",
         tagline: "前端开发 · 唐山",
@@ -257,7 +170,7 @@ async function seedSettings(): Promise<void> {
       },
     },
     {
-      site: "blocks",
+      site: SITE_KEY.BLOCKS,
       values: {
         site_name: "meark-blocks",
         tagline: "把想要的效果翻译成 AI 能准确执行的规格",

@@ -1,0 +1,59 @@
+---
+import "@meark/design/tokens.css";
+import "@meark/design/base.css";
+import "@meark/design/recipes.css";
+import HeadMeta from "@meark/shell/HeadMeta.astro";
+import SkipLink from "@meark/shell/SkipLink.astro";
+import "../styles/lab.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Meark Lab",
+  description = "Meark 的实验场：交互、视觉与小工具的临时入口。",
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://lab.meark.cn");
+const fullTitle = title === "Meark Lab" ? title : `${title} · Meark Lab`;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <HeadMeta
+      title={fullTitle}
+      description={description}
+      canonical={canonical.href}
+      ogImage="https://meark.cn/og.png"
+      colorScheme="dark"
+      robots="noindex, nofollow"
+    />
+  </head>
+  <body id="top">
+    <SkipLink />
+
+    <div class="lb-shell">
+      <header class="lb-top">
+        <a class="lb-brand" href="/" aria-label="Meark Lab 首页">
+          Meark<span class="lb-brand__suffix">Lab</span>
+        </a>
+        <nav class="lb-nav" aria-label="站群入口">
+          <a href="https://meark.cn">主站</a>
+          <a href="https://wiki.meark.cn">Wiki</a>
+          <a href="https://api.meark.cn">API</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="lb-foot">
+        <span>© 2026 Meark Lab</span>
+        <span class="lb-foot__note">占位页 · 实验项目筹备中</span>
+      </footer>
+    </div>
+  </body>
+</html>

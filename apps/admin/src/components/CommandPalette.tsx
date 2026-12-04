@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, type BlockItem, type MediaItem, type PostSummary } from "../lib/api";
+import { api, type MediaItem, type PostSummary } from "../lib/api";
 import { NAV_ITEMS } from "../config/nav";
 import { Icon, type IconName } from "./icons";
 import {
@@ -10,6 +10,7 @@ import {
   useThemeMode,
 } from "../lib/theme";
 import { cn } from "../lib/cn";
+import { useCategoryLabels } from "../lib/use-categories";
 
 interface Command {
   id: string;
@@ -23,17 +24,10 @@ interface Command {
 
 interface ContentData {
   posts: PostSummary[];
-  blocks: BlockItem[];
   media: MediaItem[];
 }
 
 type ContentState = "idle" | "loading" | "ready" | "error";
-
-const SITE_LABEL: Record<string, string> = {
-  web: "主站",
-  wiki: "知识库",
-  blocks: "积木库",
-};
 
 const STATUS_LABEL: Record<string, string> = {
   published: "已发布",
@@ -63,6 +57,7 @@ export function CommandPalette({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
+  const categoryLabel = useCategoryLabels();
   const themeMode = useThemeMode();
   const systemTheme = useSystemTheme();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -88,13 +83,13 @@ export function CommandPalette({
     const resolved = resolveTheme(themeMode, systemTheme);
     const actions: Command[] = [
       {
-        id: "new-post",
+        id: "import-post",
         group: "快捷动作",
-        label: "新建文章",
-        hint: "打开编辑器",
-        keywords: "新建 写 文章 post",
-        icon: "newPost",
-        run: () => navigate("/posts/new"),
+        label: "导入文章",
+        hint: "Markdown / zip",
+        keywords: "导入 文章 post markdown zip",
+        icon: "upload",
+        run: () => navigate("/posts/import"),
       },
       {
         id: "upload-media",
@@ -135,14 +130,10 @@ export function CommandPalette({
     setContentState("loading");
 
     const search = async (): Promise<void> => {
-      const [postsResult, blocksResult, mediaResult] = await Promise.all([
+      const [postsResult, mediaResult] = await Promise.all([
         api.posts().then(
           (value) => ({ ok: true as const, value }),
           () => ({ ok: false as const, value: [] as PostSummary[] }),
-        ),
-        api.blocks().then(
-          (value) => ({ ok: true as const, value }),
-          () => ({ ok: false as const, value: [] as BlockItem[] }),
         ),
         api.media().then(
           (value) => ({ ok: true as const, value }),
@@ -152,15 +143,11 @@ export function CommandPalette({
 
       if (generation !== generationRef.current) return;
 
-      const failed = !postsResult.ok && !blocksResult.ok && !mediaResult.ok;
+      const failed = !postsResult.ok && !mediaResult.ok;
       if (failed) {
         setContentState("error");
       } else {
-        setContent({
-          posts: postsResult.value,
-          blocks: blocksResult.value,
-          media: mediaResult.value,
-        });
+        setContent({ posts: postsResult.value, media: mediaResult.value });
         setContentState("ready");
       }
       loadingRef.current = false;
@@ -184,27 +171,10 @@ export function CommandPalette({
         id: `post-${post.id}`,
         group: "文章",
         label: post.title,
-        hint: `${SITE_LABEL[post.site] ?? post.site} · ${STATUS_LABEL[post.status] ?? post.status}`,
+        hint: `${post.category ? categoryLabel(post.category) : "未分类"} · ${STATUS_LABEL[post.status] ?? post.status}`,
         keywords: `${post.title} ${post.slug} ${post.description} ${post.tags.join(" ")}`,
         icon: "posts" as const,
         run: () => navigate(`/posts/${post.id}`),
-      }));
-
-    const blocks = content.blocks
-      .filter((block) =>
-        `${block.name} ${block.slug} ${block.summary} ${block.tags.join(" ")}`
-          .toLowerCase()
-          .includes(needle),
-      )
-      .slice(0, 6)
-      .map((block) => ({
-        id: `block-${block.id}`,
-        group: "积木",
-        label: block.name,
-        hint: block.slug,
-        keywords: `${block.name} ${block.slug} ${block.summary} ${block.tags.join(" ")}`,
-        icon: "blocks" as const,
-        run: () => navigate("/blocks"),
       }));
 
     const media = content.media
@@ -220,8 +190,8 @@ export function CommandPalette({
         run: () => navigate("/media"),
       }));
 
-    return [...posts, ...blocks, ...media];
-  }, [content, navigate, query]);
+    return [...posts, ...media];
+  }, [categoryLabel, content, navigate, query]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

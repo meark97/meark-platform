@@ -1,30 +1,10 @@
+import { createDb, listPublishedBlocks } from "@meark/db";
+import { createLogger, requestIdOf, tagResponse } from "@meark/observability";
+import { SITE_KEY } from "@meark/sites";
+
 interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-}
-
-interface BlockRow {
-  slug: string;
-  name: string;
-  summary: string;
-  tags_json: string;
-  meta_json: string;
-  prompt_md: string;
-  demo_key: string;
-  sort_order: number;
-  updated_at: string;
-}
-
-/** 对外口径：只暴露展示需要的字段，meta 里的内部描述不透传 */
-interface BlockPayload {
-  slug: string;
-  name: string;
-  summary: string;
-  demoKey: string;
-  tags: string[];
-  meta: Record<string, unknown>;
-  prompt: string;
-  updatedAt: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -35,18 +15,40 @@ const CORS_HEADERS: Record<string, string> = {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const requestId = requestIdOf(request);
+    const log = createLogger({
+      worker: "meark-blocks",
+      path: url.pathname,
+      site: SITE_KEY.BLOCKS,
+      actor: "anonymous",
+      requestId,
+    });
+    const started = Date.now();
 
-    if (url.pathname === "/api/blocks") {
-      return listBlocks(request, env);
+    let response: Response;
+    try {
+      response = await route(request, env, url);
+    } catch (cause) {
+      log.error("unhandled", { cause });
+      response = json({ error: "服务端处理失败" }, 500);
     }
 
-    if (url.pathname === "/api/health") {
-      return json({ ok: true });
-    }
-
-    return env.ASSETS.fetch(request);
+    log.info("request", { status: response.status, ms: Date.now() - started });
+    return tagResponse(response, requestId);
   },
 } satisfies ExportedHandler<Env>;
+
+async function route(request: Request, env: Env, url: URL): Promise<Response> {
+  if (url.pathname === "/api/blocks") {
+    return listBlocks(request, env);
+  }
+
+  if (url.pathname === "/api/health") {
+    return json({ ok: true });
+  }
+
+  return env.ASSETS.fetch(request);
+}
 
 async function listBlocks(request: Request, env: Env): Promise<Response> {
   if (request.method.toUpperCase() === "OPTIONS") {
@@ -57,23 +59,7 @@ async function listBlocks(request: Request, env: Env): Promise<Response> {
     return json({ error: "只支持 GET" }, 405);
   }
 
-  const rows = await env.DB.prepare(
-    `select slug, name, summary, tags_json, meta_json, prompt_md, demo_key, sort_order, updated_at
-       from blocks
-      where site = 'blocks' and status = 'published'
-      order by sort_order asc, slug asc`,
-  ).all<BlockRow>();
-
-  const blocks: BlockPayload[] = (rows.results ?? []).map((row) => ({
-    slug: row.slug,
-    name: row.name,
-    summary: row.summary,
-    demoKey: row.demo_key,
-    tags: parseList(row.tags_json),
-    meta: parseObject(row.meta_json),
-    prompt: row.prompt_md,
-    updatedAt: row.updated_at,
-  }));
+  const blocks = await listPublishedBlocks(createDb(env.DB), SITE_KEY.BLOCKS);
 
   return new Response(JSON.stringify({ blocks }), {
     headers: {
@@ -83,26 +69,6 @@ async function listBlocks(request: Request, env: Env): Promise<Response> {
       ...CORS_HEADERS,
     },
   });
-}
-
-function parseObject(raw: string): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(raw);
-    return value !== null && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
-}
-
-function parseList(raw: string): string[] {
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
 }
 
 function json(payload: unknown, status = 200): Response {

@@ -7,7 +7,8 @@
 | 你是谁 / 要做什么 | 阅读顺序 |
 |---|---|
 | 第一次接触项目 | [README](../README.md) → [architecture](architecture.md) → [development](development.md) |
-| 要改后台或 API | [architecture](architecture.md) → [data-model](data-model.md) → [api](api.md) → [admin](admin.md) |
+| 要改后台或写 API | [architecture](architecture.md) → [data-model](data-model.md) → [api](api.md) → [admin](admin.md) |
+| 要接公开 API | [public-api](public-api.md) → [architecture](architecture.md) §4.5 |
 | 要改视觉 | [design-system](design-system.md) → [ui-spec](ui-spec.md) → [theme-boundary](theme-boundary.md) |
 | 要改主站 / 知识库 / 积木库 | [web](web.md) / [wiki](wiki.md) / [blocks](blocks.md) |
 | 要部署或排障 | [deployment](deployment.md) → [auth](auth.md) → [development](development.md) |
@@ -25,12 +26,14 @@
 
 | 文档 | 状态 | 读者 | 回答什么 | 最后核对 |
 |---|---|---|---|---|
-| [architecture.md](architecture.md) | 现状 | 所有人 | 为什么是四个 Worker、共享 D1、写入时渲染；请求怎么流动 | 2026-11-30 |
-| [data-model.md](data-model.md) | 现状 | 后端 / 数据 | 六张表长什么样、JSON 字段怎么约定、迁移怎么加 | 2026-11-30 |
-| [api.md](api.md) | 现状 | 前后端 | 每个接口的入参、返回、错误码、鉴权头 | 2026-11-30 |
+| [architecture.md](architecture.md) | 现状 | 所有人 | 为什么是六个 Worker、共享 D1、写入时渲染；请求怎么流动 | 2026-12-04 |
+| [data-model.md](data-model.md) | 现状 | 后端 / 数据 | 七张表长什么样、JSON 字段怎么约定、迁移怎么加 | 2026-12-04 |
+| [api.md](api.md) | 现状 | 前后端 | 后台写 API 与 blocks 只读 API 的入参、返回、错误码、鉴权头 | 2026-12-04 |
+| [public-api.md](public-api.md) | 现状 | 前后端 / 外部消费者 | `api.meark.cn` 公开只读接口、CORS、缓存与扩展步骤 | 2026-12-04 |
+| [lab.md](lab.md) | 现状 | 前端 / 设计 | `lab.meark.cn` 占位页的结构、视觉规格、响应式与正式化清单 | 2026-12-04 |
 | [auth.md](auth.md) | 现状 | 运维 / 后端 | GitHub OAuth 怎么走、会话怎么签、Access 还留了什么 | 2026-11-30 |
-| [deployment.md](deployment.md) | 现状 | 运维 | 资源 ID、变量、DNS 顺序、部署与回滚 | 2026-12-01 |
-| [development.md](development.md) | 现状 | 开发者 | 本地怎么起、命令做什么、质量闸门怎么过 | 2026-12-01 |
+| [deployment.md](deployment.md) | 现状 | 运维 | 资源 ID、变量、DNS 顺序、部署与回滚 | 2026-12-04 |
+| [development.md](development.md) | 现状 | 开发者 | 本地怎么起、命令做什么、质量闸门怎么过 | 2026-12-04 |
 | [admin.md](admin.md) | 现状 | 前端 / 设计 | 后台七个页面各有什么、交互与视觉规范 | 2026-12-01 |
 | [web.md](web.md) | 现状 | 前端 / 设计 | 主站页面顺序、资料字段、视觉与验收 | 2026-12-01 |
 | [wiki.md](wiki.md) | 现状 | 前端 / 设计 | 知识库路由、文章渲染、目录与相关阅读 | 2026-12-01 |

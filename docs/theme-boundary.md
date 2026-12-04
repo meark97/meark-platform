@@ -151,7 +151,7 @@
 | 站点 | 材质 | 唯一落点 | 允许的手法 | 不允许 |
 | --- | --- | --- | --- | --- |
 | web | 纯色块 + 大字 + 截图 | 全页 | 12 列 + 24px gutter；截图是唯一图像层；无圆角、无玻璃 | 光晕、玻璃、装饰性渐变 |
-| wiki | 纸 | `.wk-shell` 底色 + `::after` 网点 | `color-mix(bg 96%, warning 4%)` + 1px 点阵（4px 间距，opacity ≤0.32） | 纸张纹理图片、新 hex |
+| wiki | 深色编辑室 | 全局 `--mk-bg` + 发丝线 + 大留白 | 纯色、1px 线、等宽元信息、手写 SVG；无卡片 | 纸纹、网点、玻璃、彩色渐变 |
 | blocks | 玻璃 | `.bl-stage::after` | 内描边 + 底部内阴影，hover 换 `--mk-line-accent` | `backdrop-filter`（iframe 上代价过高） |
 | admin | 终端 | `.ad-login::before` | 点阵底（`--mk-space-6` 间距，opacity 0.55）+ mono 小标 | 扫描线动画、CRT 滤镜 |
 
@@ -244,16 +244,16 @@
 | `role` | 个人站 | 知识库 | 积木库 | 后台 |
 | `uiAccent` | accent | accent | accent | accent |
 | `contentAccent` | `null` | `null` | `null` | `null` |
-| `heroScale` | full（72） | full（72） | compact（声明 60；**实现 88**） | compact（无 hero） |
+| `heroScale` | full（72） | full（72；**实现 clamp 48–72**） | compact（声明 60；**实现 88**） | compact（无 hero） |
 | `gridColumns`（内容列数） | 4 | 3 | 4（**实现 3**） | 1 |
 | `pageGrid`（页面栅格） | 12 | 12 | 12 | 24 |
-| `cardDensity` | compact（16） | standard（24） | compact（16） | compact（16） |
-| `mediaPrimary` | 16:10 | 4:5 | 16:10 | — |
+| `cardDensity` | compact（16） | compact（16；列表非卡片） | compact（16） | compact（16） |
+| `mediaPrimary` | 16:10 | — | 16:10 | — |
 | `displayFont` | sans | sans | sans | sans |
-| `themeMode` | system | system | system | system（UI 可覆盖） |
+| `themeMode` | system | dark（强制） | system | system（UI 可覆盖） |
 | `entryMotion` | rise-400ms | rise-400ms | rise-400ms | none |
 | `headerNavItems` | 4 | 3 | 3 | — |
-| `exclusiveComponents` | `wb-sheet`、`wb-frame`、`wb-run`、`wb-statement`、`wb-contact` | `wk-mast`、`wk-notes`、`wk-contact`、`wk-toc`、`wk-article-head` | `bl-preview-frame`、`bl-composer-bar`、`bl-param-table` | `ad-sidebar`、`ad-editor-split`、`ad-status-table`、`ad-shell`、`ad-command`、`ad-drawer`、`ad-datatable`、`ad-kpi`、`ad-icon`、`ad-inspector`、`ad-notice`、`ad-placeholder` |
+| `exclusiveComponents` | `wb-sheet`、`wb-frame`、`wb-run`、`wb-statement`、`wb-contact` | `wk-splash`、`wk-brand`、`wk-row`、`wk-post-layout`、`wk-toc`、`wk-progress`、`wk-code`、`wk-catnav`、`wk-about`、`wk-footer` | `bl-preview-frame`、`bl-composer-bar`、`bl-param-table` | `ad-sidebar`、`ad-editor-split`、`ad-status-table`、`ad-shell`、`ad-command`、`ad-drawer`、`ad-datatable`、`ad-kpi`、`ad-icon`、`ad-inspector`、`ad-notice`、`ad-placeholder` |
 
 > 早期版本（2026-11-22）此表写的是 web 2 列 / wiki 1 列 / blocks 3 列、contentAccent 四站 `#78a6ff`、wiki 与 blocks 页头 0 项，均已过时。以本表为准；实现偏差见 [architecture](architecture.md) §9。
 
@@ -392,7 +392,7 @@ admin 的解析结果还会同步根节点内联 `color-scheme` 与 `meta[name="
 
 ### 7.1 B 档升级（2026-11-27 已决）
 
-- **B1 一站点一材质**：按 §1.9 执行；web 纯色块（不使用光晕），wiki 纸，blocks 玻璃，admin 终端。
+- **B1 一站点一材质**：按 §1.9 执行；web 纯色块（不使用光晕），wiki 深色编辑室，blocks 玻璃，admin 终端。
 - **B2 主站滚动叙事**：经历 + 作品合并为 `wb-journey`，左侧章节轨 sticky，激活项按“滚动读数线”（视口 16%）判定，锚点跳转时先亮目标章节首条；窄屏（≤960）轨隐藏、年份列恢复。
 - **B3 金色升为正式第二强调色**：`--mk-accent-2` 只服务 blocks 特效画布（`--accent` 必须与之逐主题相等，V-10 已加机器校验）；web/wiki/admin 不得使用。
 

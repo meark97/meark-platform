@@ -1,0 +1,243 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostRail from "../../components/PostRail.astro";
+import {
+  categoryLabel,
+  categoryLabels,
+  dateParts,
+  parseToc,
+  postBySiteSlug,
+  publishedPosts,
+} from "../../lib/site";
+import { noteCover } from "../../lib/covers";
+
+const slug = Astro.params.slug ?? "";
+const post = await postBySiteSlug(slug);
+
+if (!post || post.status !== "published") {
+  return Astro.rewrite("/404");
+}
+
+const all = await publishedPosts(100);
+const labels = await categoryLabels();
+const currentLabel = categoryLabel(labels, post.category);
+const toc = parseToc(post.tocJson);
+const published = dateParts(post.publishedAt ?? post.updatedAt);
+
+Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
+---
+
+<Base title={post.title} description={post.description || post.title} variant="doc" ogImage={noteCover(post)}>
+  <div class="wk-progress" data-wk-progress aria-hidden="true"><span></span></div>
+
+  <div class="wk-doc-mobile">
+    <a class="wk-doc-mobile__home" href="/">← 首页</a>
+    <details class="wk-doc-mobile__index">
+      <summary>文章索引</summary>
+      <div class="wk-doc-mobile__panel">
+        <PostRail posts={all} labels={labels} activeSlug={post.slug} />
+      </div>
+    </details>
+  </div>
+
+  <div class="wk-post">
+    <div class="wk-post__layout">
+      <aside class="wk-post__rail">
+        <a class="wk-rail__brand" href="/" aria-label="回到 Meark Wiki 首页">
+          <span class="wk-rail__arrow" aria-hidden="true">←</span>
+          <span class="wk-rail__name">返回首页</span>
+        </a>
+        <PostRail posts={all} labels={labels} activeSlug={post.slug} />
+      </aside>
+
+      <article class="wk-post__body" data-wk-post>
+        <header class="wk-post__head">
+          <nav class="wk-post__crumbs" aria-label="面包屑">
+            <a href="/">首页</a>
+            <span aria-hidden="true">/</span>
+            <a href={`/knowledge/${post.category}/`}>{currentLabel}</a>
+          </nav>
+          <h1 class="wk-post__title">{post.title}</h1>
+          <p class="wk-post__meta">
+            <time datetime={published.iso}>{published.label}</time>
+            <span>约 {post.readingMinutes} 分钟</span>
+          </p>
+        </header>
+
+        <div class="mk-prose wk-prose" data-wk-prose set:html={post.bodyHtml.replace(/<table/g, "<table data-ui")} />
+      </article>
+
+      {
+        toc.length > 0 && (
+          <aside class="wk-post__toc" aria-label="本文目录">
+            <p class="wk-toc__title">本页目录</p>
+            <nav class="wk-toc" data-wk-toc>
+              {toc.map((item) => (
+                <a href={`#${item.id}`} data-level={String(item.level)}>
+                  {item.text}
+                </a>
+              ))}
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<script is:inline>
+  (() => {
+    const boot = () => {
+      if (typeof window === "undefined" || typeof document === "undefined") return;
+      const postRoot = document.querySelector("[data-wk-post]");
+      if (!postRoot || postRoot.dataset.wkReady === "1") return;
+      postRoot.dataset.wkReady = "1";
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const progress = document.querySelector("[data-wk-progress] span");
+      const content = postRoot.querySelector("[data-wk-prose]");
+      const links = Array.from(postRoot.parentElement?.querySelectorAll("[data-wk-toc] a[href^='#']") ?? []);
+      const headings = Array.from(postRoot.querySelectorAll("[data-wk-prose] h2[id], [data-wk-prose] h3[id]"));
+      const linkById = new Map();
+
+      links.forEach((link) => {
+        const id = decodeURIComponent((link.getAttribute("href") || "").slice(1));
+        if (!id) return;
+        const existing = linkById.get(id);
+        if (existing) existing.push(link);
+        else linkById.set(id, [link]);
+      });
+
+      const setActive = (id) => {
+        links.forEach((link) => link.removeAttribute("aria-current"));
+        linkById.get(id)?.forEach((link) => link.setAttribute("aria-current", "location"));
+      };
+
+      const updateActive = () => {
+        if (headings.length === 0) return;
+        const offset = 42;
+        let active = headings[0].id;
+
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= offset) active = heading.id;
+          else break;
+        }
+
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          active = headings[headings.length - 1].id;
+        }
+        setActive(active);
+      };
+
+      let ticking = false;
+      const update = () => {
+        if (progress && content) {
+          const start = content.getBoundingClientRect().top + window.scrollY - 32;
+          const distance = content.offsetHeight - window.innerHeight;
+          const ratio = distance > 0 ? Math.min(1, Math.max(0, (window.scrollY - start) / distance)) : 0;
+          progress.style.transform = `scaleX(${ratio})`;
+        }
+        updateActive();
+        ticking = false;
+      };
+
+      const schedule = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      };
+
+      if (headings.length > 0) {
+        headings.forEach((heading) => {
+          if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+        });
+
+        const observer = new IntersectionObserver(schedule, {
+          rootMargin: "-42px 0px -55% 0px",
+          threshold: 0,
+        });
+        headings.forEach((heading) => observer.observe(heading));
+      }
+
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+      update();
+
+      links.forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const id = decodeURIComponent((link.getAttribute("href") || "").slice(1));
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          if (window.history?.replaceState) window.history.replaceState(null, "", `#${encodeURIComponent(id)}`);
+          setActive(id);
+        });
+      });
+
+      postRoot.querySelectorAll("[data-wk-prose] pre").forEach((pre) => {
+        if (pre.parentElement?.classList.contains("wk-code")) return;
+        const code = pre.querySelector("code");
+        if (!code) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "wk-code";
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "wk-code__copy";
+        button.textContent = "复制代码";
+        button.setAttribute("aria-label", "复制代码");
+
+        const status = document.createElement("span");
+        status.className = "wk-code__status";
+        status.setAttribute("role", "status");
+        status.setAttribute("aria-live", "polite");
+
+        wrapper.append(button, status);
+        let timer;
+
+        button.addEventListener("click", async () => {
+          const text = code.textContent || "";
+          if (!text) return;
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          } catch {
+            const field = document.createElement("textarea");
+            field.value = text;
+            field.setAttribute("readonly", "");
+            field.style.position = "fixed";
+            field.style.userSelect = "text";
+            field.style.opacity = "0";
+            document.body.appendChild(field);
+            field.select();
+            try {
+              ok = document.execCommand("copy");
+            } finally {
+              field.remove();
+            }
+          }
+
+          button.textContent = ok ? "已复制" : "复制失败";
+          status.textContent = ok ? "已复制到剪贴板" : "复制失败";
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            button.textContent = "复制代码";
+            status.textContent = "";
+          }, 1500);
+        });
+      });
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot, { once: true });
+    } else {
+      boot();
+    }
+    document.addEventListener("astro:page-load", boot);
+  })();
+</script>

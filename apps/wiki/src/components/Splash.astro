@@ -1,0 +1,120 @@
+---
+import BrandMark from "./BrandMark.astro";
+---
+
+<div id="splash" class="wk-splash" role="presentation" aria-hidden="true">
+  <div id="splash-logo" class="wk-splash__logo">
+    <BrandMark class="wk-splash__svg" pathClass="wk-splash__brush" />
+    <span class="wk-splash__sub">WIKI</span>
+  </div>
+</div>
+
+<script>
+  const ARMED = "wk-splash-armed";
+  const REVEAL = "wk-splash-reveal";
+
+  /** 0–2.1s 写字，停 500ms；2.6s 起飞行 800ms，最后 200ms 交叉淡化 */
+  const FLIGHT_AT = 2600;
+  const CROSSFADE_AT = 600;
+  const FADE_MS = 800;
+  const HIDE_AT = CROSSFADE_AT + FADE_MS;
+  const CLEANUP_AT = FLIGHT_AT + HIDE_AT + 500;
+
+  function finish(): void {
+    const splash = document.getElementById("splash");
+    const logo = document.getElementById("splash-logo");
+    const root = document.documentElement;
+    root.classList.remove(ARMED, REVEAL);
+    if (splash) {
+      splash.dataset.state = "done";
+      splash.remove();
+    }
+    if (logo) logo.style.willChange = "";
+    delete root.dataset.wkSplash;
+  }
+
+  function initSplash(): void {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+
+    const splash = document.getElementById("splash");
+    const logo = document.getElementById("splash-logo");
+    const target = document.querySelector<SVGElement>(".wk-brand__mark");
+    const root = document.documentElement;
+
+    if (!splash) return;
+    if (!logo || !target) {
+      root.classList.remove(ARMED, REVEAL);
+      splash.remove();
+      return;
+    }
+    if (splash.dataset.state) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // 非首访、减少动态效果或页面不完整时，直接收掉开屏
+    if (!root.classList.contains(ARMED) || reduce.matches) {
+      splash.dataset.state = "skipped";
+      root.classList.remove(ARMED, REVEAL);
+      splash.remove();
+      return;
+    }
+
+    splash.dataset.state = "running";
+    root.dataset.wkSplash = "on";
+    logo.style.willChange = "transform, opacity";
+
+    window.setTimeout(() => {
+      try {
+        const from = logo.getBoundingClientRect();
+        const to = target.getBoundingClientRect();
+        if (from.width <= 0 || to.width <= 0) {
+          finish();
+          return;
+        }
+
+        const scale = to.width / from.width;
+        // 导航 mark 是 5:1 的 SVG 盒，高度大于实际字形；补上垂直留白，让笔画而不是外框对准
+        const markInset = Math.max(0, (to.height - to.width / 5) / 2);
+        logo.style.transformOrigin = "top left";
+        logo.classList.add("wk-splash__logo--fly");
+
+        // 下一帧再写 transform，让 transition 从初始位置起步而不是被合并
+        window.requestAnimationFrame(() => {
+          logo.style.transform = `translate(${to.left - from.left}px, ${to.top + markInset - from.top}px) scale(${scale})`;
+        });
+
+        // 飞行 600ms：大 Logo 淡出、小 Logo 淡入、内容错峰入场、黑底开始淡出
+        window.setTimeout(() => {
+          logo.classList.add("wk-splash__logo--out");
+          splash.classList.add("wk-splash--fade");
+          root.classList.add(REVEAL);
+        }, CROSSFADE_AT);
+
+        // 背景淡出结束时把开屏层从绘制树里摘掉，避免透明层继续拦截点击
+        window.setTimeout(() => {
+          splash.style.display = "none";
+        }, HIDE_AT);
+
+        // 收尾按总时间算，避免在飞行回调里再叠加一整段
+        window.setTimeout(finish, CLEANUP_AT - FLIGHT_AT);
+      } catch {
+        finish();
+      }
+    }, FLIGHT_AT);
+  }
+
+  const boot = (): void => {
+    if (typeof window === "undefined") return;
+    initSplash();
+  };
+
+  if (typeof document !== "undefined") {
+    // 本站未启用 ClientRouter，astro:page-load 不会触发；保留监听兼容未来启用
+    document.addEventListener("astro:page-load", boot);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot, { once: true });
+    } else {
+      boot();
+    }
+  }
+</script>

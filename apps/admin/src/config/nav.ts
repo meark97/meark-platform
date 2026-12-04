@@ -20,7 +20,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/", label: "概览", icon: "dashboard", end: true },
       { to: "/posts", label: "文章", icon: "posts" },
-      { to: "/blocks", label: "积木", icon: "blocks" },
       { to: "/media", label: "媒体", icon: "media" },
     ],
   },

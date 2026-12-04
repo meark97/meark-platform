@@ -1,24 +1,31 @@
-import { createDb, listPosts, listProfile } from "@meark/db";
+import { env } from "cloudflare:workers";
+import { createDb, listProfile } from "@meark/db";
+import { SITE_KEY } from "@meark/sites";
+import { readWikiNotes } from "./wiki-contract";
 
-export const SITE = "web";
+export const SITE = SITE_KEY.WEB;
 export const SITE_NAME = "MeArk";
 export const SITE_TAGLINE = "前端开发 · 个人站点";
 export const SITE_DESCRIPTION = "Meark 的个人站点：主站、知识库、积木库，以及海边、书和打字机。";
 
 export interface HeroValue {
-  lead: string;
   display: string;
   displayTail: string;
+  accent: string;
   body: string;
-  city: string;
-  avatar: string;
-  photo: string;
-  photoAlt: string;
+}
+
+interface LegacyHeroValue extends Partial<HeroValue> {
+  lead?: string;
+  city?: string;
+  avatar?: string;
+  photo?: string;
+  photoAlt?: string;
 }
 
 export interface SkillItem {
   name: string;
-  level: number;
+  level?: number;
 }
 
 export interface NowItem {
@@ -35,6 +42,13 @@ export interface WorkValue {
   desc: string;
   url: string;
   host: string;
+  image: string;
+  imageAlt: string;
+  stack: string;
+}
+
+export interface AboutValue {
+  intro: string;
 }
 
 export interface ContactValue {
@@ -67,6 +81,7 @@ export interface HomeData {
   nowCards: NowCard[];
   timeline: TimelineEntry[];
   works: WorkEntry[];
+  about: ProfileRow<AboutValue> | null;
   likeTags: LikeTag[];
   likePhotos: LikePhoto[];
   contact: Contact | null;
@@ -96,29 +111,22 @@ function group<T>(rows: RawRow[], section: string): ProfileRow<T>[] {
 }
 
 const heroFallback = (value: unknown): HeroValue => {
-  const v = value as Partial<HeroValue>;
+  const v = value as LegacyHeroValue;
   return {
-    lead: v.lead ?? SITE_TAGLINE,
     display: v.display ?? "做前端",
     displayTail: v.displayTail ?? "把喜欢的东西攒成站点。",
+    accent: v.accent ?? "喜欢",
     body: v.body ?? SITE_DESCRIPTION,
-    city: v.city ?? "河北 · 唐山",
-    avatar: v.avatar ?? "M",
-    photo: v.photo ?? "",
-    photoAlt: v.photoAlt ?? "",
   };
 };
 
-export function dbFrom(locals: App.Locals) {
-  return createDb(locals.runtime.env.DB);
+export function dbFrom() {
+  return createDb(env.DB);
 }
 
-export async function loadHome(locals: App.Locals): Promise<HomeData> {
-  const db = dbFrom(locals);
-  const [rawProfile, published] = await Promise.all([
-    listProfile(db, SITE),
-    listPosts(db, { site: "wiki", status: "published", limit: 200 }),
-  ]);
+export async function loadHome(): Promise<HomeData> {
+  const db = dbFrom();
+  const [rawProfile, wikiNotes] = await Promise.all([listProfile(db, SITE), readWikiNotes(db)]);
 
   const rows = (rawProfile as unknown as RawRow[]).filter((row) => row.visible === 1);
   const skillGroups = group<{ items: SkillItem[] }>(rows, "skills");
@@ -128,6 +136,7 @@ export async function loadHome(locals: App.Locals): Promise<HomeData> {
   const likes = group<Record<string, string>>(rows, "likes");
   const contactRow = rows.find((row) => row.section === "contact");
   const heroRow = rows.find((row) => row.section === "hero");
+  const aboutRow = rows.find((row) => row.section === "about");
 
   return {
     hero: heroRow ? heroFallback(parseValue(heroRow.valueJson, heroFallback({}))) : heroFallback({}),
@@ -135,6 +144,13 @@ export async function loadHome(locals: App.Locals): Promise<HomeData> {
     nowCards,
     timeline,
     works,
+    about: aboutRow
+      ? {
+          key: aboutRow.key,
+          label: aboutRow.label,
+          value: parseValue<AboutValue>(aboutRow.valueJson, { intro: SITE_DESCRIPTION }),
+        }
+      : null,
     likeTags: likes.filter((like) => like.value.kind === "tag") as LikeTag[],
     likePhotos: likes.filter((like) => like.value.kind === "photo") as LikePhoto[],
     contact: contactRow
@@ -148,7 +164,7 @@ export async function loadHome(locals: App.Locals): Promise<HomeData> {
       skills: skillGroups.reduce((sum, item) => sum + (item.value.items?.length ?? 0), 0),
       timeline: timeline.length,
       works: works.length,
-      notes: published.length,
+      notes: wikiNotes.length,
     },
   };
 }

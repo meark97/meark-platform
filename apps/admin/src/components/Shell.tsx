@@ -28,8 +28,8 @@ function readCollapsed(): boolean {
 }
 
 function crumbFor(pathname: string): { group: string; label: string } {
-  if (pathname.startsWith("/posts/new")) return { group: "内容", label: "写文章" };
-  if (/^\/posts\/\d+/.test(pathname)) return { group: "内容", label: "编辑文章" };
+  if (pathname === "/posts/import") return { group: "内容", label: "导入文章" };
+  if (/^\/posts\/\d+/.test(pathname)) return { group: "内容", label: "文章预览" };
   for (const group of NAV_GROUPS) {
     const item = group.items.find((entry) => entry.to === pathname);
     if (item) return { group: group.label, label: item.label };

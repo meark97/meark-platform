@@ -1,39 +1,42 @@
 # meark-platform
 
-`meark.cn` 站群的单一仓库：**四个应用、一套设计令牌、一个 D1 数据库、一个后台**。
+`meark.cn` 站群的单一仓库：**六个应用、一套设计令牌、一个 D1 数据库、一个后台**。
 
-主站、知识库、积木库与后台都在这里维护。内容在后台写入时渲染成 HTML，公开站只读成品；四站共用 `packages/design` 的 CSS 变量与组件配方，视觉边界由 `site.contract.json` 与 CI 卡点约束。
+主站、知识库、积木库、后台、公开 API 与实验场都在这里维护。内容在后台写入时渲染成 HTML，公开站只读成品；后台是唯一写入口，公开 API 只读。现有四站共用 `packages/design` 的 CSS 变量与组件配方，视觉边界由 `site.contract.json` 与 CI 卡点约束。
 
-## 在线站点
+## 站点矩阵
 
 | 站点 | 域名 | 形态 | 职责 |
 |---|---|---|---|
-| 主站 | <https://meark.cn>、<https://www.meark.cn> | Astro 5 SSR | 个人主页：首屏、作品联系表、关于、联系 |
-| 知识库 | <https://wiki.meark.cn> | Astro 5 SSR | 长文笔记：首页、列表、分类、文章、RSS、404 |
+| 主站 | <https://meark.cn>、<https://www.meark.cn> | Astro 7 SSR | 个人主页：首屏、作品联系表、关于、联系 |
+| 知识库 | <https://wiki.meark.cn> | Astro 7 SSR | 长文笔记：首页、列表、分类、文章、RSS、404 |
 | 积木库 | <https://blocks.meark.cn> | React 19 SPA + Worker API | 20 个前端积木：实时演示、参数、规格、组合 |
-| 后台 | <https://admin.meark.cn> | React 19 SPA + Worker API | 文章、积木上下架、媒体、资料、设置、审计 |
+| 后台 | <https://admin.meark.cn> | React 19 SPA + Worker API | 文章、积木上下架、媒体、资料、设置、审计；**唯一写入口** |
+| 公开 API | <https://api.meark.cn> | Cloudflare Worker | 站群只读接口：文章、分类、主站公开资料；任何写方法 405 |
+| 实验场 | <https://lab.meark.cn> | Astro 7 SSR | 实验性项目占位页；暂不绑定 D1，不参与站群渲染 |
 
-当前阶段：**P0–P4 已完成并上线**（2026-12-01 最后发布）。裸域站群门户（P5）尚未开始，`meark.cn` 现在直接是主站。
+当前阶段：**P0–P4 已完成并上线**（2026-12-01 最后发布）；2026-12-04 新增 `api` / `lab` 两个占位站点，代码已落地，尚未部署。裸域站群门户（P5）尚未开始，`meark.cn` 现在直接是主站。
 
 ## 这套仓库解决什么
 
-- **一个内容源**：文章与积木存 D1，四个站点各取所需；不再在四个仓库里复制内容。
+- **一个内容源**：文章与积木存 D1，各消费端各取所需；不再在多个仓库里复制内容。
 - **一次渲染**：Markdown 在保存时转成 HTML + 目录，公开站请求路径不解析 Markdown；XSS 由 `rehype-sanitize` 兜底。
 - **一套视觉**：颜色、字号、间距、圆角、动效只在 `packages/design/src/tokens.css` 定义；每站只能选档，不能自造值。
-- **一个后台**：GitHub 账号白名单登录，单管理员场景；写操作全部留审计记录。
+- **一个后台**：GitHub 账号白名单登录，单管理员场景；**增删改只走 admin**，其他站点与 API 只查。
 
 ## 架构
 
 ```
                           Cloudflare DNS / CDN
                                    │
-   ┌───────────────┬───────────────┼───────────────┬────────────────┐
-   │               │               │               │                │
-meark-web       meark-wiki     meark-blocks    meark-admin      (未绑定)
-Astro SSR       Astro SSR      React SPA       React SPA
-   │               │               │           + /api/* /auth/* /media/*
-   │               │               │               │
-   └───────────────┴───────┬───────┴───────────────┘
+   ┌──────────────┬──────────────┬──────────────┬──────────────┬──────────────┐
+   │              │              │              │              │              │
+meark-web      meark-wiki    meark-blocks   meark-admin     meark-api      meark-lab
+Astro SSR      Astro SSR     React SPA      React SPA       Worker         Astro SSR
+meark.cn       wiki.         blocks.        admin.          api.           lab.
+www.           meark.cn      meark.cn       meark.cn        meark.cn       meark.cn
+   │              │              │        + /api /auth /media   │ 只读 GET      │ 占位
+   └──────────────┴───────┬──────┴──────────────┴──────────────┴──────────────┘
                            │
                  ┌─────────▼─────────┐      ┌──────────────────┐
                  │  D1  meark        │      │ KV  meark-media  │
@@ -44,7 +47,8 @@ Astro SSR       Astro SSR      React SPA       React SPA
                  └───────────────────┘
 ```
 
-- 四个独立 Worker，各自绑自定义域，独立部署与回滚；共享同一个 D1。
+- 六个独立 Worker，各自绑自定义域，独立部署与回滚；共享同一个 D1（lab 暂不绑定）。
+- **写边界**：`meark-admin` 是唯一增删改入口；`web` / `wiki` 直查 D1 渲染，`meark-api` 只暴露 `GET/HEAD/OPTIONS`，`lab` 只做占位。
 - `site` 字段区分数据归属：`web` / `wiki` / `blocks`。公开站只读，admin 端读写。
 - 媒体存 KV（前缀 `media:`），D1 只存元数据；R2 未开通，代码优先用 R2、没有则落 KV。
 - 公开页与 blocks API 用 `cache-control: s-maxage=300` 做 5 分钟边缘缓存；**没有主动 purge**，后台改完最多 5 分钟生效。
@@ -53,7 +57,7 @@ Astro SSR       Astro SSR      React SPA       React SPA
 
 ## 本地启动
 
-前置：Node ≥ 22（当前验证 22.23.2）、Yarn 1.22.22（`packageManager` 已锁定）。
+前置：Node ≥ 22.23.4（Astro 7 要求；仓库 `.nvmrc` 为 26.13.1，可先 `nvm use`）、Yarn 1.22.22（`packageManager` 已锁定）。
 
 ```bash
 yarn install
@@ -62,7 +66,7 @@ yarn install
 yarn db:migrate:local
 
 # 2. 起后台 Worker + 静态资产（8787）
-yarn dev:api
+yarn dev:admin-api
 
 # 3. 另开终端：起后台前端（5174，/api 与 /media/ 已代理到 8787）
 yarn dev:admin
@@ -78,7 +82,7 @@ yarn db:seed:local
 
 导入脚本读取同级目录的 `../meark-wiki/src/content/knowledge` 与 `../meark-blocks/effects`，幂等 upsert；源文件不反向写回。
 
-### 其余三端
+### 其余站点
 
 | 端 | 命令 | 端口 | 说明 |
 |---|---|---|---|
@@ -86,20 +90,24 @@ yarn db:seed:local
 | 知识库 | `yarn dev:wiki` | 4321 | 与主站默认端口相同；同时启动时给其中一个加 `--port` |
 | 积木库前端 | `yarn dev:blocks` | 5180 | `/api` 代理到 8790 |
 | 积木库 API | `yarn dev:blocks:api` | 8790 | 只读 `GET /api/blocks` |
+| 公开 API | `yarn dev:api` | 8791 | 公开只读 `/v1/*`；默认复用 `apps/admin/.wrangler/state`，需先跑过迁移 / 种子 |
+| 实验场 | `yarn dev:lab` | 4324 | Astro dev + Workers 模拟，暂不绑 D1 |
 
 ## 命令
 
 | 命令 | 作用 |
 |---|---|
-| `yarn dev:admin` / `dev:api` | 后台前端 5174 / Worker 8787 |
-| `yarn dev:web` / `dev:wiki` / `dev:blocks` / `dev:blocks:api` | 其余三端本地开发 |
-| `yarn build:admin` / `build:web` / `build:wiki` / `build:blocks` | 类型检查 + 构建到各自 `dist/` |
+| `yarn dev:admin` / `dev:admin-api` | 后台前端 5174 / admin Worker 8787 |
+| `yarn dev:api` | 公开 API Worker 8791 |
+| `yarn dev:lab` | 实验场 Astro 4324 |
+| `yarn dev:web` / `dev:wiki` / `dev:blocks` / `dev:blocks:api` | 其余站点本地开发 |
+| `yarn build:admin` / `build:web` / `build:wiki` / `build:blocks` / `build:api` / `build:lab` | 类型检查 + 构建到各自 `dist/` |
 | `yarn typecheck` | 只检查后台（前端 + Worker 两套 tsconfig） |
-| `yarn typecheck:all` | 四端全量类型检查 |
+| `yarn typecheck:all` | 六端全量类型检查 |
 | `yarn db:migrate:local` | 应用 D1 迁移（本地） |
 | `yarn db:migrate:remote` | 应用 D1 迁移（线上，需先 `wrangler login`） |
-| `yarn db:seed:local` | 幂等导入 wiki / blocks / settings（需先起 `dev:api`） |
-| `yarn deploy:admin` / `deploy:web` / `deploy:wiki` / `deploy:blocks` | 构建并 `wrangler deploy` |
+| `yarn db:seed:local` | 幂等导入 wiki / blocks / settings（需先起 `dev:admin-api`） |
+| `yarn deploy:admin` / `deploy:web` / `deploy:wiki` / `deploy:blocks` / `deploy:api` / `deploy:lab` | 构建并 `wrangler deploy` |
 | `yarn design:check` | 设计边界卡点 V-01–V-10（30 项） |
 | `yarn design:check:seo` | 追加线上 SEO 检查（V-06） |
 | `yarn design:rebaseline` | 重设字面量基线（仅确认改动符合预期时） |
@@ -110,10 +118,12 @@ yarn db:seed:local
 
 ```
 apps/
-  admin/      React 19 + Vite 8 + Tailwind 4；Worker 提供 /api、/auth、/media
-  web/        Astro 5 + Cloudflare adapter；主站，读 profile_entries
-  wiki/       Astro 5 + Cloudflare adapter；文章、分类、RSS、404
+  admin/      React 19 + Vite 8 + Tailwind 4；Worker 提供 /api、/auth、/media，唯一写入口
+  web/        Astro 7 + Cloudflare adapter；主站，读 profile_entries
+  wiki/       Astro 7 + Cloudflare adapter；文章、分类、RSS、404
   blocks/     React 19 + Vite 8；SPA + 只读 Worker API + 静态 demo
+  api/        Cloudflare Worker；公开只读 GET /v1/*，共享 D1
+  lab/        Astro 7 + Cloudflare adapter；实验场占位，不绑 D1
 packages/
   design/     tokens / base / recipes / tailwind 映射 / 自托管字体
   db/         Drizzle schema、SQL 迁移、查询、种子
@@ -125,7 +135,7 @@ scripts/      design-check、visual-snapshot、git hooks
 
 ## 质量闸门
 
-1. `yarn typecheck:all` 与四端 `build` 通过。
+1. `yarn typecheck:all` 与六端 `build` 通过。
 2. `yarn design:check` 全绿：contract 字段、值域、字面量 ratchet、组件尺寸、对比度、双主题、SEO 字段、例外额度、组件前缀、性能记账、demo 双主题。
 3. 视觉改动跑 `yarn visual:check`；基线变化必须是预期的。
 4. 提交前钩子（`yarn hooks:install`）会再跑一次 `design:check`。
@@ -138,7 +148,9 @@ scripts/      design-check、visual-snapshot、git hooks
 | [AI_CONTEXT.md](AI_CONTEXT.md) | 给外部 AI 的最小上下文包：动机、边界、数据、API、鉴权、视觉、规则 |
 | [docs/README.md](docs/README.md) | 文档索引、读者路径、状态图例 |
 | [docs/architecture.md](docs/architecture.md) | 拓扑、选型、请求链路、关键决策、演进阶段 |
-| [docs/data-model.md](docs/data-model.md) | 六张表、JSON 结构、迁移与种子 |
+| [docs/public-api.md](docs/public-api.md) | 公开只读 API 的端点、CORS、缓存与扩展步骤 |
+| [docs/lab.md](docs/lab.md) | 实验场占位页的结构、视觉规格与正式化清单 |
+| [docs/data-model.md](docs/data-model.md) | 七张表、JSON 结构、迁移与种子 |
 | [docs/api.md](docs/api.md) | 后台 API 与 blocks 公开 API 全量契约 |
 | [docs/auth.md](docs/auth.md) | GitHub OAuth、会话、Access 遗留路径、开发身份 |
 | [docs/deployment.md](docs/deployment.md) | 资源、变量、DNS、部署、回滚、缓存 |
@@ -146,18 +158,19 @@ scripts/      design-check、visual-snapshot、git hooks
 | [docs/admin.md](docs/admin.md) | 后台信息架构、逐页功能、交互与视觉 |
 | [docs/web.md](docs/web.md) / [docs/wiki.md](docs/wiki.md) | 两个 Astro 站点的页面结构与复刻口径 |
 | [docs/blocks.md](docs/blocks.md) | 积木库功能、接口、交互与视觉 |
-| [docs/design-system.md](docs/design-system.md) | 令牌、组件配方、四站材质、复刻清单 |
+| [docs/design-system.md](docs/design-system.md) | 令牌、组件配方、现有四站材质、复刻清单 |
 | [docs/ui-spec.md](docs/ui-spec.md) | UI 执行规范（目标态；角色 token 尚未落地） |
 | [docs/theme-boundary.md](docs/theme-boundary.md) | 共享层 / 特色层边界与合规判定 |
 | [docs/audit-2026-11-22.md](docs/audit-2026-11-22.md) | 历史验收记录（含 2026-11-30 追加） |
 
 ## 现状与限制
 
-- **已上线**：四个自定义域均由本仓库 Worker 提供；D1 迁移已 apply；3 篇文章、20 个积木、三站默认设置已导入。
+- **已上线**：现有四个自定义域均由本仓库 Worker 提供；D1 迁移已 apply；3 篇文章、20 个积木、三站默认设置已导入。
+- **新增未部署**：`api.meark.cn` 与 `lab.meark.cn` 的 Worker 代码已落地并通过本地构建，尚未 create / deploy。
 - **媒体**：KV 单值上限 25 MB，应用层限制 10 MB；大图/视频需要压缩，日后可切 R2（代码已兼容）。
 - **媒体域名**：目前由 admin Worker 的 `/media/*` 直出；独立 `media.meark.cn` 尚未挂。
 - **缓存**：5 分钟 TTL，无主动失效；文章 slug/状态变更后最多 5 分钟线上才一致。
-- **速率限制**：没有；单管理员够用，公开写接口前必须补。
+- **速率限制**：没有；单管理员够用。公开 API 匿名可读，被滥用时只能在 Cloudflare WAF / Rate Limiting 侧补。
 - **界面偏差**：积木库 hero 实际 `clamp(2.5rem, 6.2vw, 5.5rem)`（最大 88px），与合同 `heroScale: "compact"`（上限 60px）不一致，见 [docs/blocks.md](docs/blocks.md) 的“已知偏差”。
 - **未开始**：P5 裸域门户、`info` / `media` 子域收编、R2、Cloudflare Access（免费版要绑卡，已用 GitHub OAuth 替代）。
 

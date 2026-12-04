@@ -1,15 +1,15 @@
 # 本地开发
 
-> 状态：现状 · 最后核对 2026-11-30
-> 命令默认在仓库根目录执行；Wrangler 相关命令需进 `apps/admin`，用该 workspace 的 4.166.0，避免根目录旧版。
+> 状态：现状 · 最后核对 2026-12-04
+> 命令默认在仓库根目录执行；Wrangler 相关命令进对应 workspace；全仓实际使用 4.170.0。
 
 ## 1. 环境
 
 | 项 | 要求 | 检查 |
 |---|---|---|
-| Node | ≥ 22（验证 22.23.2） | `node -v` |
+| Node | ≥ 22.23.4（Astro 7 要求；`.nvmrc` 26.13.1） | `node -v` / `nvm use` |
 | Yarn | 1.22.22 | `yarn -v` |
-| Wrangler | 随 admin 依赖安装 4.166.0 | `(cd apps/admin && npx wrangler -v)` |
+| Wrangler | 4.170.0（全仓统一） | `(cd apps/wiki && npx wrangler -v)` / `(cd apps/admin && npx wrangler -v)` |
 | Chromium | 视觉回归用 | `npx playwright install chromium` |
 | Cloudflare 账号 | 仅部署需要 | `(cd apps/admin && npx wrangler whoami)` |
 
@@ -20,9 +20,13 @@
 ```bash
 yarn install
 yarn db:migrate:local
-yarn dev:api        # 终端 A：Worker 8787
+yarn dev:admin-api  # 终端 A：admin Worker 8787
 yarn dev:admin      # 终端 B：Vite 5174
 yarn db:seed:local  # 可选：导入 wiki 文章、blocks 积木、三站设置
+
+# 可选：公开 API / 实验场
+yarn dev:api        # 8791，复用 apps/admin/.wrangler/state
+yarn dev:lab        # 4324，占位页
 ```
 
 - 打开 <http://localhost:5174>。
@@ -35,11 +39,13 @@ yarn db:seed:local  # 可选：导入 wiki 文章、blocks 积木、三站设置
 | 服务 | 端口 | 命令 |
 |---|---|---|
 | 后台前端 | 5174 | `yarn dev:admin` |
-| 后台 Worker | 8787 | `yarn dev:api` |
+| 后台 Worker | 8787 | `yarn dev:admin-api` |
 | 主站 | 4321 | `yarn dev:web` |
 | 知识库 | 4321 | `yarn dev:wiki`（与主站冲突时加 `-- --port 4323`） |
 | 积木库前端 | 5180 | `yarn dev:blocks` |
 | 积木库 API | 8790 | `yarn dev:blocks:api` |
+| 公开 API | 8791 | `yarn dev:api` |
+| 实验场 | 4324 | `yarn dev:lab` |
 
 主站与知识库都是 Astro，默认端口相同；同时开两个时：
 
@@ -52,15 +58,17 @@ yarn dev:wiki -- --port 4323
 | 命令 | 作用 | 备注 |
 |---|---|---|
 | `yarn dev:admin` | 后台 Vite | HMR |
-| `yarn dev:api` | admin Worker | 读写本地 D1 |
+| `yarn dev:admin-api` | admin Worker | 读写本地 D1；**唯一写入口** |
+| `yarn dev:api` | 公开 API Worker | 只读 `GET/HEAD/OPTIONS`；复用 admin 本地 D1 state |
+| `yarn dev:lab` | 实验场 Astro | 占位页，不绑 D1 |
 | `yarn dev:web` / `dev:wiki` | Astro dev + Workers 模拟 | 读本地 D1 |
-| `yarn dev:blocks` / `dev:blocks:api` | 积木库前后端 | 5174 / 8790 |
-| `yarn build:*` | 四端构建到 `dist/` | admin 先 typecheck |
+| `yarn dev:blocks` / `dev:blocks:api` | 积木库前后端 | 5180 / 8790 |
+| `yarn build:*` | 六端构建到 `dist/` | admin 先 typecheck |
 | `yarn typecheck` | 只检查后台 | 前端 + Worker 两套配置 |
-| `yarn typecheck:all` | 四端全量 | 提交前建议 |
+| `yarn typecheck:all` | 六端全量 | 提交前建议 |
 | `yarn db:migrate:local` | 本地迁移 | 幂等 |
 | `yarn db:migrate:remote` | 线上迁移 | 需登录 |
-| `yarn db:seed:local` | 本地种子 | 要求 8787 在跑 |
+| `yarn db:seed:local` | 本地种子 | 要求 `dev:admin-api` 的 8787 在跑 |
 | `yarn design:check` | 设计边界 30 项 | 阻断 |
 | `yarn design:check:seo` | 追加线上 SEO | 提示 |
 | `yarn design:rebaseline` | 重写字面量基线 | 确认后使用 |
@@ -89,6 +97,13 @@ yarn dev:wiki -- --port 4323
 - 本地 KV 也在 `.wrangler/state`，重启不丢；清库会一起清。
 - `/media/<key>` 由 Worker 直出；前端代理只代理 `/media/`（带斜杠），避免误伤 SPA 路由 `/media`。
 
+### 公开 API 与实验场
+
+- `apps/api` 的 `dev` 脚本固定 `--persist-to ../admin/.wrangler/state`，复用后台已迁移 / 已种子的本地 D1；先跑 `yarn db:migrate:local`，否则 `/v1/posts` 会报表不存在。
+- 如果要给 API 单独一份数据，改 `apps/api` 的 `dev` 参数或在命令行手动加 `--persist-to`；不要在两个 state 目录之间来回切而以为数据会自动同步。
+- `apps/lab` 不绑 D1，`yarn dev:lab` 只起 Astro；占位页没有数据依赖。
+- 公开 API 的本地 smoke：`curl http://127.0.0.1:8791/v1/health`、`/v1/posts?limit=2`、`/v1/posts/<slug>`、`/v1/categories`、`/v1/profile/web`；`POST /v1/posts` 应 405。
+
 ## 6. 质量闸门做什么
 
 ### `design:check`（V-01–V-10，30 项）
@@ -108,6 +123,8 @@ yarn dev:wiki -- --port 4323
 
 `--update-baseline` 会重写字面量基线；只在确认“新增值符合令牌”时用，不要用它掩盖违规。
 
+> 覆盖范围仍是 `web / wiki / blocks / admin` 四份合同；`lab` 与 API 状态页尚未纳入 V-01–V-10，也没有视觉基线。
+
 ### `visual:check`
 
 - 用 Chromium 截 4 站 × 1440/375 × 暗/亮 = 16 张，和 `docs/visual-baseline/` 比对。
@@ -125,7 +142,7 @@ yarn dev:wiki -- --port 4323
 ## 7. 常见问题
 
 **登录卡一直不消失**
-本地确认 `dev:api` 在跑、`.dev.vars` 有 `ALLOW_DEV_AUTH=1`；浏览器 Application 里删 `mk_session` 后重试。线上检查 `SESSION_SECRET` 是否设置。
+本地确认 `dev:admin-api` 在跑、`.dev.vars` 有 `ALLOW_DEV_AUTH=1`；浏览器 Application 里删 `mk_session` 后重试。线上检查 `SESSION_SECRET` 是否设置。
 
 **`/api` 404 或代理到 HTML**
 Vite 代理只匹配 `/api`；确认访问的是 5174 而不是 8787 的静态服务。Worker 端 `run_worker_first` 必须包含 `/api/*`。
@@ -134,7 +151,7 @@ Vite 代理只匹配 `/api`；确认访问的是 5174 而不是 8787 的静态�
 代理规则是 `"/media/"`（带斜杠），SPA 路由 `/media` 不应被代理。若改了代理，注意这条。
 
 **D1 表不存在 / 空数据**
-本地跑 `yarn db:migrate:local`；线上跑 `yarn db:migrate:remote`。四个 `wrangler.toml` 的 `database_id` 必须一致。
+本地跑 `yarn db:migrate:local`；线上跑 `yarn db:migrate:remote`。web / wiki / blocks / admin / api 五个 `wrangler.toml` 的 `database_id` 必须一致；lab 没有 D1 绑定。
 
 **种子报 401 / 403**
 种子走 8787，必须带 `x-meark-dev-email`；确认 `ALLOW_DEV_AUTH=1`。写请求还要 `x-meark-request: admin`（脚本已带）。
@@ -153,7 +170,7 @@ Vite 代理只匹配 `/api`；确认访问的是 5174 而不是 8787 的静态�
 ### Astro 站加页面
 
 1. 在 `apps/<site>/src/pages/` 建 `.astro`，复用 `Base.astro`。
-2. 数据从 `Astro.locals.runtime.env.DB` 走 `packages/db` 查询；不要在页面里写 SQL。
+2. 数据从 `import { env } from "cloudflare:workers"` 的 `env.DB` 走 `packages/db` 查询；不要在页面里写 SQL，也不要恢复已移除的 `Astro.locals.runtime`。
 3. 设置 `cache-control`（公开页 300 秒）；`Astro.response.status` 默认 200，404 用 `rewrite("/404")`。
 4. 新组件前缀用站点前缀（`wb-` / `wk-`）；尺寸与颜色只用令牌。
 5. 更新对应站点文档与 `site.contract.json` 的 `pages` / `headerNavItems`。

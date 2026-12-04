@@ -1,0 +1,39 @@
+---
+interface CategoryItem {
+  key: string;
+  label: string;
+  count: number;
+}
+
+interface Props {
+  categories: CategoryItem[];
+  total: number;
+  active?: string;
+  allHref?: string;
+}
+
+const { categories, total, active, allHref = "/#notes" } = Astro.props;
+---
+
+<nav class="wk-catnav" aria-label="分类导航">
+  <a
+    class:list={["wk-catnav__item", active === "" ? "is-active" : null]}
+    href={allHref}
+    aria-current={active === "" ? "page" : undefined}
+  >
+    <span>全部</span>
+    <span class="wk-catnav__count">{total}</span>
+  </a>
+  {
+    categories.map((category) => (
+      <a
+        class:list={["wk-catnav__item", active === category.key ? "is-active" : null]}
+        href={`/knowledge/${category.key}/`}
+        aria-current={active === category.key ? "page" : undefined}
+      >
+        <span>{category.label}</span>
+        <span class="wk-catnav__count">{category.count}</span>
+      </a>
+    ))
+  }
+</nav>

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { PageHeader } from "../components/Shell";
 import { confirmAction } from "../components/confirm";
 import { Icon } from "../components/icons";
+import { CategoryManager } from "../components/CategoryManager";
+import { useCategoryLabels } from "../lib/use-categories";
 import {
   Button,
   Card,
@@ -12,12 +14,11 @@ import {
   Empty,
   IconButton,
   Input,
-  Pill,
   Select,
   Status,
   type TableColumn,
 } from "../components/ui";
-import { api, type PostSummary, type SiteInfo } from "../lib/api";
+import { api, type PostStatus, type PostSummary } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { showToast } from "../lib/toast";
 
@@ -28,16 +29,10 @@ const STATUS_OPTIONS = [
   { value: "archived", label: "已归档" },
 ];
 
-const SITE_LABEL: Record<string, string> = {
-  web: "主站",
-  wiki: "知识库",
-  blocks: "积木库",
-};
-
 export function PostsPage() {
+  const categoryLabel = useCategoryLabels();
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [posts, setPosts] = useState<PostSummary[]>([]);
-  const [sites, setSites] = useState<SiteInfo[]>([]);
-  const [site, setSite] = useState("all");
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -47,31 +42,22 @@ export function PostsPage() {
     setLoading(true);
     setError("");
     try {
-      const list = await api.posts({
-        site: site === "all" ? undefined : site,
-        status: status === "all" ? undefined : status,
-        q: query.trim() || undefined,
-      });
-      setPosts(list);
+      setPosts(await api.posts({ status: status === "all" ? undefined : status, q: query.trim() || undefined }));
     } catch (cause: unknown) {
       setError(cause instanceof Error ? cause.message : "加载失败");
     } finally {
       setLoading(false);
     }
-  }, [query, site, status]);
-
-  useEffect(() => {
-    void api.sites().then(setSites).catch(() => setSites([]));
-  }, []);
+  }, [query, status]);
 
   useEffect(() => {
     void load();
-  }, [site, status]);
+  }, [status]);
 
   const remove = async (post: PostSummary): Promise<void> => {
     const confirmed = await confirmAction({
       title: `删除《${post.title}》`,
-      body: "文章会从 D1 与公开站同时消失，链接将返回 404，且无法恢复。",
+      body: "文章会从 D1 与知识库同时消失，链接将返回 404，且无法恢复。",
       confirmLabel: "删除文章",
       tone: "danger",
     });
@@ -83,6 +69,29 @@ export function PostsPage() {
       setPosts((current) => current.filter((item) => item.id !== post.id));
     } catch (cause: unknown) {
       showToast(cause instanceof Error ? cause.message : "删除失败", "error");
+    }
+  };
+
+  const toggleStatus = async (post: PostSummary): Promise<void> => {
+    const next: PostStatus = post.status === "published" ? "draft" : "published";
+    if (next === "draft") {
+      const confirmed = await confirmAction({
+        title: `下架《${post.title}》`,
+        body: "公开页会在缓存刷新后返回 404；本地文档不受影响，重新导入可再次发布。",
+        confirmLabel: "下架文章",
+        tone: "danger",
+      });
+      if (!confirmed) return;
+    }
+
+    try {
+      await api.setPostStatus(post.id, next);
+      setPosts((current) =>
+        current.map((item) => (item.id === post.id ? { ...item, status: next } : item)),
+      );
+      showToast(next === "published" ? "已发布" : "已下架");
+    } catch (cause: unknown) {
+      showToast(cause instanceof Error ? cause.message : "更新失败", "error");
     }
   };
 
@@ -101,20 +110,12 @@ export function PostsPage() {
       ),
     },
     {
-      key: "site",
-      header: "站点",
-      width: "7rem",
-      hide: "sm",
-      sortValue: (post) => post.site,
-      cell: (post) => <Pill tone="muted">{SITE_LABEL[post.site] ?? post.site}</Pill>,
-    },
-    {
       key: "category",
       header: "分类",
       width: "8rem",
       hide: "md",
       sortValue: (post) => post.category,
-      cell: (post) => <span className="ad-mono ad-muted">{post.category || "—"}</span>,
+      cell: (post) => <span className="ad-mono ad-muted">{post.category ? categoryLabel(post.category) : "—"}</span>,
     },
     {
       key: "status",
@@ -148,12 +149,22 @@ export function PostsPage() {
     <>
       <PageHeader
         title="文章"
-        description="站群文章都在这里。保存时服务端渲染正文，公开站直接读取成品。"
+        description="知识库文章只从本地文档导入；后台负责预览、发布与删除。"
         actions={
-          <Link className="ad-btn ad-btn--primary ad-btn--sm" to="/posts/new">
-            <Icon name="newPost" size={14} />
-            写文章
-          </Link>
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Icon name="settings" size={13} />}
+              onClick={() => setCategoriesOpen(true)}
+            >
+              分类管理
+            </Button>
+            <Link className="ad-btn ad-btn--primary ad-btn--sm" to="/posts/import">
+              <Icon name="upload" size={14} />
+              导入文章
+            </Link>
+          </>
         }
       />
 
@@ -173,17 +184,6 @@ export function PostsPage() {
                 }}
               />
             </div>
-
-            <Select
-              className="w-[9rem]"
-              aria-label="按站点筛选"
-              value={site}
-              onChange={setSite}
-              options={[
-                { value: "all", label: "全部站点" },
-                ...sites.map((item) => ({ value: item.key, label: item.name })),
-              ]}
-            />
 
             <Select
               className="w-[8rem]"
@@ -227,10 +227,10 @@ export function PostsPage() {
                 <Empty
                   icon={<Icon name="posts" size={20} />}
                   title="没有匹配的文章"
-                  hint="换一个筛选条件，或直接写一篇新的。"
+                  hint="换一个筛选条件，或导入一篇本地文档。"
                   action={
-                    <Link className="ad-btn ad-btn--primary ad-btn--sm mt-2" to="/posts/new">
-                      写文章
+                    <Link className="ad-btn ad-btn--primary ad-btn--sm mt-2" to="/posts/import">
+                      导入文章
                     </Link>
                   }
                 />
@@ -240,10 +240,16 @@ export function PostsPage() {
                   <Link
                     className="ad-btn ad-btn--ghost ad-btn--sm"
                     to={`/posts/${post.id}`}
-                    aria-label={`编辑《${post.title}》`}
+                    aria-label={`预览《${post.title}》`}
                   >
-                    <Icon name="edit" size={14} />
+                    <Icon name="eye" size={14} />
                   </Link>
+                  <IconButton
+                    label={post.status === "published" ? `下架《${post.title}》` : `发布《${post.title}》`}
+                    onClick={() => void toggleStatus(post)}
+                  >
+                    <Icon name={post.status === "published" ? "archive" : "check"} size={14} />
+                  </IconButton>
                   <IconButton label={`删除《${post.title}》`} onClick={() => void remove(post)}>
                     <Icon name="trash" size={14} />
                   </IconButton>
@@ -257,6 +263,8 @@ export function PostsPage() {
           <span>列表上限 200 条</span>
         </CardFoot>
       </Card>
+
+      <CategoryManager open={categoriesOpen} onClose={() => setCategoriesOpen(false)} />
     </>
   );
 }

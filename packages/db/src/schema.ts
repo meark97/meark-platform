@@ -59,6 +59,19 @@ export const blocks = sqliteTable(
   ],
 );
 
+/** 知识库分类主数据；key 是 URL 段，label 是显示名 */
+export const postCategories = sqliteTable(
+  "post_categories",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    label: text("label").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("post_categories_key_idx").on(t.key)],
+);
+
 /** 主站的资料型内容：技能、经历、项目、状态卡都用 section + key 描述 */
 export const profileEntries = sqliteTable(
   "profile_entries",
@@ -121,6 +134,7 @@ export const auditLog = sqliteTable(
 
 export type PostRow = typeof posts.$inferSelect;
 export type NewPostRow = typeof posts.$inferInsert;
+export type PostCategoryRow = typeof postCategories.$inferSelect;
 export type BlockRow = typeof blocks.$inferSelect;
 export type MediaRow = typeof media.$inferSelect;
 export type SettingRow = typeof settings.$inferSelect;

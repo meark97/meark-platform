@@ -1,6 +1,6 @@
 # 积木库（meark-blocks）
 
-> 状态：现状 · 最后核对 2026-12-01
+> 状态：现状 · 最后核对 2026-12-03
 > 代码：`apps/blocks`（React 19 SPA + 只读 Worker API + 静态 demo）。数据字段见 [data-model](data-model.md) 的 `blocks`。
 
 ## 1. 定位
@@ -19,6 +19,14 @@
 | API | `apps/blocks/worker/index.ts`，只读，带 CORS 与 5 分钟缓存 |
 | demo | `public/effects/<slug>/demo.html` + `public/effects/shared/base.css`，原生 HTML/CSS/JS |
 | 首屏 | `index.html` 内联骨架（h1 + lead + 空演示台），JS 到达前先画 LCP |
+
+### 2.1 内容源与发布
+
+- 唯一内容源是 `meark-blocks/effects/<slug>/meta.json` 与同目录 `prompt.md`；积木名称、分类、场景、标签、demo、规格都从本地读取。
+- 后台没有积木页面与三态管理；`meta.hidden`、`meta.status=archived` 或 `draft` 统一映射为 `archived`，其余为 `published`。
+- `sort_order` 按目录名排序，每项递增 10；重复同步不会漂移。
+- 代码 / demo：`yarn deploy:blocks`；目录数据：`yarn workspace @meark/admin blocks:sync --local` 或 `yarn sync:blocks:remote`。先部署 demo，再同步 D1。
+- 后台 `POST /api/blocks` 只供 `seed-local` 使用；`blocks:sync` 直接执行 D1 SQL。已无 `GET /api/blocks` 与 `PATCH /api/blocks/:id`。
 
 ## 3. 页面结构
 

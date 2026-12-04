@@ -1,0 +1,36 @@
+---
+import type { PostSummary } from "@meark/db";
+import { categoryLabel, dateParts, type CategoryLabels } from "../lib/site";
+
+interface Props {
+  posts: PostSummary[];
+  labels: CategoryLabels;
+}
+
+const { posts, labels } = Astro.props;
+---
+
+<div class="wk-note-list" data-wk-note-list>
+  {
+    posts.map((post) => {
+      const date = dateParts(post.publishedAt ?? post.updatedAt);
+      const label = categoryLabel(labels, post.category);
+      const searchText = [post.title, post.description, label, post.tags.join(" ")].join(" ");
+      return (
+        <a
+          class="wk-note-row"
+          href={`/posts/${post.slug}/`}
+          data-wk-note
+          data-search={searchText}
+        >
+          <span class="wk-note-row__title">{post.title}</span>
+          <span class="wk-note-row__meta">
+            <time datetime={date.iso}>{date.label}</time>
+            <span aria-hidden="true">·</span>
+            <span>{label}</span>
+          </span>
+        </a>
+      );
+    })
+  }
+</div>

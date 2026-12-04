@@ -4,7 +4,54 @@
 
 ## [Unreleased]
 
-_暂无。_
+### Changed
+
+- Astro 站群从 5.18.2 升级到 7.4.14：`apps/web` / `apps/wiki` 同步升级 `@astrojs/cloudflare` 到 14.4.10、`@astrojs/rss` 到 4.0.20、`@astrojs/check` 到 0.9.12，`wrangler` 统一声明 `^4.168.0`，实际安装 4.170.0；根 `package.json` 增加 Node `>=22.23.4` engine。
+- D1 访问迁移到 `import { env } from "cloudflare:workers"` 后读 `env.DB`，移除 `Astro.locals.runtime` / `platformProxy`；`wrangler.toml` 的 `main` 改为 `@astrojs/cloudflare/entrypoints/server`。
+- Astro 配置显式保留 `compressHTML: true` 与 `imageService: "compile"`，避免升级后 HTML 空格压缩和图片服务默认值变化影响既有版式与绑定。
+- 主站作品数据中的技术栈文案从 Astro 5 更新为 Astro 7（`profile_entries` 种子同步）。
+- wiki 按参考 demo 做减法：首页去掉 eyebrow、序号目录、About 与页脚，只留居中 Hero、480/56 圆角搜索、最新笔记列表（最多 6 条）；文章页改用 `variant="doc"`，不再渲染全局 header/footer，三栏 280 / 680 / 240，左栏只留返回首页 + 分类文章索引，正文只留面包屑、40px 标题、单行日期/阅读时长与正文，去掉 lead、更新时间、pager、底部返回和移动 TOC；移动端用一行「← 首页 + 文章索引」折叠入口替代侧栏。
+- wiki 文章 canonical 路由改为 `/posts/[slug]/`；旧 `/knowledge/[category]/[slug]/` 与单段 `/knowledge/<slug>/` 统一 301，RSS 链接同步新地址。
+- 首页开屏时间轴对齐需求：书写结束停 500ms，2.6s 起飞 800ms，最后 200ms 交叉淡化，4.5s 清理；`sessionStorage["hasSeenSplash:v2"]` 负责会话内跳过；只在首次进入首页加载。
+- `site.contract.json` 同步为 `themeMode:"dark"`、`entryMotion:"rise-400ms"`、三栏、无媒体主图；`SITE_NAME` 改为 `Meark Wiki`。
+- 阅读页对照 demo 调整为全幅阅读室：左栏 `surface` + 发丝线，正文 680px 居中，标题上限 48px；首页 Hero 与搜索居中，文章断点 72rem；开屏保持仅首次进入首页加载，不提供主动重播。
+- `docs/wiki.md` 按新路由、Token、三栏、开屏、响应式与验证结果重写。
+
+### Added
+
+- 新增 `apps/api`（`meark-api`，`api.meark.cn`）：公开只读 API，共享 D1，提供 `/v1/health`、`/v1/posts`、`/v1/posts/:slug`、`/v1/categories`、`/v1/profile/web`；任何写方法统一 405，CORS 白名单只允许 meark 子域与本地端口。
+- 新增 `apps/lab`（`meark-lab`，`lab.meark.cn`）：Astro 7 + Cloudflare adapter 的实验场占位页；暂不绑 D1、不调用公开 API，`noindex, nofollow`。
+- 根脚本新增 `dev:api`（公开 API 8791）、`dev:lab`（4324）、`build:api`、`build:lab`、`deploy:api`、`deploy:lab`；原 admin Worker 的 `dev:api` 更名为 `dev:admin-api`。
+- 公开 API 只读契约、CORS、缓存与新增端点步骤写入 `docs/public-api.md`；`README`、`AI_CONTEXT`、`docs/architecture`、`docs/deployment`、`docs/development`、`docs/data-model`、`docs/README` 同步六端结构。
+- 后台文章只服务 wiki：去掉站点筛选与正文编辑器，导入本地 Markdown / zip 成为唯一写入口；列表只保留预览、发布 / 下架、删除。
+- 积木库改为本地源：删除后台 `/blocks` 页面与三态接口，以 `effects/<slug>/meta.json + prompt.md` 为唯一内容源，新增 `blocks:sync --local|--remote` 同步 D1。
+- 文章覆盖导入按 `(site='wiki', slug)` upsert，保留文章 id 与原 `publishedAt`；分类可改。
+- 正文开头与 frontmatter 标题重复的一级标题会在导入时移除；zip 内图片先上传媒体再把相对路径改写为 `/media/...`。
+- wiki 新增 `NoteList.astro`（首页最新列表：整行链接、左标题 / 右日期 · 分类、最多 6 条）；`PostIndex.astro`（归档序号列表 / 空态）与 `CategoryNav.astro`（分类导航 / 当前分类高亮）继续只服务 `/knowledge`。
+- wiki 重写 `PostRail.astro`：文章页左栏按分类分组的全量文章索引，去掉 ALL NOTES、数量与日期，当前文章只留 `--mk-surface-2` 底色与 `aria-current="page"`；桌面侧栏内部滚动，移动端复用进「文章索引」折叠面板，文章之间一键直达。
+- 文章页新增正文尾部相邻文章 `← 更早一篇 / 更新一篇 →`，并恢复原生 `@view-transition` 200ms 纯淡入淡出跨页转场；`reduced-motion` 下不播放。
+- wiki 首页新增首访开屏：手写 SVG 逐笔绘制 → FLIP 飞向导航栏 → 交叉淡化；刷新 / 站内跳转 / 减少动效直接跳过，组件脚本失败有 900ms 兜底。
+- 导航栏品牌改为与开屏共用的手写 `BrandMark` SVG（84×24、2.5px 描边）+ 强调色 `WIKI`。
+- 知识库分类可在后台新建与删除：`post_categories` 表（迁移 `0002`）+ `GET/POST /api/categories` + `DELETE /api/categories/:key`；导入页分类行提供中文名新建与删除，删除前校验分类下无文章。
+- 分类支持新建、改名（显示名与 key，改 key 同步迁移文章）、删除，文章列表页新增「分类管理」弹窗；
+- 文章预览页新增「编辑信息」，可改已有文章的标题与分类（正文仍只走本地导入）；内置三类（前端工程 / AI 工具 / 通用方法）由 `0002` 迁移写入分类表；wiki 与后台列表、预览、命令面板的分类显示名统一从 D1 读取。
+
+### Fixed
+
+- wiki 页头导航补当前项状态：`笔记` / `归档` 按路由写 `aria-current="page"`，白字 + 1px 强调色下划线；归档页去掉 76px 大标题、eyebrow 与说明段，统一为 40px 标题并收紧页顶留白。
+- 修正 wiki 原生跨页转场整页上下晃动：移除 `root` 快照的 `translateY(-6px)` / `translateY(12px)`，改为 200ms 纯透明度交叉淡化。
+- 开屏标记改为只在真正播放的首页写入，避免先打开文章页后回首页看不到开屏；开屏 key 升为 `hasSeenSplash:v2`，旧会话标记不会继续压制新版动画。
+- 中文文件名 / 中文标题导入不再因 slug 校验失败；slug 自动转拼音，`index` / `draft` / `untitled` 等占位文件名回退到标题。
+- 分类改为固定三选一下拉（前端工程 / AI 工具 / 通用方法），定义收敛到 `packages/db/src/taxonomy.ts`；中文分类名映射到固定 key，未知分类拼音化并提示。
+
+### Removed
+
+- `GET /api/blocks`、`PATCH /api/blocks/:id`、后台积木页面 / 导航 / 命令面板积木搜索。
+- `POST /api/posts`、`PUT /api/posts/:id` 与 `PostEditor`；文章写入统一走 `POST /api/posts/import`。
+
+### Docs
+
+- 同步 `docs/admin.md`、`api.md`、`architecture.md`、`blocks.md`、`data-model.md`、`deployment.md` 的文章 / 积木事实与验证记录。
 
 ## 2026-12-01
 

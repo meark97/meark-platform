@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "../components/Shell";
 import { Icon } from "../components/icons";
 import { Button, Field, Input, Spinner, Textarea } from "../components/ui";
+import { SITE_KEY } from "@meark/sites";
 import { api, type SiteInfo } from "../lib/api";
 import { cn } from "../lib/cn";
 import { showToast } from "../lib/toast";
 
 const SITE_TABS: Array<{ key: string; label: string }> = [
-  { key: "wiki", label: "知识库" },
-  { key: "web", label: "主站" },
-  { key: "blocks", label: "积木库" },
+  { key: SITE_KEY.WIKI, label: "知识库" },
+  { key: SITE_KEY.WEB, label: "主站" },
+  { key: SITE_KEY.BLOCKS, label: "积木库" },
 ];
 
 const FIELD_DEFS: Array<{ key: string; label: string; hint: string; multiline?: boolean }> = [
@@ -29,7 +30,7 @@ interface SiteDraft {
 }
 
 export function SettingsPage() {
-  const [site, setSite] = useState("wiki");
+  const [site, setSite] = useState<string>(SITE_KEY.WIKI);
   const [sites, setSites] = useState<SiteInfo[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<Record<string, string>>({});

@@ -1,11 +1,11 @@
 # 数据模型
 
-> 状态：现状 · 最后核对 2026-11-30
+> 状态：现状 · 最后核对 2026-12-04
 > 唯一事实源：`packages/db/src/schema.ts`（Drizzle）与 `packages/db/migrations/0001_init.sql`（SQL）。两者字段必须同步。
 
 ## 1. 约定
 
-- **数据库**：Cloudflare D1，SQLite 语法；一个库 `meark` 由四站共享。
+- **数据库**：Cloudflare D1，SQLite 语法；一个库 `meark` 由站群共享。后台写，公开站与 API 只读。
 - **归属**：每张业务表都有 `site`（`web` / `wiki` / `blocks`），公开站只查自己的 `site`。
 - **时间**：全部存 **ISO 8601 UTC 字符串**（`new Date().toISOString()`），展示层再转本地时区；不做时区换算存储。
 - **状态**：`draft` / `published` / `archived`；公开站只读 `published`。
@@ -16,7 +16,8 @@
 
 | 表 | 作用 | 唯一约束 |
 |---|---|---|
-| `posts` | 文章（wiki 为主，也可存 web / blocks） | `(site, slug)` |
+| `posts` | 知识库文章；后台只写 `site=wiki` | `(site, slug)` |
+| `post_categories` | 知识库分类主数据 | `key` |
 | `blocks` | 积木目录 | `(site, slug)` |
 | `profile_entries` | 主站资料条目 | `(site, section, key)` |
 | `settings` | 站点级键值配置 | `(site, key)` |
@@ -28,8 +29,8 @@
 | 列 | 类型 | 约束 / 默认 | 说明 |
 |---|---|---|---|
 | `id` | INTEGER | PK AUTOINCREMENT | |
-| `site` | TEXT | NOT NULL DEFAULT `'wiki'` | `web` / `wiki` / `blocks` |
-| `category` | TEXT | NOT NULL DEFAULT `'general'` | 正则 `^[a-z0-9]+(-[a-z0-9]+)*$`，≤40 |
+| `site` | TEXT | NOT NULL DEFAULT `'wiki'` | 后台固定写 `wiki`；旧数据可能含其他值 |
+| `category` | TEXT | NOT NULL DEFAULT `'general'` | 正则 `^[a-z0-9]+(-[a-z0-9]+)*$`，≤40；固定分类见 `packages/db/src/taxonomy.ts` |
 | `slug` | TEXT | NOT NULL | 同正则，≤80；同站点内唯一 |
 | `title` | TEXT | NOT NULL | ≤120 |
 | `description` | TEXT | NOT NULL DEFAULT `''` | ≤300，列表摘要与 SEO description |
@@ -39,7 +40,7 @@
 | `reading_minutes` | INTEGER | NOT NULL DEFAULT 1 | 中文 400 字/分 + 西文 200 词/分，四舍五入，最小 1 |
 | `cover_key` | TEXT | NULL | 媒体 key，不是 URL |
 | `tags_json` | TEXT | NOT NULL DEFAULT `'[]'` | 字符串数组，≤12 条，每条 ≤24 |
-| `status` | TEXT | NOT NULL DEFAULT `'draft'` | `draft` / `published` / `archived` |
+| `status` | TEXT | NOT NULL DEFAULT 'draft' | `draft` / `published` / `archived`；后台上下架只切 draft / published |
 | `published_at` | TEXT | NULL | 发布时为空则写当前时间 |
 | `created_at` | TEXT | NOT NULL | |
 | `updated_at` | TEXT | NOT NULL | 每次写入更新 |
@@ -76,7 +77,7 @@
 | `prompt_md` | TEXT | NOT NULL DEFAULT `''` | 完整规格，≤100k |
 | `demo_key` | TEXT | NOT NULL DEFAULT `''` | 形如 `<slug>/demo.html` |
 | `status` | TEXT | NOT NULL DEFAULT `'draft'` | 公开站只读 `published` |
-| `sort_order` | INTEGER | NOT NULL DEFAULT 0 | 升序；种子按 10 递增 |
+| `sort_order` | INTEGER | NOT NULL DEFAULT 0 | 升序；`blocks:sync` 按本地目录名排序，每项递增 10 |
 | `created_at` / `updated_at` | TEXT | NOT NULL | |
 
 索引：`blocks_site_slug_idx` UNIQUE `(site, slug)`、`blocks_status_idx (status)`。
@@ -126,12 +127,13 @@
 
 | section | 单条 / 多条 | label | value |
 |---|---|---|---|
-| `hero` | 单条 | 名称（默认 `Meark`） | `{ lead, display, displayTail, body, city, avatar, photo, photoAlt }` |
-| `skills` | 多条分组 | 分组名 | `{ items: [{ name, level: 0–100 }] }` |
-| `now` | 多条 | 卡片名 | `{ items: [{ name, meta }] }`；`meta` 为“进行中”时主站用强调色 |
+| `hero` | 单条 | 名称（默认 `Meark`） | `{ display, displayTail, accent, body }`；`accent` 是第二行中要高亮的词 |
+| `about` | 单条 | 名称（默认 `Meark`） | `{ intro }` |
+| `skills` | 多条分组 | 分组名 | `{ items: [{ name }] }`；旧的 `level` 字段可保留，但新版首页不展示 |
+| `now` | 多条 | 组名 | `{ items: [{ name, meta }] }`；“当前状态”组进入 About facts，其余组渲染为 Now |
 | `timeline` | 多条 | 年份区间 | `{ title, desc }` |
-| `works` | 多条 | 作品名 | `{ desc, url, host }` |
-| `likes` | 多条 | 标签名 / 照片名 | 标签 `{ kind: "tag" }`；照片 `{ kind: "photo", img, caption }` |
+| `works` | 多条 | 作品名 | `{ desc, url, host, image, imageAlt, stack }`；`image` 为文件名或完整路径 |
+| `likes` | 多条 | 标签名 / 照片名 | 标签 `{ kind: "tag" }`；照片 `{ kind: "photo", img, caption }`，新版首页只渲染标签 |
 | `contact` | 单条 | 邮箱本身（可点 `mailto:`） | `{ note }` |
 
 保存是**整站覆盖**：PUT 传入的集合就是最终状态，没传的条目会被删除。后台负责排序与去重，服务端只做 schema 校验。
@@ -190,40 +192,59 @@ key 生成规则：`YYYY/MM/<uuid8>-<slug化文件名>.<safeExt>`；扩展名去
 
 当前 action：
 
-`post.create`、`post.update`、`post.delete`、`profile.replace`、`settings.update`、`media.upload`、`media.delete`、`block.status`、`block.import`。
+`post.import`、`post.status`、`post.delete`、`profile.replace`、`settings.update`、`media.upload`、`media.delete`、`block.import`。旧 `post.create` / `post.update` / `block.status` 只可能存在于历史审计。
 
 ## 9. 查询与写入位置
 
 | 操作 | 函数 | 文件 |
 |---|---|---|
-| 文章列表 / 详情 / 按 slug 查 | `listPosts` / `getPost` / `getPostBySlug` | `packages/db/src/queries.ts` |
-| 文章写 | `createPost` / `updatePost` / `deletePost` | 同上 |
-| 积木 | `listBlocks` / `upsertBlock` / `updateBlockStatus` | 同上 |
+| 文章列表 / 详情 / 按 slug 查 | `listPosts` / `getPost` / `getPostBySlug` / `getPostBySiteSlug` | `packages/db/src/queries.ts` |
+| 文章写 | `createPost` / `updatePost` / `updatePostMeta` / `deletePost` / `publishPost` | 同上 |
+| 积木 | `upsertBlock`（后台 GET / 状态更新已移除） | 同上 |
 | 资料 | `listProfile` / `replaceProfile` | 同上 |
 | 设置 | `listSettings` / `setSetting` | 同上 |
 | 媒体 | `listMedia` / `createMedia` / `deleteMedia` | 同上 |
+| 分类 | `listCategories` / `getCategoryByKey` / `createCategory` / `updateCategory` / `deleteCategory` / `countPostsByCategory` | 同上 |
 | 统计 / 审计 | `getStats` / `writeAudit` / `recentAudit` | 同上 |
 
 路由层不直接写 SQL；公开站也只调这些查询函数。
+
+**写权限边界**：`createPost` / `updatePost` / `deletePost` / `replaceProfile` / `setSetting` / `createMedia` / `deleteMedia` / `createCategory` / `updateCategory` / `deleteCategory` / `writeAudit` 只允许在 `apps/admin` 的 Worker 里调用。`apps/api` 只允许导入 `listPosts` / `getPostBySiteSlug` / `listCategories` / `listProfile` 四个只读函数；不要为了“复用一个函数”把写函数带进公开 API。
 
 ## 10. 迁移与种子
 
 ```bash
 yarn db:migrate:local      # 本地
 yarn db:migrate:remote     # 线上，需 wrangler login
-yarn db:seed:local         # 需先起 dev:api（8787）
+yarn db:seed:local         # 需先起 dev:admin-api（8787）
 ```
 
 - 迁移目录：`packages/db/migrations/`，文件名递增；`wrangler.toml` 的 `migrations_dir` 指向这里。
-- 种子：`apps/admin/scripts/seed-local.ts`。文章按 slug 判断新增 / 更新；积木按 `(site, slug)` upsert；设置逐键写入。读取 `../meark-wiki/src/content/knowledge` 与 `../meark-blocks/effects`，源文件不反向写回。
+- 种子：`apps/admin/scripts/seed-local.ts`。文章调用 `POST /api/posts/import`（按 wiki + slug 新增或覆盖，保留原发布时间）；积木通过 `POST /api/blocks` 按 `(site, slug)` upsert；设置逐键写入。读取同级的 `meark-wiki/src/content/knowledge` 与 `meark-blocks/effects`，源文件不反向写回。
+- 积木目录单独同步：`yarn workspace @meark/admin blocks:sync --local|--remote`，会把 D1 中已不存在于本地的积木置为 `archived`。
+- `0002_post_categories.sql` 建分类表并写入内置三类（`frontend` / `ai-tools` / `general`）；后台新建、改名、删除的分类只存在于 D1，不回写代码。改 key 时 `updateCategory` 在同一 D1 batch 内同步迁移该分类下的 wiki 文章。
 - 迁移只增不删；破坏性变更单独写迁移，先 `wrangler d1 export`。
 
 ## 11. 加字段 / 加表检查清单
 
 - [ ] 先写迁移 SQL，再改 `schema.ts`；两边类型、默认值、可空性一致
 - [ ] 新列给默认值或允许 NULL，避免旧行读取失败
-- [ ] 更新 [api.md](api.md) 的请求 / 返回
+- [ ] 更新 [api.md](api.md) 的请求 / 返回；若字段进入公开 API，同时更新 [public-api.md](public-api.md)
 - [ ] 更新本文档的表结构
 - [ ] 需要审计的写操作补 `writeAudit`
 - [ ] 本地 `db:migrate:local` + 种子 + 页面走一遍
 - [ ] 线上部署前 `db:migrate:remote`，确认 Worker 先兼容旧数据
+
+## 12. post_categories
+
+| 列 | 类型 | 约束 / 默认 | 说明 |
+|---|---|---|---|
+| `id` | INTEGER | PK AUTOINCREMENT | |
+| `key` | TEXT | NOT NULL，唯一 | 进 URL 与 `posts.category`，正则 `^[a-z0-9]+(-[a-z0-9]+)*$`，≤40 |
+| `label` | TEXT | NOT NULL | 公开页显示名，中文，≤24 |
+| `sort_order` | INTEGER | NOT NULL DEFAULT 0 | 后台新建按当前最大值 +10 |
+| `created_at` | TEXT | NOT NULL | |
+
+- 内置三类由迁移写入：`frontend` 前端工程、`ai-tools` AI 工具、`general` 通用方法。`packages/db/src/taxonomy.ts` 保留同一份常量，只作为后台分类列表加载失败时的兜底与 frontmatter 中文名映射。
+- 公开站不读这张表做聚合，文章分类仍以 `posts.category` 为准；表只提供 `key → label` 映射与分类排序。
+- 删除保护：`countPostsByCategory > 0` 时 `DELETE /api/categories/:key` 返回 409，避免出现没有显示名的分类。

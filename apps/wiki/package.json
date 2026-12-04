@@ -7,18 +7,23 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test test/*.test.mjs",
     "typecheck": "astro check",
     "deploy": "yarn build && wrangler deploy"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.0",
-    "@astrojs/rss": "^4.0.12",
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/rss": "^4.0.20",
+    "@meark/content": "0.1.0",
     "@meark/db": "0.1.0",
     "@meark/design": "0.1.0",
-    "astro": "^5.14.1"
+    "@meark/observability": "0.1.0",
+    "@meark/shell": "0.1.0",
+    "@meark/sites": "0.1.0",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "wrangler": "^4.0.0"
+    "@astrojs/check": "^0.9.12",
+    "wrangler": "^4.168.0"
   }
 }

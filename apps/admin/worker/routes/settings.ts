@@ -2,7 +2,7 @@ import { listSettings, setSetting, writeAudit } from "@meark/db";
 import { z } from "zod";
 import type { ApiContext } from "../lib/env";
 import { error, json, readJson } from "../lib/respond";
-import { SITE_KEYS } from "../lib/sites";
+import { SITE_KEY, SITE_KEYS } from "@meark/sites";
 
 const keyPattern = /^[a-z0-9_]{1,40}$/;
 
@@ -12,7 +12,7 @@ const putSchema = z.object({
 });
 
 export async function readRoute(ctx: ApiContext): Promise<Response> {
-  const site = ctx.url.searchParams.get("site") ?? "wiki";
+  const site = ctx.url.searchParams.get("site") ?? SITE_KEY.WIKI;
   if (!SITE_KEYS.includes(site as (typeof SITE_KEYS)[number])) return error("站点不存在", 404);
 
   return json({ site, values: await listSettings(ctx.db, site) });

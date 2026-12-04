@@ -1,3 +1,5 @@
+import { SITE_KEY, type SiteKey } from "@meark/sites";
+
 export interface SiteInfo {
   key: string;
   name: string;
@@ -37,8 +39,7 @@ export interface PostDetail extends PostSummary {
   createdAt: string;
 }
 
-export interface PostPayload {
-  site: string;
+export interface PostImportPayload {
   category: string;
   slug: string;
   title: string;
@@ -46,7 +47,6 @@ export interface PostPayload {
   bodyMd: string;
   tags: string[];
   status: PostStatus;
-  coverKey: string | null;
   publishedAt: string | null;
 }
 
@@ -59,17 +59,6 @@ export interface MediaItem {
   alt: string;
   createdAt: string;
   url: string;
-}
-
-export interface BlockItem {
-  id: number;
-  slug: string;
-  name: string;
-  summary: string;
-  tags: string[];
-  status: string;
-  demoKey: string;
-  updatedAt: string;
 }
 
 export interface Stats {
@@ -165,6 +154,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+export interface ApiCategory {
+  key: string;
+  label: string;
+  sortOrder: number;
+  postCount: number;
+}
+
 export interface ProfileEntry {
   section: string;
   key: string;
@@ -190,9 +186,23 @@ export const api = {
     return request<AuditResult>(`/api/audit${suffix ? `?${suffix}` : ""}`);
   },
 
-  posts: (params: { site?: string; status?: string; q?: string } = {}) => {
+  categories: () =>
+    request<{ categories: ApiCategory[] }>("/api/categories").then((r) => r.categories),
+  createCategory: (payload: { key: string; label: string }) =>
+    request<{ category: Omit<ApiCategory, "postCount"> }>("/api/categories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }).then((r) => ({ ...r.category, postCount: 0 })),
+  updateCategory: (key: string, payload: { label?: string; key?: string }) =>
+    request<{ category: Omit<ApiCategory, "postCount"> }>(
+      `/api/categories/${encodeURIComponent(key)}`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+    ),
+  deleteCategory: (key: string) =>
+    request<{ ok: true }>(`/api/categories/${encodeURIComponent(key)}`, { method: "DELETE" }),
+
+  posts: (params: { status?: string; q?: string } = {}) => {
     const query = new URLSearchParams();
-    if (params.site) query.set("site", params.site);
     if (params.status) query.set("status", params.status);
     if (params.q) query.set("q", params.q);
     const suffix = query.toString();
@@ -201,10 +211,21 @@ export const api = {
     );
   },
   post: (id: number) => request<{ post: PostDetail }>(`/api/posts/${id}`).then((r) => r.post),
-  createPost: (payload: PostPayload) =>
-    request<{ id: number }>("/api/posts", { method: "POST", body: JSON.stringify(payload) }),
-  updatePost: (id: number, payload: PostPayload) =>
-    request<{ ok: true }>(`/api/posts/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+  importPost: (payload: PostImportPayload) =>
+    request<{ id: number; mode: "created" | "updated" }>("/api/posts/import", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  setPostStatus: (id: number, status: PostStatus) =>
+    request<{ ok: true }>(`/api/posts/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+  updatePostInfo: (id: number, payload: { title?: string; category?: string }) =>
+    request<{ ok: true }>(`/api/posts/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
   deletePost: (id: number) => request<{ ok: true }>(`/api/posts/${id}`, { method: "DELETE" }),
   preview: (markdown: string) =>
     request<PreviewResult>("/api/preview", {
@@ -220,7 +241,7 @@ export const api = {
   },
   deleteMedia: (id: number) => request<{ ok: true }>(`/api/media/${id}`, { method: "DELETE" }),
 
-  profile: (site = "web") =>
+  profile: (site: SiteKey = SITE_KEY.WEB) =>
     request<{ site: string; entries: ProfileEntry[] }>(`/api/profile?site=${site}`).then(
       (r) => r.entries,
     ),
@@ -238,11 +259,4 @@ export const api = {
       body: JSON.stringify({ site, values }),
     }),
 
-  blocks: (site = "blocks") =>
-    request<{ blocks: BlockItem[] }>(`/api/blocks?site=${site}`).then((r) => r.blocks),
-  setBlockStatus: (id: number, status: string) =>
-    request<{ ok: true }>(`/api/blocks/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    }),
 };

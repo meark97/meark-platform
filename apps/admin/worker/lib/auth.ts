@@ -14,17 +14,27 @@ function jwksFor(teamDomain: string) {
   return jwks;
 }
 
-function allowlist(env: Env): string[] {
-  return env.ADMIN_EMAILS.split(",")
+export function parseCsv(raw: string | undefined): string[] {
+  return (raw ?? "")
+    .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
 }
 
-function githubLogins(env: Env): string[] {
-  return (env.GITHUB_ALLOWED_LOGIN ?? "")
-    .split(",")
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
+/**
+ * 空名单一律拒绝。以前写成「名单非空才校验」，漏配变量等于放行任意邮箱，
+ * 属于静默失败；这里改成默认拒绝，配置缺失时表现为登录失败而不是越权。
+ */
+export function isAllowedEmail(email: string, adminEmails: string): boolean {
+  const value = email.trim().toLowerCase();
+  if (!value) return false;
+  return parseCsv(adminEmails).includes(value);
+}
+
+export function isAllowedGithubLogin(login: string, allowedLogins: string): boolean {
+  const value = login.trim().toLowerCase();
+  if (!value) return false;
+  return parseCsv(allowedLogins).includes(value);
 }
 
 async function verifyAccessToken(token: string, env: Env): Promise<JWTPayload | null> {
@@ -79,8 +89,7 @@ async function readSession(request: Request, env: Env): Promise<AdminIdentity | 
     if (payload.t !== "session") return null;
     const login = typeof payload.login === "string" ? payload.login.trim() : "";
     if (!login) return null;
-    const allowed = githubLogins(env);
-    if (allowed.length && !allowed.includes(login.toLowerCase())) return null;
+    if (!isAllowedGithubLogin(login, env.GITHUB_ALLOWED_LOGIN)) return null;
     return { email: login, source: "github" };
   } catch {
     return null;
@@ -101,8 +110,11 @@ export function clearedSessionCookie(): string {
  */
 export async function authenticate(request: Request, env: Env): Promise<AdminIdentity | null> {
   if (env.ALLOW_DEV_AUTH === "1") {
-    const devEmail = request.headers.get("x-meark-dev-email");
-    if (devEmail) return { email: devEmail, source: "dev" };
+    const devEmail = (request.headers.get("x-meark-dev-email") ?? "").trim().toLowerCase();
+    // 开发头同样要过 ADMIN_EMAILS：ALLOW_DEV_AUTH 只决定「这条通道是否存在」，不决定「谁能进」
+    if (devEmail && isAllowedEmail(devEmail, env.ADMIN_EMAILS)) {
+      return { email: devEmail, source: "dev" };
+    }
   }
 
   const session = await readSession(request, env);
@@ -117,8 +129,7 @@ export async function authenticate(request: Request, env: Env): Promise<AdminIde
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   if (!email) return null;
 
-  const allowed = allowlist(env);
-  if (allowed.length > 0 && !allowed.includes(email)) return null;
+  if (!isAllowedEmail(email, env.ADMIN_EMAILS)) return null;
 
   return { email, source: "access" };
 }

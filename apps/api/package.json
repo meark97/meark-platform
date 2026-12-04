@@ -1,0 +1,24 @@
+{
+  "name": "@meark/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8791 --persist-to ../admin/.wrangler/state",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "deploy": "yarn typecheck && wrangler deploy"
+  },
+  "dependencies": {
+    "@meark/content": "0.1.0",
+    "@meark/db": "0.1.0",
+    "@meark/observability": "0.1.0",
+    "@meark/sites": "0.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "5.9.3",
+    "wrangler": "^4.168.0"
+  }
+}

@@ -258,7 +258,9 @@ export function Select({
               </div>
             ))}
           </div>,
-          document.body,
+          // 选择器在 <dialog> 里打开时，菜单要挂进 dialog（top layer），
+          // 否则会落在模态层后面，点不到选项
+          buttonRef.current?.closest("dialog") ?? document.body,
         )
       : null;
 

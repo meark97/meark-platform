@@ -1,0 +1,10 @@
+{
+  "name": "@meark/shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./HeadMeta.astro": "./src/HeadMeta.astro",
+    "./SkipLink.astro": "./src/SkipLink.astro"
+  }
+}

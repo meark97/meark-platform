@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+
+const directions = [
+  {
+    title: "交互实验",
+    description: "浏览器能力、动效与小型交互原型。先验证手感，再谈完整项目。",
+  },
+  {
+    title: "视觉原型",
+    description: "版式、材质与信息密度试验；不会直接混进主站和知识库。",
+  },
+  {
+    title: "小工具",
+    description: "解决具体问题的小页面和脚本；能独立跑，就不塞进现有站点。",
+  },
+];
+---
+
+<Base>
+  <section class="lb-hero" aria-labelledby="lb-title">
+    <div class="lb-hero__copy">
+      <p class="lb-status"><span class="lb-status__dot" aria-hidden="true"></span>实验场 · 占位中</p>
+      <h1 id="lb-title">先留一个<br />实验位。</h1>
+      <p class="lb-lead">
+        这里会放一些不急着上线的想法：交互、视觉、工具。现在先把门牌挂上，等第一个实验成熟再开门。
+      </p>
+      <div class="lb-actions">
+        <a class="mk-btn mk-btn--primary" href="https://meark.cn">回主站</a>
+        <a class="mk-btn" href="https://api.meark.cn/v1/health">看 API 状态</a>
+      </div>
+    </div>
+
+    <aside class="lb-hero__side" aria-label="实验场状态">
+      <p class="lb-side__label">当前状态</p>
+      <p class="lb-side__value">只搭了门牌</p>
+      <p class="lb-side__note">还没有 Demo。等第一个想法成熟，再把它放进来。</p>
+    </aside>
+  </section>
+
+  <section class="lb-directions" aria-labelledby="lb-directions-title">
+    <div class="lb-section__head">
+      <h2 id="lb-directions-title">准备中的方向</h2>
+      <span>三个预留位</span>
+    </div>
+
+    <ul class="lb-list">
+      {
+        directions.map((item) => (
+          <li>
+            <div class="lb-list__body">
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+            <span class="lb-list__state">待开放</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

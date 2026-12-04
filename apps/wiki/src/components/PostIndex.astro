@@ -1,0 +1,42 @@
+---
+import type { PostSummary } from "@meark/db";
+import { categoryLabel, dateParts, type CategoryLabels } from "../lib/site";
+
+interface Props {
+  posts: PostSummary[];
+  labels: CategoryLabels;
+  animate?: boolean;
+  empty?: string;
+}
+
+const { posts, labels, animate = false, empty = "这里还没有笔记。" } = Astro.props;
+---
+
+<div class="wk-list" data-wk-list>
+  {
+    posts.map((post, index) => {
+      const date = dateParts(post.publishedAt ?? post.updatedAt);
+      const meta = `${post.title} ${post.description} ${categoryLabel(labels, post.category)} ${post.tags.join(" ")}`;
+      return (
+        <a
+          class:list={["wk-row", animate ? "wk-rise" : null]}
+          href={`/posts/${post.slug}/`}
+          data-wk-row
+          data-search={meta}
+          style={animate ? `--wk-delay:${360 + index * 55}ms` : undefined}
+        >
+          <span class="wk-row__num">{String(index + 1).padStart(2, "0")}.</span>
+          <span class="wk-row__body">
+            <span class="wk-row__title">{post.title}</span>
+            {post.description && <span class="wk-row__desc">{post.description}</span>}
+          </span>
+          <span class="wk-row__meta">
+            <time datetime={date.iso}>{date.label}</time>
+            <span>{categoryLabel(labels, post.category)}</span>
+          </span>
+        </a>
+      );
+    })
+  }
+</div>
+<p class="wk-empty" data-wk-empty hidden={posts.length > 0}>{empty}</p>

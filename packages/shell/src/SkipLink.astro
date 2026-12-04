@@ -1,0 +1,11 @@
+---
+/** 键盘用户跳过导航的入口；样式来自 @meark/design/base.css 的 .mk-skip */
+interface Props {
+  target?: string;
+  label?: string;
+}
+
+const { target = "#main", label = "跳到主内容" } = Astro.props;
+---
+
+<a class="mk-skip" href={target}>{label}</a>

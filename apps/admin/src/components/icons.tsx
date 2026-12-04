@@ -69,6 +69,7 @@ export const ICONS = {
   profile: UserRound,
   settings: Settings,
   audit: ScrollText,
+  archive: Archive,
   search: Search,
   bell: Bell,
   sun: Sun,

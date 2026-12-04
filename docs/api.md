@@ -1,7 +1,8 @@
 # API 契约
 
-> 状态：现状 · 最后核对 2026-11-30
+> 状态：现状 · 最后核对 2026-12-04
 > 实现：`apps/admin/worker/index.ts` + `worker/routes/*`，公开积木 API 在 `apps/blocks/worker/index.ts`。
+> `api.meark.cn` 的公开只读 `/v1/*` 不在本文，见 [public-api](public-api.md)。
 
 ## 1. 通用约定
 
@@ -32,7 +33,9 @@ zod 校验失败会多一个 `issues` 数组。错误文案是中文短句，不
 
 `AuditEntry`：`{ id, actor, action, target, detailJson, createdAt }`。
 
-## 3. 文章
+## 3. 文章（仅 wiki）
+
+文章只服务知识库，`site` 固定为 `wiki`，列表接口不接受站点参数；后台不再提供新建 / 编辑接口，唯一写入口是导入。
 
 ### GET `/api/posts`
 
@@ -40,31 +43,29 @@ zod 校验失败会多一个 `issues` 数组。错误文案是中文短句，不
 
 | 参数 | 允许值 | 说明 |
 |---|---|---|
-| `site` | `web` / `wiki` / `blocks` | 不传则全部 |
 | `status` | `all` / `draft` / `published` / `archived` | 不传则全部 |
 | `category` | 字符串 ≤40 | 精确匹配 |
 | `q` | 字符串 ≤80 | 标题 `LIKE %q%` |
 
-返回 `{ posts: PostSummary[] }`，按 `updated_at` 降序，最多 200 条。
+返回 `{ posts: PostSummary[] }`，只含 `site='wiki'`，按 `updated_at` 降序，最多 200 条。
 
 `PostSummary`：`{ id, site, category, slug, title, description, status, tags, readingMinutes, publishedAt, updatedAt }`。
 
 ### GET `/api/posts/:id`
 
-返回 `{ post }`，在 Summary 基础上多 `bodyMd`、`bodyHtml`、`toc`、`coverKey`、`createdAt`。不存在 404。
+返回 `{ post }`，在 Summary 基础上多 `bodyMd`、`bodyHtml`、`toc`、`coverKey`、`createdAt`。不存在或非 wiki 404。
 
-### POST `/api/posts`
+### POST `/api/posts/import`
 
 ```json
 {
-  "site": "wiki",
   "category": "frontend",
   "slug": "css-grid-sucha",
   "title": "CSS Grid 速查",
   "description": "一页纸的 Grid 用法",
-  "bodyMd": "# 标题\n\n正文",
+  "bodyMd": "## 容器属性\n\n正文",
   "tags": ["CSS", "布局"],
-  "status": "published",
+  "status": "draft",
   "coverKey": null,
   "publishedAt": null
 }
@@ -74,25 +75,61 @@ zod 校验失败会多一个 `issues` 数组。错误文案是中文短句，不
 
 | 字段 | 规则 |
 |---|---|
-| `site` | 枚举 |
 | `category` / `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`；slug ≤80，category ≤40 |
 | `title` | 1–120 |
 | `description` | 0–300 |
-| `bodyMd` | 1–300000 |
+| `bodyMd` | 1–300000，**只传正文，不含 `--- frontmatter ---`** |
 | `tags` | ≤12 条，每条 1–24 |
 | `status` | `draft` / `published` / `archived` |
 | `coverKey` | 字符串 ≤200 或 null |
-| `publishedAt` | 字符串 ≤40 或 null |
+| `publishedAt` | ISO 字符串 ≤40 或 null |
 
-成功 `201 { id }`；同站点 slug 冲突 `409`。`status=published` 且 `publishedAt` 为空时自动写当前时间。
+按 `(site='wiki', slug)` 判断新增或覆盖：
 
-### PUT `/api/posts/:id`
+- 新增成功 `201 { id, mode: "created" }`；覆盖成功 `200 { id, mode: "updated" }`；同 slug 覆盖保留文章 id。
+- 覆盖已发布文章时，请求未显式传 `publishedAt` 则保留原发布时间；新增且 `status=published` 且未传时写当前时间。
+- 分类可以随覆盖修改；正文由服务端 `renderMarkdown` 重新生成 `bodyHtml`、`toc`、`readingMinutes`。
+- 审计写 `post.import`。旧 `POST /api/posts` 与 `PUT /api/posts/:id` 已删除。
 
-请求体同 POST。成功 `{ ok: true }`；冲突 `409`；不存在 `404`。
+### PATCH `/api/posts/:id`
+
+```json
+{ "title": "新标题", "category": "design-notes" }
+```
+
+`status`、`title`、`category` 都可选，但至少一个：
+
+- 只传 `status`：`published` 时把 `publishedAt` 写当前时间，`draft` / `archived` 清空发布时间；审计 `post.status`。
+- 传 `title` 或 `category`：只改这两列并刷新 `updatedAt`，不动正文、状态和发布时间（`updatePostMeta`）；`category` 必须是分类表里已有的 key，否则 400。审计 `post.update`，detail 记录改前标题 / 分类。
+- 成功 `{ ok: true }`；不存在或非 wiki 404。
 
 ### DELETE `/api/posts/:id`
 
-成功 `{ ok: true }`；不存在 `404`。审计写 `post.delete`。
+成功 `{ ok: true }`；不存在 404。审计写 `post.delete`。
+
+### GET `/api/categories`
+
+返回 `{ categories: [{ key, label, sortOrder, postCount }] }`，按 `sortOrder` 升序。`postCount` 是该分类下（`site='wiki'`）的文章数。
+
+### POST `/api/categories`
+
+```json
+{ "key": "she-ji-sui-bi", "label": "设计随笔" }
+```
+
+`key` 由前端按中文名生成拼音后传入，规则同 slug（`a-z0-9-`，≤40）；`label` 1–24。成功 `201 { category }`，同 key 已存在 409。审计 `category.create`。
+
+### PATCH `/api/categories/:key`
+
+```json
+{ "key": "design-notes", "label": "设计笔记" }
+```
+
+两个字段都可选，但至少一个。只传 `label` 改显示名；传 `key` 改标识，会把 `posts` 里该分类的 wiki 文章一起改成新 key（同一 D1 batch）。`key` 已被其它分类占用时 409；分类不存在 404。成功 `200 { category }`。审计 `category.update`，detail 记录改前 / 改后。
+
+### DELETE `/api/categories/:key`
+
+分类下还有文章时返回 `409 { error, postCount }`，提示先改分类；空分类删除成功 `{ ok: true }`。审计 `category.delete`。
 
 ### POST `/api/preview`
 
@@ -111,7 +148,7 @@ zod 校验失败会多一个 `issues` 数组。错误文案是中文短句，不
 }
 ```
 
-`markdown` ≤300000。后台预览与线上渲染走同一条 `renderMarkdown`，不会出现“预览一套、线上一套”。
+`markdown` ≤300000。后台导入预览与线上渲染走同一条 `renderMarkdown`，不会出现“预览一套、线上一套”。
 
 ## 4. 媒体
 
@@ -198,13 +235,13 @@ x-content-type-options: nosniff
 - 只写传入的键，未传的键保留（与 profile 的整站覆盖不同）。
 - 成功 `{ ok: true, updated }`。审计 `settings.update`。
 
-## 7. 积木（后台）
+## 7. 积木（后台 / 同步）
 
-### GET `/api/blocks?site=blocks`
-
-返回 `{ blocks: [{ id, slug, name, summary, tags, status, demoKey, updatedAt }] }`。后台列表不返回 `meta` 与 `prompt`。
+后台不提供积木列表与状态管理，页面 `/blocks` 已删除。积木目录唯一源是本地 `meark-blocks/effects/<slug>/meta.json` 与 `prompt.md`。
 
 ### POST `/api/blocks`
+
+只保留给 `seed-local` 的批量写入，不供后台界面调用；`blocks:sync` 直接执行 D1 SQL，不经过此接口。
 
 ```json
 {
@@ -229,13 +266,21 @@ x-content-type-options: nosniff
 - 按 `(site, slug)` 幂等 upsert，可重复导入。
 - 成功 `{ ok: true, imported }`。审计 `block.import`。
 
-### PATCH `/api/blocks/:id`
+### 本地 / 远程同步
 
-```json
-{ "status": "published" }
+```bash
+# 写入本地 D1（apps/admin/.wrangler 下的 miniflare sqlite）
+yarn workspace @meark/admin blocks:sync --local
+
+# 写入远程 D1（要求已 wrangler login）
+yarn sync:blocks:remote
 ```
 
-只改状态；成功 `{ ok: true }`。审计 `block.status`。后台**不提供**编辑 `meta` / `prompt` 的接口，规格随代码发布。
+脚本读取本地源，生成 upsert + 把 D1 中存在但本地已删除的积木置为 `archived` 的 SQL，再执行 `wrangler d1 execute meark --local|--remote --file`。状态映射：`meta.hidden`、`meta.status=archived` 或 `draft` → `archived`，其余 → `published`。
+
+### GET/PATCH 已删除
+
+不存在 `GET /api/blocks` 与 `PATCH /api/blocks/:id`；公开积木 API 仍由 `apps/blocks/worker` 提供，只读 `status='published'`。
 
 ## 8. 鉴权端点（非 `/api`）
 
@@ -275,14 +320,14 @@ access-control-allow-methods: GET, OPTIONS
 本地开发（`ALLOW_DEV_AUTH=1`）：
 
 ```bash
-curl http://127.0.0.1:8787/api/posts?site=wiki \
+curl http://127.0.0.1:8787/api/posts \
   -H 'x-meark-dev-email: dev@meark.cn'
 
-curl -X POST http://127.0.0.1:8787/api/posts \
+curl -X POST http://127.0.0.1:8787/api/posts/import \
   -H 'content-type: application/json' \
   -H 'x-meark-request: admin' \
   -H 'x-meark-dev-email: dev@meark.cn' \
-  -d '{"site":"wiki","category":"general","slug":"hello","title":"Hello","bodyMd":"# Hello"}'
+  -d '{"category":"general","slug":"hello","title":"Hello","bodyMd":"## Hello","status":"draft"}'
 ```
 
 线上已登录会话（浏览器里复制 cookie）：

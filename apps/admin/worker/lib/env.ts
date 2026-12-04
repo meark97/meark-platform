@@ -35,4 +35,6 @@ export interface ApiContext {
   db: import("@meark/db").Db;
   identity: AdminIdentity;
   url: URL;
+  /** 请求级日志；鉴权后 actor 会被改写成登录身份 */
+  log: import("@meark/observability").Logger;
 }

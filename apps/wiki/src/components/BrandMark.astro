@@ -1,0 +1,30 @@
+---
+interface Props {
+  class?: string;
+  pathClass?: string;
+}
+
+const { class: className, pathClass } = Astro.props;
+
+/** 手写体 MEARK 的唯一路径源：开屏大 Logo 与导航栏小 Logo 共用，避免两处笔画漂移 */
+const PATHS = [
+  "M 20 80 L 20 20 L 60 60 L 100 20 L 100 80",
+  "M 170 50 C 120 50 120 100 170 100 C 200 100 210 80 210 80 M 145 75 L 205 75",
+  "M 280 50 C 240 50 240 100 280 100 C 320 100 320 50 280 50",
+  "M 320 50 L 320 100",
+  "M 360 50 L 360 100 M 360 70 C 370 50 380 50 390 50",
+  "M 420 20 L 420 100",
+  "M 420 60 L 460 30 M 420 60 L 460 100",
+] as const;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 500 100"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="xMinYMid meet"
+>
+  {PATHS.map((d) => <path class={pathClass} d={d} />)}
+</svg>

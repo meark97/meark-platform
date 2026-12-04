@@ -1,0 +1,12 @@
+name = "meark-lab"
+main = "@astrojs/cloudflare/entrypoints/server"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[[routes]]
+pattern = "lab.meark.cn"
+custom_domain = true

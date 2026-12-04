@@ -2,6 +2,8 @@
 import "@meark/design/tokens.css";
 import "@meark/design/base.css";
 import "@meark/design/recipes.css";
+import HeadMeta from "@meark/shell/HeadMeta.astro";
+import SkipLink from "@meark/shell/SkipLink.astro";
 import "../styles/web.css";
 import AmbientBackground from "../components/AmbientBackground.astro";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "../lib/profile";
@@ -10,9 +12,11 @@ interface Props {
   title: string;
   description?: string;
   email?: string;
+  /** 默认用站点 og.png；文章页可传封面绝对地址 */
+  ogImage?: string;
 }
 
-const { title, description = SITE_DESCRIPTION, email = "hi@meark.cn" } = Astro.props;
+const { title, description = SITE_DESCRIPTION, email = "hi@meark.cn", ogImage = "https://meark.cn/og.png" } = Astro.props;
 const fullTitle = title === SITE_NAME ? `${SITE_NAME} · ${SITE_TAGLINE}` : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://meark.cn");
 ---
@@ -20,25 +24,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://meark.cn");
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical.href} />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical.href} />
-    <meta property="og:image" content="https://meark.cn/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <HeadMeta
+      title={fullTitle}
+      description={description}
+      canonical={canonical.href}
+      ogImage={ogImage}
+      colorScheme="dark light"
+    />
   </head>
   <body id="top">
-    <a class="mk-skip" href="#main">跳到主内容</a>
+    <SkipLink />
     <AmbientBackground />
     <div class="wb-stage" data-wb-stage>
       <div class="wb-shell">

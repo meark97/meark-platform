@@ -1,35 +1,3 @@
-export const SITES = [
-  {
-    key: "web",
-    name: "MeArkInfo",
-    label: "主站 · 人物面板",
-    host: "meark.cn",
-    accent: "#78a6ff",
-    kind: "profile",
-  },
-  {
-    key: "wiki",
-    name: "meark-wiki",
-    label: "知识库",
-    host: "wiki.meark.cn",
-    accent: "#59d99a",
-    kind: "wiki",
-  },
-  {
-    key: "blocks",
-    name: "meark-blocks",
-    label: "积木库",
-    host: "blocks.meark.cn",
-    accent: "#e8c069",
-    kind: "blocks",
-  },
-] as const;
-
-export type SiteDefinition = (typeof SITES)[number];
-export type SiteKey = SiteDefinition["key"];
-
-export const SITE_KEYS = SITES.map((site) => site.key) as SiteKey[];
-
-export function findSite(key: string): SiteDefinition | null {
-  return SITES.find((site) => site.key === key) ?? null;
-}
+/** 兼容重导出：站点注册表已收归 @meark/sites，这里只保留老 import 路径 */
+export { SITES, SITE_KEYS, SITE_KEY, findSite, isSiteKey, requireSiteKey } from "@meark/sites";
+export type { SiteDefinition, SiteKey } from "@meark/sites";

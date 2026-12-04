@@ -11,7 +11,6 @@ import {
   DataTable,
   Empty,
   KpiCard,
-  Pill,
   Skeleton,
   Status,
   type TableColumn,
@@ -19,19 +18,12 @@ import {
 import {
   api,
   type AuditEntry,
-  type BlockItem,
   type PostSummary,
   type SiteInfo,
   type Stats,
 } from "../lib/api";
 import { auditActionLabel } from "../lib/audit";
 import { formatDateTime } from "../lib/format";
-
-const SITE_LABEL: Record<string, string> = {
-  web: "主站",
-  wiki: "知识库",
-  blocks: "积木库",
-};
 
 const postColumns: TableColumn<PostSummary>[] = [
   {
@@ -46,14 +38,6 @@ const postColumns: TableColumn<PostSummary>[] = [
         {post.description ? <span className="ad-table__sub">{post.description}</span> : null}
       </>
     ),
-  },
-  {
-    key: "site",
-    header: "站点",
-    width: "7rem",
-    hide: "sm",
-    sortValue: (post) => post.site,
-    cell: (post) => <Pill tone="muted">{SITE_LABEL[post.site] ?? post.site}</Pill>,
   },
   {
     key: "status",
@@ -77,7 +61,6 @@ const postColumns: TableColumn<PostSummary>[] = [
 export function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [posts, setPosts] = useState<PostSummary[]>([]);
-  const [blocks, setBlocks] = useState<BlockItem[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [sites, setSites] = useState<SiteInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,16 +70,14 @@ export function Dashboard() {
     setLoading(true);
     setError("");
     try {
-      const [nextStats, nextPosts, nextBlocks, nextAudit, nextSites] = await Promise.all([
+      const [nextStats, nextPosts, nextAudit, nextSites] = await Promise.all([
         api.stats(),
         api.posts({ status: "all" }),
-        api.blocks(),
         api.audit({ limit: 20 }),
         api.sites(),
       ]);
       setStats(nextStats);
       setPosts(nextPosts);
-      setBlocks(nextBlocks);
       setAudit(nextAudit.entries);
       setSites(nextSites);
     } catch (cause: unknown) {
@@ -110,7 +91,6 @@ export function Dashboard() {
     void load();
   }, [load]);
 
-  const publishedBlocks = blocks.filter((block) => block.status === "published").length;
   const recentPosts = posts.slice(0, 6);
   const recentAudit = audit.slice(0, 5);
 
@@ -129,9 +109,9 @@ export function Dashboard() {
           >
             刷新
           </Button>
-          <Link className="ad-btn ad-btn--primary ad-btn--sm" to="/posts/new">
-            <Icon name="newPost" size={14} />
-            写文章
+          <Link className="ad-btn ad-btn--primary ad-btn--sm" to="/posts/import">
+            <Icon name="upload" size={14} />
+            导入文章
           </Link>
         </>
       }
@@ -194,12 +174,7 @@ export function Dashboard() {
           icon="posts"
           note={`已发布 ${stats.posts.published} · 草稿 ${stats.posts.draft}`}
         />
-        <KpiCard
-          label="积木"
-          value={stats.blocks}
-          icon="blocks"
-          note={`已发布 ${publishedBlocks} 个`}
-        />
+        <KpiCard label="积木" value={stats.blocks} icon="blocks" note="目录总数，源文件在 blocks" />
         <KpiCard label="媒体" value={stats.media} icon="media" note="图片与文档" />
         <KpiCard
           label="站点"
@@ -232,10 +207,10 @@ export function Dashboard() {
                 <Empty
                   icon={<Icon name="posts" size={20} />}
                   title="还没有文章"
-                  hint="从「写文章」开始，先把第一篇放进站群。"
+                  hint="把第一篇 Markdown 或 zip 文档导入知识库。"
                   action={
-                    <Link className="ad-btn ad-btn--primary ad-btn--sm mt-2" to="/posts/new">
-                      写文章
+                    <Link className="ad-btn ad-btn--primary ad-btn--sm mt-2" to="/posts/import">
+                      导入文章
                     </Link>
                   }
                 />

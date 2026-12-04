@@ -9,8 +9,8 @@ import { FEATURE_KEYS, FEATURE_PAGES } from "./config/feature-pages";
 /** 页面按路由懒加载：登录壳与 Shell 先到场，后台正文按需下载 */
 const Dashboard = lazy(() => import("./pages/Dashboard").then((mod) => ({ default: mod.Dashboard })));
 const PostsPage = lazy(() => import("./pages/Posts").then((mod) => ({ default: mod.PostsPage })));
-const PostEditor = lazy(() => import("./pages/PostEditor").then((mod) => ({ default: mod.PostEditor })));
-const BlocksPage = lazy(() => import("./pages/Blocks").then((mod) => ({ default: mod.BlocksPage })));
+const PostImport = lazy(() => import("./pages/PostImport").then((mod) => ({ default: mod.PostImport })));
+const PostPreview = lazy(() => import("./pages/PostPreview").then((mod) => ({ default: mod.PostPreviewPage })));
 const MediaPage = lazy(() => import("./pages/Media").then((mod) => ({ default: mod.MediaPage })));
 const ProfilePage = lazy(() => import("./pages/Profile").then((mod) => ({ default: mod.ProfilePage })));
 const SettingsPage = lazy(() => import("./pages/Settings").then((mod) => ({ default: mod.SettingsPage })));
@@ -82,9 +82,8 @@ function AuthedApp({ identity }: { identity: Identity }) {
           children: [
             { index: true, element: <Dashboard /> },
             { path: "posts", element: <PostsPage /> },
-            { path: "posts/new", element: <PostEditor /> },
-            { path: "posts/:id", element: <PostEditor /> },
-            { path: "blocks", element: <BlocksPage /> },
+            { path: "posts/import", element: <PostImport /> },
+            { path: "posts/:id", element: <PostPreview /> },
             { path: "media", element: <MediaPage /> },
             { path: "profile", element: <ProfilePage /> },
             { path: "settings", element: <SettingsPage /> },

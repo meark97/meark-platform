@@ -1,69 +1,26 @@
 ---
 import Base from "../../layouts/Base.astro";
-import TagFilter from "../../components/TagFilter.astro";
-import { noteCover } from "../../lib/covers";
-import { categoryLabel, formatDate, publishedPosts } from "../../lib/site";
+import CategoryNav from "../../components/CategoryNav.astro";
+import PostIndex from "../../components/PostIndex.astro";
+import { categoryLabels, publishedPosts } from "../../lib/site";
 
-const posts = await publishedPosts(Astro.locals, 200);
+const posts = await publishedPosts(200);
+const labels = await categoryLabels();
+const categories = Array.from(labels, ([key, label]) => ({
+  key,
+  label,
+  count: posts.filter((post) => post.category === key).length,
+}));
 
 Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 ---
 
-<Base title="全部笔记" description="MeArk 知识库全部文章列表">
-  <figure class="wk-index-cover wk-reveal">
-    <img src="/images/book.jpg" width="1600" height="1000" alt="一本摊开的书，字迹虚化在光里" loading="eager" />
-  </figure>
-
-  <header class="wk-index-head wk-reveal">
-    <h1>全部笔记</h1>
-    <p>共 {posts.length} 篇，按时间排。正文都在写入时渲染完成，打开就能读。</p>
-  </header>
-
-  <TagFilter posts={posts} />
-
-  <div class="wk-index-list" data-wk-list>
-    {
-      posts.map((post, index) => (
-        <a
-          class="wk-note wk-reveal"
-          href={`/knowledge/${post.category}/${post.slug}/`}
-          data-wk-tags={post.tags.join("|")}
-        >
-          <figure class="wk-note__cover wk-reveal">
-            <img
-              src={noteCover(post.slug)}
-              width="900"
-              height="1125"
-              alt={`《${post.title}》文章页预览`}
-              loading={index < 2 ? "eager" : "lazy"}
-            />
-          </figure>
-          <div class="wk-note__body wk-reveal">
-            <h2>{post.title}</h2>
-            <div class="wk-note__meta">
-              <span>{categoryLabel(post.category)}</span>
-              <span>{formatDate(post.publishedAt ?? post.updatedAt)}</span>
-              <span>{post.readingMinutes} 分钟</span>
-            </div>
-            <p>{post.description}</p>
-            <span class="wk-note__go">读这篇 →</span>
-          </div>
-        </a>
-      ))
-    }
-  </div>
-
-  <div class="wk-empty" data-wk-empty hidden={posts.length > 0}>
-    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" fill="none" stroke="currentColor" stroke-width="1.4" />
-      <path d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-    </svg>
-    <p>{posts.length === 0 ? "笔记还在路上。" : "这个标签下还没有笔记。"}</p>
-    {posts.length > 0 && (
-      <button type="button" data-wk-reset>
-        清除标签
-      </button>
-    )}
-    <a href="/knowledge/">全部笔记 →</a>
-  </div>
+<Base title="全部笔记" description="Meark Wiki 全部公开笔记">
+  <section class="wk-page">
+    <header class="wk-page__head">
+      <h1 class="wk-page__title">全部笔记</h1>
+    </header>
+    <CategoryNav categories={categories} total={posts.length} active="" allHref="/knowledge/" />
+    <PostIndex posts={posts} labels={labels} empty="这里还没有公开笔记。" />
+  </section>
 </Base>

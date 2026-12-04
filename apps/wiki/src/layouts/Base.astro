@@ -2,107 +2,130 @@
 import "@meark/design/tokens.css";
 import "@meark/design/base.css";
 import "@meark/design/recipes.css";
+import HeadMeta from "@meark/shell/HeadMeta.astro";
+import SkipLink from "@meark/shell/SkipLink.astro";
 import "../styles/wiki.css";
+import BrandMark from "../components/BrandMark.astro";
+import Splash from "../components/Splash.astro";
 import { SITE_DESCRIPTION, SITE_NAME } from "../lib/site";
+import { getPrimaryNav, isHomePath } from "../lib/nav";
 
 interface Props {
   title: string;
   description?: string;
-  wide?: boolean;
+  variant?: "default" | "doc";
+  /** 默认用站点 og.png；文章页可传封面绝对地址 */
+  ogImage?: string;
 }
 
-const { title, description = SITE_DESCRIPTION } = Astro.props;
+const { title, description = SITE_DESCRIPTION, variant = "default", ogImage = "https://wiki.meark.cn/og.png" } = Astro.props;
 const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://wiki.meark.cn");
+const pathname = Astro.url.pathname;
+const isHome = isHomePath(pathname);
+const navItems = getPrimaryNav(pathname);
+const isDoc = variant === "doc";
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical.href} />
-    <meta name="robots" content="index, follow" />
+    <HeadMeta
+      title={fullTitle}
+      description={description}
+      canonical={canonical.href}
+      ogImage={ogImage}
+      colorScheme="dark"
+    />
     <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://wiki.meark.cn/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>document.documentElement.classList.add("wk-js");</script>
+    <script is:inline>
+      (() => {
+        if (typeof window === "undefined" || typeof document === "undefined") return;
+        document.documentElement.classList.add("wk-js");
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        if (typeof window === "undefined" || typeof document === "undefined") return;
+        const isHome = window.location.pathname === "/" || window.location.pathname === "/index.html";
+        const root = document.documentElement;
+        const splashKey = "hasSeenSplash:v2";
+
+        // 只在真正要播开屏的首页写标记：从文章页第一次进来，回首页仍能看到开屏
+        if (!isHome) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        try {
+          if (window.sessionStorage.getItem(splashKey) === "true") return;
+          window.sessionStorage.setItem(splashKey, "true");
+        } catch {
+          return;
+        }
+
+        root.classList.add("wk-splash-armed");
+
+        // 组件脚本没起来时兜底：900ms 内没接管就恢复页面，避免停在开屏层
+        window.setTimeout(() => {
+          if (root.dataset.wkSplash === "on") return;
+          root.classList.remove("wk-splash-armed", "wk-splash-reveal");
+          document.getElementById("splash")?.remove();
+        }, 900);
+      })();
+    </script>
   </head>
   <body id="top">
-    <a class="mk-skip" href="#main">跳到主内容</a>
-    <div class="wk-shell">
-      <header class="wk-header">
-        <div class="wk-header__inner">
-          <a class="wk-brand" href="/">MEARK WIKI</a>
-          <nav class="wk-nav" aria-label="主导航">
-            <a href="/knowledge/">全部笔记</a>
-            <a href="/rss.xml">RSS</a>
-            <a href="https://meark.cn">主站</a>
-          </nav>
-        </div>
-      </header>
+    {isHome ? <Splash /> : null}
+    <SkipLink />
+    <div class:list={["wk-shell", isDoc ? "wk-shell--doc" : null]}>
+      {
+        !isDoc && (
+          <header class="wk-header">
+            <div class="wk-header__inner">
+              <a class="wk-brand" href="/" aria-label="Meark Wiki 首页">
+                <BrandMark class="wk-brand__mark" />
+                <span class="wk-brand__text">WIKI</span>
+              </a>
+              <nav class="wk-nav" aria-label="主导航">
+                {
+                  navItems.map((item) => (
+                    <a href={item.href} aria-current={item.active ? "page" : undefined}>
+                      {item.label}
+                    </a>
+                  ))
+                }
+              </nav>
+            </div>
+          </header>
+        )
+      }
 
       <main id="main">
         <slot />
       </main>
-
-      <footer class="wk-footer">
-        <div class="wk-footer__inner">
-          <a class="wk-footer__mark" href="/">MEARK WIKI</a>
-          <nav class="wk-footer__nav" aria-label="页脚导航">
-            <a href="/knowledge/">全部笔记</a>
-            <a href="/rss.xml">RSS</a>
-            <a href="https://meark.cn">主站</a>
-            <a href="https://blocks.meark.cn">积木库</a>
-            <a href="https://github.com/meark97">GitHub</a>
-            <a href="#top">回到顶部</a>
-          </nav>
-          <a class="wk-footer__mail" href="mailto:hi@meark.cn">hi@meark.cn</a>
-          <p class="wk-footer__note">MEARK · 2026 · 写在唐山与海边</p>
-        </div>
-      </footer>
     </div>
+
     <script is:inline>
       (() => {
-        const items = Array.from(document.querySelectorAll(".wk-reveal"));
-        if (!items.length) return;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce) {
-          items.forEach((item) => item.classList.add("wk-in"));
-          return;
-        }
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("wk-in");
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { rootMargin: "0px 0px -8% 0px" },
-        );
-        items.forEach((item) => observer.observe(item));
-        window.setTimeout(() => items.forEach((item) => item.classList.add("wk-in")), 1600);
-      })();
+        const boot = () => {
+          if (typeof window === "undefined" || typeof document === "undefined") return;
+          document.querySelectorAll("img").forEach((image) => {
+            if (image.classList.contains("mk-img-ready")) return;
+            const ready = () => image.classList.add("mk-img-ready");
+            if (image.complete) ready();
+            else {
+              image.addEventListener("load", ready, { once: true });
+              image.addEventListener("error", ready, { once: true });
+            }
+          });
+        };
 
-      document.querySelectorAll("img").forEach((image) => {
-        const ready = () => image.classList.add("mk-img-ready");
-        if (image.complete) ready();
-        else {
-          image.addEventListener("load", ready, { once: true });
-          image.addEventListener("error", ready, { once: true });
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", boot, { once: true });
+        } else {
+          boot();
         }
-      });
+        document.addEventListener("astro:page-load", boot);
+      })();
     </script>
   </body>
 </html>

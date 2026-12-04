@@ -5,9 +5,11 @@
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./taxonomy": "./src/taxonomy.ts"
   },
   "dependencies": {
+    "@meark/sites": "0.1.0",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

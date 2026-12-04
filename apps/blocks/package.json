@@ -13,7 +13,10 @@
     "deploy": "yarn build && wrangler deploy"
   },
   "dependencies": {
+    "@meark/db": "0.1.0",
     "@meark/design": "0.1.0",
+    "@meark/observability": "0.1.0",
+    "@meark/sites": "0.1.0",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -27,6 +30,6 @@
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
     "vite": "^8.3.8",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.168.0"
   }
 }

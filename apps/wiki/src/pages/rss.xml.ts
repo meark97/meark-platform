@@ -1,8 +1,8 @@
 import rss from "@astrojs/rss";
 import { SITE_DESCRIPTION, SITE_NAME, publishedPosts } from "../lib/site";
 
-export async function GET(context: { locals: App.Locals; site?: URL }) {
-  const posts = await publishedPosts(context.locals, 100);
+export async function GET(context: { site?: URL }) {
+  const posts = await publishedPosts(100);
 
   return rss({
     title: SITE_NAME,
@@ -12,7 +12,7 @@ export async function GET(context: { locals: App.Locals; site?: URL }) {
       title: post.title,
       description: post.description,
       pubDate: new Date(post.publishedAt ?? post.updatedAt),
-      link: `/knowledge/${post.category}/${post.slug}/`,
+      link: `/posts/${post.slug}/`,
       categories: [post.category, ...post.tags],
     })),
     customData: "<language>zh-cn</language>",

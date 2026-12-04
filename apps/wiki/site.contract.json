@@ -1,6 +1,6 @@
 {
   "site": "wiki.meark.cn",
-  "role": "知识库",
+  "role": "数字花园与长文笔记",
   "owner": "meark97",
   "reviewDate": "2027-02-28",
   "uiAccent": "accent",
@@ -8,29 +8,34 @@
   "heroScale": "full",
   "gridColumns": 3,
   "pageGrid": 12,
-  "cardDensity": "standard",
-  "mediaPrimary": "4:5",
+  "cardDensity": "compact",
+  "mediaPrimary": null,
   "mediaSecondary": null,
   "displayFont": "sans",
-  "themeMode": "system",
+  "themeMode": "dark",
   "entryMotion": "rise-400ms",
   "tableRowHeight": null,
   "rowAction": null,
-  "footerColumns": 3,
+  "footerColumns": null,
   "headerNavItems": 3,
   "vocabulary": [
     "笔记",
     "分类",
-    "标签"
+    "索引"
   ],
   "exclusiveComponents": [
-    "wk-mast",
-    "wk-notes",
-    "wk-contact",
+    "wk-splash",
+    "wk-brand",
+    "wk-row",
+    "wk-post-layout",
     "wk-toc",
-    "wk-article-head"
+    "wk-progress",
+    "wk-code",
+    "wk-catnav",
+    "wk-note-row",
+    "wk-doc-mobile"
   ],
-  "seoTitlePattern": "{name} · MEARK WIKI",
+  "seoTitlePattern": "{name} · Meark Wiki",
   "exceptions": [],
   "perfBudget": {
     "target": {

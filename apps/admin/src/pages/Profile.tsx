@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PageHeader } from "../components/Shell";
 import { Icon } from "../components/icons";
 import { Button, Field, IconButton, Input, Select, Spinner, Switch, Textarea } from "../components/ui";
+import { SITE_KEY } from "@meark/sites";
 import { api, type ProfileEntry } from "../lib/api";
 import { cn } from "../lib/cn";
 import { showToast } from "../lib/toast";
@@ -45,33 +46,41 @@ const SECTIONS: SectionDef[] = [
   {
     section: "hero",
     title: "首屏",
-    note: "主站第一屏：标题、正文与配图。标题分两行，第二行用弱色显示。",
+    note: "主站首屏：两行标题与正文。强调词会自动高亮第二行中的同名词，留空则不强调。",
     single: true,
     fields: [
-      { key: "lead", label: "小标题", type: "text", hint: "标题上方的细字" },
       { key: "display", label: "标题第一行", type: "text" },
       { key: "displayTail", label: "标题第二行", type: "text" },
-      { key: "city", label: "坐标", type: "text" },
+      {
+        key: "accent",
+        label: "强调词",
+        type: "text",
+        hint: "第二行中需要高亮的词；留空则不强调",
+      },
       { key: "body", label: "正文", type: "textarea", full: true },
-      { key: "photo", label: "配图路径", type: "text", hint: "/images/xxx.jpg 或 /media/…" },
-      { key: "photoAlt", label: "配图说明", type: "text" },
     ],
     defaultLabel: "Meark",
-    defaultValues: { lead: "", display: "", displayTail: "", body: "", city: "", photo: "", photoAlt: "" },
+    defaultValues: { display: "", displayTail: "", accent: "喜欢", body: "" },
+  },
+  {
+    section: "about",
+    title: "关于",
+    note: "About 的第一段介绍；留空时主站使用默认站点描述。",
+    single: true,
+    fields: [{ key: "intro", label: "介绍", type: "textarea", full: true }],
+    defaultLabel: "Meark",
+    defaultValues: { intro: "" },
   },
   {
     section: "skills",
     title: "技能",
-    note: "每个条目是一组技能，组内逐项填名称与熟练度（0–100）。",
+    note: "每组一个条目；主站按组展示名称与条目数。",
     fields: [],
     list: {
       key: "items",
       label: "技能项",
-      fields: [
-        { key: "name", label: "名称", type: "text" },
-        { key: "level", label: "熟练度", type: "number" },
-      ],
-      defaults: { name: "", level: 50 },
+      fields: [{ key: "name", label: "名称", type: "text" }],
+      defaults: { name: "" },
     },
     defaultLabel: "新分组",
     defaultValues: { items: [] },
@@ -79,7 +88,7 @@ const SECTIONS: SectionDef[] = [
   {
     section: "now",
     title: "状态与目标",
-    note: "三张卡片按顺序渲染；标签填「进行中」会显示为强调色。",
+    note: "每组标题会显示在 Now 列表左侧；「当前状态」不进入 Now，而是 About 的事实行。",
     fields: [],
     list: {
       key: "items",
@@ -96,7 +105,7 @@ const SECTIONS: SectionDef[] = [
   {
     section: "timeline",
     title: "经历",
-    note: "左侧是年份区间，右侧是标题与一段描述。",
+    note: "左侧是年份区间，右侧是标题与一段描述；作品卡使用自己的描述。",
     fields: [
       { key: "title", label: "标题", type: "text" },
       { key: "desc", label: "描述", type: "textarea", full: true },
@@ -107,19 +116,27 @@ const SECTIONS: SectionDef[] = [
   {
     section: "works",
     title: "作品",
-    note: "卡片标题即条目名，正文写描述，底部显示域名。",
+    note: "条目名就是卡片标题；描述、链接、域名、截图和技术栈都会直接渲染。",
     fields: [
       { key: "desc", label: "描述", type: "textarea", full: true },
       { key: "url", label: "链接", type: "text" },
       { key: "host", label: "显示域名", type: "text" },
+      {
+        key: "image",
+        label: "截图文件名",
+        type: "text",
+        hint: "如 work-wiki.jpg；也支持 /images/... 或 https:// 地址",
+      },
+      { key: "imageAlt", label: "截图说明", type: "text" },
+      { key: "stack", label: "技术栈", type: "text" },
     ],
     defaultLabel: "新作品",
-    defaultValues: { desc: "", url: "", host: "" },
+    defaultValues: { desc: "", url: "", host: "", image: "", imageAlt: "", stack: "" },
   },
   {
     section: "likes",
     title: "喜欢",
-    note: "标签会排成一行；照片按 4:5 裁切并排展示。",
+    note: "标签用于 About 的喜欢一行；照片条目会保留数据，但新版首页暂不渲染。",
     headSelect: {
       key: "kind",
       label: "类型",
@@ -153,7 +170,7 @@ const SECTIONS: SectionDef[] = [
   },
 ];
 
-const SITE = "web";
+const SITE = SITE_KEY.WEB;
 
 const entriesOf = (entries: ProfileEntry[], section: string): ProfileEntry[] =>
   entries
@@ -312,7 +329,7 @@ export function ProfilePage() {
     <>
       <PageHeader
         title="个人资料"
-        description="主站联系表的内容来源。保存后整页覆盖，删除条目即从主站移除。"
+        description="新版主站首页的内容来源。保存后整页覆盖，删除条目即从主站移除。"
         actions={
           <>
             <a className="ad-btn" href="https://meark.cn/" target="_blank" rel="noopener noreferrer">

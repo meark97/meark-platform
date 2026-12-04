@@ -9,11 +9,9 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
-export interface TocItem {
-  id: string;
-  text: string;
-  level: number;
-}
+import type { TocItem } from "./toc";
+
+export type { TocItem } from "./toc";
 
 export interface RenderResult {
   html: string;

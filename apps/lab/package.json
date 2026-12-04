@@ -1,0 +1,25 @@
+{
+  "name": "@meark/lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4324",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "deploy": "yarn build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
+    "@meark/design": "0.1.0",
+    "@meark/observability": "0.1.0",
+    "@meark/shell": "0.1.0",
+    "@meark/sites": "0.1.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "wrangler": "^4.168.0"
+  }
+}

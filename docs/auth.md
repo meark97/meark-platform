@@ -98,8 +98,9 @@ DEV_EMAIL=dev@meark.cn
 SESSION_SECRET=dev-only-secret-change-me
 ```
 
-- `ALLOW_DEV_AUTH=1` 时，请求带 `x-meark-dev-email` 即以该邮箱登录，`source: "dev"`。
-- 前端在没有会话时显示登录卡，填任意邮箱提交；邮箱存 `localStorage`，之后由 `api.ts` 自动附加到请求头。
+- `ALLOW_DEV_AUTH=1` 时，请求带 `x-meark-dev-email` 且该邮箱在 `ADMIN_EMAILS` 白名单内才登录，`source: "dev"`。
+- 白名单为空时一律拒绝（不会因为漏配 `ADMIN_EMAILS` 而放行任何人）。本地默认白名单是 `dev@meark.cn`，所以开发身份必须填这个邮箱。
+- 前端在没有会话时显示登录卡，填写邮箱提交；邮箱存 `localStorage`，之后由 `api.ts` 自动附加到请求头。
 - 线上 `wrangler.toml` 写死 `ALLOW_DEV_AUTH = "0"`，不要用 `wrangler secret` 覆盖成 1。
 - `.dev.vars` 已在 `.gitignore`；不要提交真实 secret。
 

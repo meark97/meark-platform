@@ -1,191 +1,334 @@
-# 知识库（meark-wiki）
+# 数字花园（Meark Wiki）
 
-> 状态：现状 · 最后核对 2026-12-01
-> 代码：`apps/wiki`（Astro 5 SSR + Cloudflare adapter）。文章字段见 [data-model](data-model.md) 的 `posts`。
+> 状态：现状 · 最后核对 2026-12-03
+> 代码：`apps/wiki`（Astro 7.4.14 SSR + `@astrojs/cloudflare` 14.4.10；Node ≥22.23.4）
+> 数据：D1 共享库 `meark`，`posts` + `post_categories`；文章 `site` 固定 `wiki`
 
 ## 1. 定位
 
 - 域名：`wiki.meark.cn`。
 - 长文笔记：前端工程、AI 工具、通用方法；不追热点，写完就发。
-- **写入时渲染**：后台保存时生成 `body_html` 与 `toc_json`，请求路径只读 D1，不解析 Markdown。
-- 视觉材质是“纸”：米白底、黑字、打字机与书的照片、大标题压住版面；没有玻璃、没有彩色渐变。
+- 视觉口径从“深色编辑室”收敛为“深色阅读空间”：`#0a0a0c` 底、`#f0f0f2` 字、发丝线分隔、大留白；首页只有居中的 Hero、圆角搜索和最新笔记列表（最多 6 条）；文章页没有全局页头 / 页脚，只留文章索引 + 680px 正文 + TOC。
+- 页面之间使用浏览器原生 `@view-transition` 做 200ms 纯透明度淡入淡出；不移动整页，不引入 ClientRouter 或动画库，旧浏览器自动退化为普通跳转。
+- 导入时渲染：后台从本地 Markdown / zip 生成 `body_html` 与 `toc_json`；公开请求只读 D1，不解析 Markdown。
+- 本文件取代旧“编辑部序号目录 + About + 页脚 + 文章胶囊”的描述。旧 `/knowledge` 现在只做归档与 301。
 
 ## 2. 路由
 
 | 路由 | 说明 |
 |---|---|
-| `/` | 知识库首页：题图 mast、导语、最近 6 篇、分类、关于、联系 |
-| `/knowledge/` | 全部笔记，按更新时间降序 |
-| `/knowledge/[category]/` | 分类列表；分类无文章时按 slug 反查旧链接并 301 |
-| `/knowledge/[category]/[slug]/` | 文章详情；未发布 / 不存在 `rewrite("/404")` |
-| `/rss.xml` | RSS 2.0，最近 100 篇 |
-| `/404` | 404 页 |
+| `/` | 首页：静态页头、Hero、圆角搜索、最新笔记列表（最多 6 条）；没有目录表、About、页脚 |
+| `/posts/[slug]/` | 文章正文；按 `site + slug` 取，非 `published` 或不存在 `rewrite("/404")` |
+| `/knowledge/` | 全部笔记归档列表（仍使用序号行） |
+| `/knowledge/[category]/` | 分类归档；单段旧链接 `/knowledge/<slug>/` 在这里按 slug 反查后 301 |
+| `/knowledge/[category]/[slug]/` | 旧文章地址，301 到 `/posts/<slug>/` |
+| `/rss.xml` | RSS 2.0，最近 100 篇，链接指向 `/posts/<slug>/` |
+| `/404` | 深色空态 |
 
-旧链接 `/knowledge/<slug>/`（没有分类段）会命中 `[category]` 路由，按 slug 反查后 301 到 `/knowledge/<category>/<slug>/`。
+**canonical 文章地址是 `/posts/<slug>/`**。分类不再进入文章 URL；分类只是导航维度。
 
-## 3. 外壳
+## 3. 数据契约
 
-- 页头：sticky，56px；左 `MEARK WIKI`；右 3 项：全部笔记 / RSS / 主站。
-- 页脚：`MEARK WIKI` 大字 + 6 项导航（全部笔记 / RSS / 主站 / 积木库 / GitHub / 回到顶部）+ 邮箱 + 一行“MEARK · 2026 · 写在唐山与海边”。
-- 跨站入口在页脚；页头只保留知识库自身的三个入口，避免与页脚重复。
-- 跳转链接 `.mk-skip` 直达主内容。
+- 文章列表：`listPosts({ site:'wiki', status:'published', limit })`，按 `updated_at` 降序。
+- 首页取 100 篇；文章页外栏按分类分组展示全部公开文章。
+- 文章详情：`getPostBySiteSlug(db, 'wiki', slug)`；`posts` 唯一键为 `(site, slug)`。
+- 旧链接兼容：`getPostBySlug(db, 'wiki', category, slug)` 与 `postBySlugOnly` 只用于 301。
+- 分类显示名：`post_categories` 的 `key → label`，每个页面入口取一次；未知 key 原样显示。
+- 读取字段：`title`、`slug`、`description`、`category`、`reading_minutes`、`published_at`、`updated_at`、`body_html`、`toc_json`、`status`。
+- `body_html` 已在写入时 sanitize；页面用 `set:html` 注入，并把 `<table` 替换为 `<table data-ui` 以启用横向滚动。
+- `toc_json` 形如 `[{ id, text, level }]`；`id` 与正文 `h2/h3` 的 `id` 一致，`level` 只允许 2/3。
+- 日期：`dateParts` 输出 `YYYY.MM.DD` 给界面、`YYYY-MM-DD` 给 `<time datetime>`。
 
-## 4. 页面结构
+## 4. 视觉 Token 与排版
 
-### 4.1 首页
+`wiki.css` 在 `@meark/design/tokens.css` 之后加载，并在顶层 `:root` 局部覆盖（不放进 `@layer`，以确保覆盖共享层）：
 
-1. **mast**：12 列，两行 `40svh / 18svh`，最大宽 1200。
-   - 第一行：打字机照片铺满 12 列，`object-position: center 58%`。
-   - 第二行：左侧 1–3 列书照片；4–6 列强调色块（篇数 `2.5rem` + “篇长笔记”）；7–12 列黑底最新文章卡（标题 24px、日期与阅读时长 13px，底部对齐）。
-2. **intro**：导语 30ch（18–20px）在上；大标题分两行“把学到的，/ 写成能查的笔记。”64px；按钮“翻开笔记”+ 文本链接“随便翻一篇 →”（从全部文章随机跳）。
-3. **notes**：标题“最近写的”40px + 说明 + “全部笔记 →”；3 列卡片，最多 6 篇。卡片：4:5 封面、24px 标题、13px 元信息（分类 / 日期 / 分钟）、16px 摘要、“读这篇 →”。
-4. **cats**：标题“按分类读”40px；3 列分类块，每块大号分类名（40px）+ 篇数 + “这一类的笔记 →”；hover 下划线。
-5. **about**：一句 24px 主张 + 4 项事实（内容 / 更新 / 体量 / 编辑）两列布局。
-6. **contact**：24–40px 一句“有想让我写清楚的，发邮件。通常两天内回。”+ 24px 邮箱链接；整块浅底。
+| Token | 值 | 用途 |
+|---|---|---|
+| `--mk-bg` | `rgb(10 10 12)` / `#0a0a0c` | 全站底色、开屏底 |
+| `--mk-bg-sunken` | `rgb(6 6 8)` | 预留下沉区 |
+| `--mk-surface` | `rgb(13 13 18)` / `#0d0d12` | 文章左栏、代码块、引用、搜索框 |
+| `--mk-surface-2` | `rgb(17 17 23)` | 复制按钮、当前文章底色 |
+| `--mk-line` | `rgba(255 255 255 / .08)` | 发丝线、表格边 |
+| `--mk-line-strong` | `rgba(255 255 255 / .18)` | 搜索边框、TOC 当前项、目录主分隔 |
+| `--mk-text` | `rgb(240 240 242)` / `#f0f0f2` | 标题、主文字 |
+| `--mk-text-2` | `rgb(164 164 176)` | 正文、摘要 |
+| `--mk-text-3` | `rgb(128 128 142)` | 元信息、弱提示 |
+| `--mk-accent` | `rgb(120 166 255)` / `#78a6ff` | 强调、链接、Hero 第二行 |
+| `--mk-page-max` | `77.5rem` / 1240px | 页面内容上限 |
+| `--mk-page-pad` | `clamp(1.25rem, 5.5vw, 4.5rem)` | 左右页边 |
+| `--mk-shell-header` | `4.5rem`；≤48rem 为 `4rem`；doc 为 `0px` | 页头 / sticky / 进度条偏移 |
+| `--wk-prose-width` | `42.5rem` / 680px | 文章正文上限 |
 
-### 4.2 全部笔记 `/knowledge/`
+HTML 强制 `data-theme="dark"`，不随系统亮色；`<meta name="color-scheme" content="dark">` 避免原生控件闪白。
 
-- 3.5:1 书照片题图（最大宽 1200，左右留白）。
-- 标题“全部笔记”64px；说明“共 N 篇，按时间排……”13–16px。
-- 单列列表：每条 12 列网格——封面 4:5（约 1/3）+ 正文；标题 40px、元信息 13px、摘要 16px、“读这篇 →”。
-- 列表上方同样有标签栏与筛选；空态 `[data-wk-empty]` 默认 `hidden`，筛选后 `hidden = visible > 0`；重置按钮 `.wk-empty button` 把 `aria-pressed` 与列表恢复为“全部”。
-- 只有一篇时切双栏大卡（`--single`），封面最大 34rem。
-- 标题下方渲染 `TagFilter`：从当前页 `PostSummary.tags` 聚合，按篇数降序、同数按中文排序；“全部”永远在最前，后面带篇数。
-- 标签按钮 13px、最小高 `--mk-control-sm`；选中用 `aria-pressed="true"` + 底部 1px 强调线，不只用颜色。标签栏上下 1px 细线，容器与列表同宽（`--mk-page-max` + `--mk-page-pad`），上下间距 20 / 32px。
-- 点击标签即时筛选：`.wk-note[data-wk-tags]` 用 `|` 拼接标签；只切 `hidden`，不销毁 DOM。重新显示加 `.wk-filter-in` 200ms 淡入；右侧计数更新为“N 篇”；无结果时显示 `.wk-empty` + “看全部”。
-- 标签栏只在有标签时渲染；当前 3 篇文章共 8 个标签（含“全部”）。标签状态不写入 URL，刷新后回到“全部”。
+### 4.1 字体与字号
 
-### 4.3 分类 `/knowledge/[category]/`
+- 正文与标题：`--mk-font-sans`；日期、阅读时长、归档序号：`--mk-font-mono`。
+- 首页 Hero：`var(--mk-text-hero-full)` 上限 72px，行高 `1.05`，字距 `-0.04em`，两行，第二行“开发笔记”用 `--mk-accent`。
+- 首页导语：`1.125rem`（18px），行高 `1.65`，最大 `36rem`，居中。
+- 最新标签：`0.875rem`，字距 `0.08em`，`--mk-text-3`。
+- 最新列表标题：`1.0625rem`（17px），行高 `1.5`；移动端 `1rem`。
+- 文章标题：固定 `2.5rem`（40px），行高 `1.2`，字距 `-0.03em`。
+- 文章正文：`1rem`（16px），行高 `1.8`；h2 `1.5rem`（24px），h3 `1.125rem`（18px）。
+- 文章日期 / 阅读时长：`0.8125rem`（13px）等宽。
+- 左栏分类标题 `0.75rem`（12px）；文章标题 `0.84375rem`（13.5px）；右栏 TOC 标题 `0.8125rem`，目录项 `0.8125rem` / 三级 `0.75rem`。
+- 归档页标题：`clamp(2rem, 3.5vw, 2.5rem)`（最大 40px），行高 1.15。
 
-- 顶部 3.5:1 书照片；标题为分类中文名（64px）+ “N 篇笔记。返回 全部笔记。”
-- 列表同全部笔记；底部“读别的”两列，展示其他分类最近 2 篇。
-- 分类中文映射：`frontend → 前端工程`、`ai-tools → AI 工具`、`general → 通用方法`；未知 key 原样显示。
+### 4.2 防误选
 
-### 4.4 文章 `/knowledge/[category]/[slug]/`
+- `body { user-select: none }`。
+- 仅 `p, a { user-select: text }`。
+- 搜索框、按钮、TOC、序号、SVG 一律不可选中；搜索输入仍可正常输入（`user-select` 不阻断键入）。
+- 代码块不可拖选，统一走“复制代码”按钮；剪贴板回退用的隐藏 `textarea` 临时设 `user-select:text`，不可见且用完即删。
 
-1. **整幅题图**：3.5:1 打字机照片，最大宽 1200，左右留白。
-2. **阅读进度**：页头下方固定 2px 轨道（`--mk-track`），内层 2px 强调线，`transform: scaleX(0..1)`，120ms linear；按文章顶部到“文章底部 - 视口高”的比例计算，文章不足一屏时保持 0。
-3. **三栏 grid**：`12rem / 1fr / 12rem`，间距 32–64px。
-   - 左栏 sticky：4:5 书封面、分类链接、发布日期、阅读时长、更新时间、“全部笔记 →”；13px 次色。
-   - 中栏：标题 64px、导语 18px 最大 62ch；正文 `.mk-prose` 18px、最大 68ch；表格加 `data-ui` 走横向滚动样式。
-   - 右栏：目录 sticky；标题“本文目录”13px；链接 14px，h3 缩进 12px 且更弱；`toc.length > 1` 才渲染。
-4. **目录高亮**：滚动时取最后一个“标题顶部 ≤ 页头高 + 24px”的 h2/h3，给它对应 TOC 链接加 `aria-current="location"`；左侧 2px 强调线 + 主色 + 600。滚动到底部时强制最后一项。标题自动补 `tabindex="-1"`，便于锚点聚焦。
-5. **代码复制**：正文 `pre` 自动包一层 `.wk-code`，右上角插入“复制代码”按钮和视觉隐藏的 `role="status"` 状态；点击复制成功“已复制 / 已复制到剪贴板”，1500ms 后恢复。clipboard 失败回退 `execCommand`。
-6. **接着读**：其他文章前 2 篇，两列卡片；标题“接着读”40px + “全部笔记 →”。
+## 5. 全局外壳
 
-### 4.5 404
+`Base.astro` 有 `variant: "default" | "doc"`，当前只有文章页传 `variant="doc"`。
 
-标题“这篇笔记不在这里。”64px + 一句说明 + 回全部笔记链接；状态码 404。
+### 5.1 默认壳（首页、归档、404）
 
-## 5. 数据与渲染
+- 页头 `position: relative`，不再 sticky；高度 `var(--mk-shell-header)`（72px），无下边线，背景与页面同色。
+- 页头内容最大 `--mk-page-max`，左右 `--mk-page-pad`；左侧 `BrandMark`（`5.25rem × 1.5rem`，2.5px 描边）+ 蓝色 `WIKI`；右侧 3 项：`笔记 / 归档 / RSS`。
+- 导航有当前项状态：`笔记` 在 `/` 上 `aria-current="page"`，`归档` 在所有 `/knowledge*` 路由上 `aria-current="page"`；当前项文字转白，并在下方出现 1px 强调色横线。RSS 是 XML 路由，不出现 HTML 页头，因此没有激活态。
+- **没有全局页脚**。旧 `wk-footer` 的 DOM 与 CSS 已删除。
+- `mk-skip` 跳转链接指向 `#main`。
+- `.wk-shell` 最低 `100dvh`。
 
-- 查询：`listPosts({ site:'wiki', status:'published', limit })`，按 `updated_at` 降序；详情 `getPostBySlug(site, category, slug)`。
-- 首页取 100 篇，列表取 200 篇；分类页先取 200 再前端过滤。
-- 阅读时长：中文 400 字/分 + 西文 200 词/分，最小 1。
-- 目录：`toc_json` 的 `{ id, text, level }`；锚点 id 与正文标题一致（`github-slugger`，`clobberPrefix` 置空）。
-- 封面：`noteCover(slug)` 映射三篇固定图（`css-grid-sucha`、`ai-tiwen-fa`、`kapian-bijifa`），其余回退 `/images/book.jpg`。
-- 文章正文用 `set:html` 注入已 sanitize 的 `body_html`；表格统一替换为 `<table data-ui>`。
+### 5.2 文档壳（文章页）
 
-## 6. 交互
+- `<Base variant="doc">` 不渲染全局页头，也不渲染页脚。
+- `.wk-shell--doc { --mk-shell-header: 0px; }`；文章页从页面顶部开始，左栏 / TOC 贴顶。
+- 移动端只在正文上方保留一行 `← 首页` + `文章索引` 折叠入口；没有品牌大标题、没有移动 TOC。
 
-- 滚动 reveal：`IntersectionObserver`，`rootMargin -8%`，进入加 `wk-in`；1.6 秒后强制显示；`prefers-reduced-motion` 时直接显示。
-- 标签筛选：客户端即时过滤；更新 `aria-pressed`、篇数与空态；不请求接口，不改变 URL。
-- 阅读进度：滚动 / resize 用 `requestAnimationFrame` 合并；`scaleX` 线性 120ms。
-- 目录高亮：`aria-current="location"`；只高亮一个；不做平滑滚动，交给系统。
-- 代码复制：按钮常显；状态文本在按钮外，`role=status` 不打断焦点。
-- 图片：`Base` 给所有 `img` 加 `load` 监听，ready 后加 `mk-img-ready`；未 ready 时 shimmer 骨架，避免暗色页面闪白。
-- 页面过渡：`prefers-reduced-motion: no-preference` 下 `@view-transition { navigation: auto; }`，根交叉 200ms。
-- 减弱动效：进度线、标签淡入、图片骨架动画、页面过渡全部关闭；TOC 高亮仍保留。
-- “随便翻一篇”：点击时从 `data-wk-hrefs` 里随机选一个再跳转；少于 2 篇不拦截。
-- 目录锚点原生跳转，无平滑滚动 JS（尊重系统设置）。
-- 无 JS 时所有内容可见，随机链接退化为第一篇文章的固定链接。
+## 6. 首页 `/`
 
-## 7. 视觉规格
+DOM：`wk-home > wk-hero > wk-notes > wk-features`。
 
-| 项 | 值 |
+### 6.1 Hero
+
+- 居中；`padding: clamp(4rem, 10vh, 8rem) var(--mk-page-pad) clamp(3rem, 6vw, 5rem)`。
+- `h1`：`数字花园与<br /><em>开发笔记</em>。`；最大 `16ch`，居中。
+- 导语：`沉淀长期有效的技术方案、架构思考与前端实践。这里没有快餐式的新闻，只有经过时间检验的思考。`；`前端实践`、`快餐式的新闻` 用 `.wk-nowrap` 保持词组完整。
+- 搜索：宽 `min(100%, 30rem)`（480px），高 `3.5rem`（56px），圆角 `pill`，`--mk-surface` 底，`--mk-line-strong` 边框；聚焦边框转强调色并加 `0 0 0 0.25rem` 的 accent-soft 光圈；内联放大镜 SVG + `input[type=search]`，无 kbd 提示。
+- 搜索状态行：`0.75rem`，居中；空查询时 `:empty`，不占高度。
+- 没有 eyebrow、没有目录表、没有 About、没有页脚。
+
+### 6.2 最新笔记
+
+- 数据口径：不做人工精选，也没有 `featured` / 置顶字段；按 `updated_at` 倒序取最新 **6** 篇（`apps/wiki/src/pages/index.astro` 的 `HOME_LATEST_LIMIT = 6`），实际不足 6 篇时全部展示。
+- 区块最大 `68.75rem`（1100px），左右页边，底部 `clamp(4rem, 8vw, 7rem)`。
+- 标签 `最新笔记`：左对齐、`--mk-text-3`、`0.875rem`、`letter-spacing: .08em`，下方 `1rem`。
+- 列表容器 `wk-note-list` 顶部 1px `--mk-line`。
+- 每行 `wk-note-row` 是整行链接：`grid-template-columns: minmax(0, 1fr) auto`，gap `2rem`，基线对齐，padding-block `1.25rem`，底部 1px 线。
+- 左侧标题 `wk-note-row__title`：17px / 1.5 / `--mk-text`；hover 转强调色。
+- 右侧元信息 `wk-note-row__meta`：12px mono、`--mk-text-3`，显示 `2026.10.15 · 前端工程`，不显示阅读时长、摘要、序号或箭头。
+- 没有大图、没有摘要、没有 `阅读全文 →`、没有文章数量。搜索无结果时显示 `没有找到匹配的笔记。`。
+
+## 7. 文章页 `/posts/[slug]/`
+
+### 7.1 三栏结构
+
+```
+grid-template-columns: 17.5rem minmax(0, 1fr) 15rem;  /* 280 / 自动 / 240 */
+gap: 0;
+min-block-size: 100svh;
+max-inline-size: none; margin: 0; padding: 0;
+```
+
+- 左栏 `wk-post__rail`：`position: sticky; top: 0; height: 100svh`；`--mk-surface` 底，右侧 1px 发丝线；padding `1.5rem 1.25rem 2rem`。
+  - 顶部只有 `← 返回首页`（14px，白），没有品牌大字、没有“N 篇公开笔记”、没有 RSS / 主站贴底。
+  - 下面直接是 `PostRail`：按 `post_categories` 顺序分组的全部公开文章；分类标题 12px 弱色，文章标题 13.5px、最多两行；当前文章 `aria-current="page"`，底色 `--mk-surface-2`、文字白、500 字重，不再使用蓝色底。
+  - 索引内部可滚动，滚动条 thin，`overscroll-behavior: contain`。
+- 中栏 `wk-post__body`：`max-inline-size: 42.5rem`（680px），`margin-inline:auto`，padding `4rem 0 6rem`。
+  - 只有面包屑、标题、日期 / 阅读时长、分隔线、正文。
+  - **没有 lead、没有更新日期、没有 pager、没有底部返回、没有移动 TOC、没有页脚。**
+- 右栏 `wk-post__toc`：`sticky; top:0; max-block-size:100svh`，padding `4rem 1.5rem 2rem`；标题 `本页目录`，左边 1px 竖线，当前项用 `--mk-line-strong` 线和白字，不使用蓝色。
+- 桌面 1440 实际列宽 `280 / 680 / 240`；正文与页面中心对齐。
+
+### 7.2 文章头
+
+- 面包屑：`首页 / 分类`，13px，`--mk-text-3`，下方 `2rem`。
+- 标题：40px / 700 / 1.2；`text-wrap: balance`。
+- 元信息：`2026.10.15 · 约 1 分钟`，13px mono；`time + span::before` 生成实心点；下方 `1rem`。
+- 头部整体 `margin-block-end: 3rem`，底部 1px 线 + `1.5rem` 内边距。
+
+### 7.3 正文排版
+
+- 最大 680px；`mk-prose wk-prose` 复用共享 prose，再局部覆盖深色。
+- 正文 16px / 1.8；h2 24px / 1.3，上 `2.75em` 下 `.7em`；h3 18px / 1.4，上 `2em` 下 `.6em`。
+- 标题 `scroll-margin-top: calc(var(--mk-shell-header) + 2.5rem)`；文章页 header 为 0，因此是 40px。
+- 表格：`<table data-ui>` 横向滚动；表头 `--mk-surface`；单元格 1px 线。
+- 引用：左侧 2px 强调线 + `--mk-surface` 底。
+- inline code：1px 线 + surface 底；`pre` 同样表面色、1px 线、8px 圆角；代码字号 `0.875rem`（桌面）。
+- 首尾子元素取消外边距，避免标题上下出现大洞。
+- 移动端 `pre` 负 margin 到页边、`padding-inline` 回到页边，代码横向滑动而不撑破页面。
+
+## 8. 文章交互
+
+### 8.1 阅读进度
+
+- 顶部固定 2px 轨道 `--mk-track`；内层 2px `--mk-accent`。
+- 文章页 `--mk-shell-header:0`，所以轨道贴页面顶部；默认壳仍从 72px 页头下方开始。
+- 公式：`start = 正文 top + scrollY - 32`，`distance = 正文高度 - viewportHeight`，`ratio = clamp((scrollY - start)/distance, 0, 1)`；文章不足一屏保持 0。
+- `transform: scaleX(ratio)`，120ms linear；`scroll` / `resize` 用 `requestAnimationFrame` 合并。
+
+### 8.2 TOC 高亮与滚动
+
+- 标题范围：正文内 `h2[id]` / `h3[id]`。
+- 当前项：从第一个标题往后遍历，取最后一个 `getBoundingClientRect().top <= 42` 的标题；触底时强制最后一项。
+- 42 与 CSS `scroll-margin-top: 40px` 对齐，留 2px 取整容差。
+- 高亮写到桌面 TOC；只保留一个 `aria-current="location"`。
+- 点击目录：`target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' })`；`history.replaceState` 写 hash；立即 `setActive(id)`。
+- 标题补 `tabindex="-1"`；TOC 是 `nav`，有可读标签。
+
+### 8.3 代码复制
+
+- 正文所有 `pre` 自动包 `.wk-code`；右上角插入 `复制代码` 按钮与 `role=status` / `aria-live=polite` 状态。
+- 优先 `navigator.clipboard.writeText(code.textContent)`；失败回退隐藏 `textarea` + `document.execCommand('copy')`。
+- 成功按钮“已复制”、状态“已复制到剪贴板”；失败“复制失败”；1500ms 后恢复。
+- `pre` 横向滚动，按钮绝对定位在右上；正文代码块 padding-right 预留按钮空间。
+
+### 8.4 文章间切换
+
+- 左栏是文章索引，不是分类筛选；点击任意文章直接换文。
+- 打开文章时把当前项滚到索引可视区。
+- 移动端用一行 `← 首页` + `文章索引` `<details>` 替代整块侧栏；展开面板宽 `min(20rem, 100vw - 2×页边)`，最大高 `60svh`，内部复用同一个 `PostRail`。
+- 页面跳转使用 `@view-transition { navigation: auto }`：旧页 / 新页各 200ms 交叉淡化，只改变 `opacity`，不对 `root` 快照做 `translateY`，避免整页上下晃动；`prefers-reduced-motion: reduce` 时伪元素动画设为 `none`。
+
+### 8.5 搜索
+
+- 纯客户端过滤，不请求接口：`data-wk-note` 的 `data-search` 汇总 `title + description + category + tags`，`toLocaleLowerCase('zh-CN')` 后 `includes`。
+- 无查询时 6 条列表可见；有查询时只显示命中的行；状态行显示 `找到 N 篇与“…”相关的笔记` 或 `没有找到与“…”相关的笔记`。搜索只覆盖首页这 6 条，不覆盖归档全量。
+- 空态 `data-wk-empty` 按 `hidden` 切换，文案按查询动态变为 `没有找到匹配的笔记。` / `这里还没有公开笔记。`。
+- `/` 聚焦搜索（输入框、文本域、contenteditable 内不拦截）；`Esc` 清空并失焦；`Enter` 仅在查询非空时点击第一张可见卡，空查询不跳转。
+- 无 JS 时输入不生效，但 6 条最新列表仍在 DOM 中可见。
+
+## 9. 开屏（Splash）
+
+只在**首页 + 本次会话首访 + 非 reduced-motion**播放。`Splash.astro` 仅在首页由 `Base.astro` 挂载。
+
+### 9.1 判定
+
+- `Base` 头部内联脚本只在首页写 `sessionStorage["hasSeenSplash:v2"] = "true"`；直接进文章页不写标记，所以从文章页第一次回首页仍会播放；
+- 只有 `pathname === "/"` 且非 `prefers-reduced-motion: reduce` 才加 `html.wk-splash-armed`；
+- 刷新、站内跳转、减少动效：不播放；不提供主动重播入口；
+- `#splash` 默认 `display:none`，只有 `html.wk-splash-armed` 才 `display:flex`，因此无 JS / CSS 失败都不会盖住正文；
+- 900ms 兜底：若组件脚本没有设置 `data-wk-splash="on"`，移除 `wk-splash-armed` 并删除 `#splash`。
+
+### 9.2 时间轴
+
+| 时间 | 事件 |
 |---|---|
-| 容器 | 最大 1200px；左右 `clamp(20px, 4vw, 48px)` |
-| 页头 | 56px；品牌 14px；导航 14px |
-| mast | 两行 `40svh + 18svh`；篇数 40px；最新标题 24px |
-| 首页大标题 | 64px，行高 1.05，字距 -0.03em |
-| 区块标题 | 40px |
-| 卡片标题 | 24px；摘要 16px；元信息 13px |
-| 文章标题 | 64px；导语 18px；正文 18px / 行高 1.75 |
-| 正文 h2 / h3 | 28px / 20px |
-| 文章栏宽 | 左 192px / 中自适应 / 右 192px |
-| 题图比例 | 3.5:1，`object-position: center 58%` |
-| 封面比例 | 4:5 |
-| 材质 | 纸：米白底、黑字、细描边；强调色只用于篇数块、链接与 hover |
-| 圆角 | 0（卡片与图片都不圆角） |
-| 阅读进度 | 轨道 / 进度均 2px；`scaleX` 120ms linear |
-| 标签栏 | 13px；最小高 28px；上下 12px；容器同列表 |
-| 代码复制 | 按钮最小高 28px；状态 1500ms |
+| 0–2.1s | 7 条手写 path 依次 `stroke-dashoffset:300 → 0`，每条 500ms；延迟 `0 / 400 / 700 / 1000 / 1200 / 1400 / 1600ms` |
+| 2.0–2.5s | `WIKI` 500ms 浮现 |
+| 2.1–2.6s | 停顿 500ms |
+| 2.6s | FLIP 起飞：`getBoundingClientRect()` 取大 Logo 与 `.wk-brand__mark`，`scale = target.width / from.width`，`translate(target.left-from.left, target.top+markInset-from.top)`，800ms `cubic-bezier(.7,0,.3,1)` |
+| 3.2s | 飞行最后 200ms：大 Logo 淡出、导航品牌淡入、`wk-splash-reveal` 加给 `<html>`，黑底开始 800ms 淡出，首页内容错峰入场 |
+| 4.0s | 开屏层 `display:none` |
+| 4.5s | 删除 `#splash`、移除 armed / reveal、清理 `data-wk-splash` |
 
-断点：
+- `markInset = max(0, (to.height - to.width/5)/2)`：导航 mark 是 5:1 的 SVG 盒，补垂直留白让笔画而不是外框对准。
+- 开屏 SVG 宽 `clamp(15rem, 38vw, 26rem)`，笔画 `--mk-text`；导航 mark `5.25rem × 1.5rem`、2.5px 描边。
+- `BrandMark` 是唯一路径源，开屏与导航共用 7 条 path。
+- 首页入场：`.wk-rise` 只在 `html.wk-splash-armed.wk-splash-reveal` 下播放 400ms，延迟 `0 / 80 / 160ms`（Hero 标题 / 导语 / 搜索）；没有 About 的 760 / 840ms。
+- reduced-motion：CSS 强制隐藏开屏；导航品牌与正文 `opacity:1`；不执行任何飞行。
 
-- `≤1024px`：文章三栏改单栏，左右栏变成正文上方信息；mast 保持两行。
-- `≤640px`：mast 改单列堆叠；首页大标题 40px；卡片单列；分类与关于单列；文章标题 40px。
+## 10. 响应式
 
-## 8. SEO / RSS / 缓存
+| 断点 | 变化 |
+|---|---|
+| `>80rem`（>1280px） | 文章三栏 `280 / 680 / 240`；首页最新列表左标题右元信息；正文 680 |
+| `≤80rem` | 文章改两栏：左栏 280 + 右侧正文；右 TOC 隐藏；正文 680 仍在剩余空间居中，标题不再贴左栏边线（1200 视口下正文从 x=400 开始） |
+| `≤72rem` | 文章改单栏；左栏与右 TOC 都隐藏；顶部出现一行 `← 首页` + `文章索引` 折叠；正文最大 680 + 页边；首页保持 Hero + 卡列表 |
+| `≤48rem` | 页头 4rem；Hero 标题 `clamp(2.5rem, 10vw, 3.25rem)`；导语 16px；搜索 100% 宽；最新行改单列（标题在上、日期 / 分类在下），标题 1rem、元信息 0.6875rem；归档行两列（序号 + 内容），日期 / 分类移到内容下；文章标题 2rem；正文 16px；代码块全宽 |
+| `≤40rem` | 页头导航隐藏“笔记”，只留“归档 / RSS” |
 
-- `title`：首页 `MeArk 知识库`；其他页 `标题 · MeArk 知识库`。
-- `description`：文章用 `description`，回退标题；canonical 用 `Astro.site`。
-- OG：`website`、1200×630 `https://wiki.meark.cn/og.png`。
-- `<link rel="alternate" type="application/rss+xml" href="/rss.xml">`。
-- RSS：标题、描述、站点、每篇 `title / description / pubDate / link / categories`，`language zh-cn`。
-- 首页 / 列表 / 分类 / 文章都 `s-maxage=300`。
+其他：
 
-## 9. 已知偏差
+- 页面最大 1240px，左右页边 20–72px。
+- 跨页原生转场 200ms；只动 `opacity`，不移动整页；内容默认可见。
+- 文章正文固定 680px 上限；390 视图下正文约 347px，无横向滚动（代码块自身横滑）。
+- 移动文章索引 `<details>`：默认收起，summary 只有 `文章索引 ＋`；打开后变 `−`，浮层最大高 60svh，内部滚动。
+- 不再有移动 TOC；文章页在移动端不渲染 TOC DOM 的可见入口。
 
-1. 文章页题图固定用 `typewriter.jpg`，不读 `cover_key`；封面字段目前只影响后台预览与将来改版。
-2. 分类页在无文章但分类存在时仍返回 200 空列表；只有分类完全不存在才 404。
-3. “最近写的”文案写“三篇都写完了”，当前确实是 3 篇；篇数变化时要同步文案，否则会撒谎。
-4. 文章目录只在 `toc.length > 1` 时显示；只有 1 个标题的文章没有目录。
-5. 相关阅读只按时间取前 2 篇，不按分类或标签相似度。
-6. 标签筛选状态不写入 URL，刷新或从文章返回列表会回到“全部”；要可分享筛选结果需加 query 参数与 SSR 初始态。
-7. 当前 3 篇文章的标签都有命中，`data-wk-empty` 空态只做了代码路径与 Playwright 注入验证，没有真实数据截图。
-8. 正文代码块沿用既有“纸面反色”样式（暗色主题下为浅底深字），复制按钮浮在其上；这是文章排版决定，不是阶段 4 新增。
+## 11. 归档与旧路由
 
-## 10. 复刻验收
+- `/knowledge/`：标题“全部笔记”（40px，无 eyebrow、无导语）、`CategoryNav` 横向分类（带总数 / 各分类计数）、`PostIndex` 序号列表；这是首页之外仅存的“编辑部列表”形态。
+- 归档页 `wk-page` 顶部 padding 收紧到 `clamp(3rem, 6vw, 4.5rem)`，标题下方 `wk-page__head` 只留 `clamp(1.75rem, 3vw, 2.5rem)` 间距，不再用 76px 大标题和说明段。
+- `/knowledge/[category]/`：分类标题、分类导航、该分类列表；若 `[category]` 是旧 slug 且无分类，`postBySlugOnly` 301 到 `/posts/<slug>/`。
+- `/knowledge/[category]/[slug]/`：命中旧文章 301 到 `/posts/<slug>/`；否则 404。
+- RSS：`/rss.xml` 的 `<link>` 与每篇 `<item><link>` 都是 `https://wiki.meark.cn/posts/<slug>/`。
+- 旧 `/knowledge/<slug>/` 的 301 目标是 `/posts/<slug>/`，不是带分类的旧地址。
 
-- [ ] 首页 mast 两行比例 40svh / 18svh，第二行三块宽度 3/3/6 列
-- [ ] 首页大标题 64px，文章标题 64px，区块标题 40px
-- [ ] 卡片 4:5 封面、3 列，移动单列
-- [ ] 文章三栏 192 / 自适应 / 192，左右 sticky
-- [ ] 目录只在 ≥2 项时出现，锚点能跳到对应标题
-- [ ] 旧 `/knowledge/<slug>/` 301 到带分类的地址
-- [ ] 未发布文章返回 404，不泄露正文
-- [ ] RSS 能被阅读器解析，链接带分类
-- [ ] 暗 / 亮两套下正文对比度 ≥4.5:1，强调色块文字可读
+## 12. 脚本与兼容
 
+- 框架基线：Astro 7.4.14 + Vite 8.4.1（Rust compiler / rolldown）+ `@astrojs/cloudflare` 14.4.10；根 `package.json` 声明 Node `>=22.23.4`。
+- `astro.config.mjs` 显式 `compressHTML: true`（Astro 7 默认 `"jsx"`），保持既有 SSR 输出空格与版式；`session: false`；adapter 用 `imageService: "compile"`，因为 v14 默认改为 `cloudflare-binding`，本站不新增图片绑定。
+- D1 访问改为 `import { env } from "cloudflare:workers"` 后读 `env.DB`；adapter v13+ 已移除 `Astro.locals.runtime`，`platformProxy` 选项也不再使用。
+- `wrangler.toml` 的 `main` 指向 `@astrojs/cloudflare/entrypoints/server`；构建产物是 `dist/client` + `dist/server`，`wrangler deploy` 由 adapter 接管 assets。
+- 导航当前项由 `src/lib/nav.ts` 的 `getPrimaryNav(pathname)` 派生；`isHomePath` 只匹配 `/`、`/index.html`，`isArchivePath` 只匹配 `/knowledge` 与 `/knowledge/*`，不会把 `/knowledgeable` 误判成归档。
+- 单元测试：`apps/wiki/test/nav.test.mjs`，使用 Node 内置 `node:test`（Node ≥22.23.4 的类型剥离，无新增依赖），覆盖导航固定 href、路由分区和完整路径段边界；命令 `yarn workspace @meark/wiki test`。
+- 本站未启用 `<ClientRouter />`；跨页转场使用浏览器原生 `@view-transition`，不拦截链接，也不改变 SSR 数据获取。所有脚本同时监听 `DOMContentLoaded`（主路径）与 `astro:page-load`（兼容未来启用 ClientRouter），并用 dataset 标记防重复 boot。
+- 首页、文章页、Splash 的初始化都不直接依赖顶层 `window/document`，函数内先判断 `typeof window === 'undefined'`。
+- 复制按钮、搜索、TOC 全部原生 DOM API；无第三方库、无 GSAP / Framer Motion / 图标库。
+- 无 JS：搜索不工作、复制按钮不出现、TOC 不高亮；但最新列表、正文、桌面 TOC、归档列表全部可读，开屏层 `display:none`。
+- 减少动效：页面过渡、进度线 transition、列表行 hover、开屏飞行全部关闭；TOC 点击改为 `auto`。
 
-## 11. 阶段 4 交互收口（2026-12-01）
+## 13. 验证
 
-阶段 4 只补交互与可达性，不改 `posts` / `PostSummary` 契约，不新增接口。
+验证环境：Node 26.13.1 / Yarn 1.22.22 / macOS；Astro 7.4.14 / Vite 8.4.1 / `@astrojs/cloudflare` 14.4.10。
 
-### 11.1 实现清单
+### 13.1 安装、静态检查与构建
 
-- 新增 `components/TagFilter.astro`，在 `/knowledge/` 与分类页渲染；标签来自当前页文章，客户端即时筛选。
-- 列表项带 `data-wk-tags`（`|` 分隔）；筛选只切 `hidden`，加 `wk-filter-in` 200ms；更新计数、`aria-pressed` 与空态。
-- 文章页增加顶部阅读进度（2px，`scaleX`，120ms linear）、TOC 滚动高亮（`aria-current="location"`）、标题 `tabindex="-1"`。
-- 正文 `pre` 自动包 `.wk-code`，插入“复制代码”按钮与 `role=status` 状态；成功 1500ms 后恢复。
-- `Base` 统一监听图片 `load`，加 `mk-img-ready`；`wiki.css` 增加 shimmer 骨架、标签栏同宽容器、空态、`:active`、`@view-transition`、reduced-motion。
-
-### 11.2 验证
-
-- `yarn typecheck:all`：0 error；`execCommand` 只有 deprecation hint。
-- `yarn build:wiki`：通过。
+- 安装：默认 `registry.yarnpkg.com` 在 `Fetching packages...` 阶段反复重试；改用 `yarn install --registry https://registry.npmmirror.com --network-timeout 600000` 后 35.7s 完成并写入 lockfile。
+- 实际版本：`astro 7.4.14`、`@astrojs/cloudflare 14.4.10`、`@astrojs/rss 4.0.20`、`@astrojs/check 0.9.12`、`vite 8.4.1`、全仓 `wrangler 4.170.0`。
+- `yarn typecheck:all`：0 error（仅 `execCommand` deprecation hint）。
+- `yarn build:wiki` / `yarn build:web` / `yarn build:admin` / `yarn build:blocks`：全部通过；Astro 构建产物为 `dist/client` + `dist/server`。
+- `yarn workspace @meark/wiki test`：3 个用例，3 pass / 0 fail；`/knowledgeable`、`/knowledge-old/` 不误激活归档。
 - `yarn design:check`：30 项 0 红；wiki V-03 字面量 0、V-04 越档 0。
-- `yarn design:check:seo`：34 项 0 红；wiki V-06 9 字段齐。
-- `yarn visual:check`：线上 wiki 4 张基线变化 0.00%；只证明线上未漂移，不代表本地新界面。
-- Playwright 1440 / 390：标签 8 个；点“学习方法”后 3 → 2 篇、`aria-pressed` 与计数更新；TOC 初始 1 个 `aria-current`，滚动中段命中“#高效提问四步法”；进度 `scaleX(0)` → `scaleX(0.613689)`；1 个代码块复制成功，按钮“已复制”、状态“已复制到剪贴板”；文章 390 无横向滚动；console error 0。
-- 空态分支：`data-wk-empty` 默认 `hidden`，筛选后按 `visible > 0` 取反；“看全部”恢复。当前数据没有无结果标签，用脚本把首个标签改成“不存在的标签”验证：空态可见、计数 `0 篇`；点“看全部”后空态隐藏、3 篇恢复。
+- `yarn design:check:seo`：34 项 0 红。
+- `wrangler deploy --dry-run`（wiki / web）：均通过，输出识别 D1 `DB` 与 `ASSETS` 绑定；wiki 上传 15 个静态文件、web 42 个。
+- `wrangler dev`（wiki 8792 / web 8793）：Worker entry 正常启动；`/`、`/knowledge/`、`/posts/css-grid-sucha/`、`/rss.xml` 全部 200，D1 的 3 篇文章正常渲染；旧 `/knowledge/frontend/css-grid-sucha/` 返回 301 到 `/posts/css-grid-sucha/`。
+- `astro dev`（wiki 4322 / web 4321）：首页、归档、分类、文章、RSS 全部 200；D1 读取通过 `cloudflare:workers` 的 `env.DB` 完成。
 
-### 11.3 截图
+### 13.2 UI 回归（1440 / 390）
 
-- `05-wiki-tag-filter-1440-dark.png`：标签筛选与计数。
-- `06-wiki-list-1440-dark.png`：全部笔记列表。
-- `07-wiki-article-progress-1440-dark.png`：阅读进度与 TOC 高亮。
-- `08-wiki-list-390-dark.png`：390 列表。
-- `13-wiki-code-copy-1440-dark.png`：代码复制成功。
-- `14-wiki-article-390-dark.png`：390 文章与顶部进度。
+- 首页 1440×1000：无页脚、无 About；最新列表 3 行；页面高 1000px（`min-height:100vh`）；Hero 导语 2 行，`前端实践` / `快餐式的新闻` 不被拆开。
+- 首页 390：无横向溢出；最新行单列，单行高约 78.3px，标题在上、日期 · 分类在下。
+- 首页搜索 `grid`：只剩 1 张卡，状态“找到 1 篇与“grid”相关的笔记”；`zzzz`：0 张卡，空态“没有找到匹配的笔记。”；空查询按 Enter 留在 `/`，`grid` 按 Enter 跳到 `/posts/css-grid-sucha/`。
+- 文章 1440：无全局 header / footer；列宽 280 / 680 / 240；标题 40px、h2 24px；左栏 3 篇文章；当前文章白底 `--mk-surface-2`。
+- 文章 1200：进入两栏，TOC 隐藏；左栏仍 280，正文 680 居中，标题 left `400px`，`scrollWidth === 1200`。
+- 归档 1440：标题“全部笔记”40px，无 eyebrow / lead；`归档` 导航为白字 + 强调色 1px 下划线；`笔记` 在首页同样为激活态。
+- 归档 390：标题 31.2px、无横向溢出，分类导航与列表正常。
+- 文章 390：`scrollWidth === 390`；`wk-doc-mobile` 为 flex，左栏为 none；文章索引 `<details>` 展开为 320×295，3 个文章链接，可点击跳到 `/posts/ai-tiwen-fa/`。
+- TOC 点击“响应式套路”：hash 写入，目标标题 top `40.2px`，当前项切换正确。
+- 代码复制：4 个代码块按钮；点击后按钮“已复制”、状态“已复制到剪贴板”。
+- 无 JS（1440 文章页）：正文 5 个 h2、TOC 5 个链接、复制按钮 0 个、无横向溢出；`wk-doc-mobile` 桌面为 none。
+- 首访开屏（1440）：5.2s 后 `#splash` 已删除、`wk-splash-armed` 已移除、`.wk-brand__mark` 存在、Hero opacity 1。
+- 早前已验证：`prefers-reduced-motion` 无开屏、跨页 `pageswap` / `pagereveal` 触发、200ms 纯 opacity 转场、旧 `/knowledge/frontend/css-grid-sucha/` 301 到 `/posts/css-grid-sucha/`。
+
+## 14. 已知偏差与后续
+
+1. 首页搜索是客户端过滤，不是服务端全文搜索；只覆盖 `title + description + category + tags`，不覆盖 `body_html`。
+2. 归档 `/knowledge` 仍保留序号行与分类计数，没有按首页做减法；首页已不再引用 `PostIndex`。
+3. 移动端没有 TOC，只有文章索引折叠；这是刻意的减法，不是遗漏。
+4. `TagFilter.astro`、`lib/covers.ts` 已不被新页面引用，属于待清理代码，不在本轮删除范围。
+5. `site.contract.json` 已改为 `footerColumns:null`、`themeMode:"dark"`、`entryMotion:"rise-400ms"`、三栏、无媒体主图；`perfBudget.measured` 仍是 2026-11-30 旧采样，本轮 UI 重做后未重新采样，不能当作新基线。
+6. Astro 7 升级已完成本地验证，但尚未提交或部署；线上仍运行旧构建。本次 demo 化减法同样未提交。
+7. 当前工作树还有 admin / web / wiki 的未提交改动；不要把 `dist/` 或 `.wrangler/` 当成交付物。
+
+## 15. 复刻清单
+
+- [ ] 背景 `#0a0a0c`、表面 `#0d0d12`、文字 `#f0f0f2`、强调 `#78a6ff`，全部走 `--mk-*`。
+- [ ] 首页无侧栏、无目录表、无 About、无页脚；Hero 居中，标题 72px 上限；搜索是 480 / 56 / pill 的圆角框，不是下划线。
+- [ ] 最新列表：最多 6 行，按 `updated_at` 倒序；左标题、右日期 · 分类；1px 分隔线；无大图、摘要、序号、箭头。
+- [ ] 导航当前项：`笔记` / `归档` 通过 `aria-current="page"` 变白并带 1px 强调色下划线；归档页标题 40px、无 eyebrow / lead。
+- [ ] 文章页无全局 header / footer；三栏 280 / 680 / 240；左栏只有品牌返回 + 分类文章索引；正文只有面包屑、40px 标题、单行日期 / 阅读时长、正文；右栏 TOC。
+- [ ] 文章页移动端：`← 首页` + `文章索引` `<details>`，面板复用 `PostRail`；无移动 TOC。
+- [ ] 进度条 2px 贴文章页顶部、TOC `aria-current="location"`、代码复制 1500ms。
+- [ ] 搜索 `data-wk-note` 过滤、空查询 Enter 不跳转、无结果空态文案。
+- [ ] 首访首页开屏 7 笔、2.6s 飞行、4.5s 清理；`sessionStorage:v2` 跳过，不做主动重播。
+- [ ] reduced-motion / 无 JS / 组件脚本失败都不黑屏。
+- [ ] 旧 `/knowledge` 文章链接 301 到 `/posts/<slug>/`。
+- [ ] 390 无横向滚动；代码块自身横向滚动。

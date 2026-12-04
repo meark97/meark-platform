@@ -1,21 +1,25 @@
 # 部署与运维
 
-> 状态：现状 · 最后核对 2026-12-01
-> 配置事实源：四个 `apps/*/wrangler.toml`。本文不重复密钥值，只说明放在哪、怎么轮换。
+> 状态：现状 · 最后核对 2026-12-03
+> 配置事实源：六个 `apps/*/wrangler.toml`。本文不重复密钥值，只说明放在哪、怎么轮换。
 
 ## 1. 资源清单
 
 | 资源 | 名称 | 标识 | 绑定 |
 |---|---|---|---|
-| D1 | `meark` | `18f260e2-095b-4bf1-b883-8d1266507360` | 四端 `DB` |
+| D1 | `meark` | `18f260e2-095b-4bf1-b883-8d1266507360` | web / wiki / blocks / admin / api 五端 `DB`；lab 不绑 |
 | KV | `meark-media` | `3af71a26f60b4fecbb1c3fe362394f90` | admin `MEDIA_KV` |
 | Worker | `meark-admin` | — | `admin.meark.cn` |
 | Worker | `meark-web` | — | `meark.cn`、`www.meark.cn` |
 | Worker | `meark-wiki` | — | `wiki.meark.cn` |
 | Worker | `meark-blocks` | — | `blocks.meark.cn` |
+| Worker | `meark-api` | — | `api.meark.cn` |
+| Worker | `meark-lab` | — | `lab.meark.cn` |
 | R2 | `meark-media`（未开通） | — | 开通后加 `MEDIA` 绑定 |
 
-四个 `wrangler.toml` 都指向同一个 D1。**改库 ID 必须四处一起改**，否则某一端会读到空库。
+web / wiki / blocks / admin / api 五个 `wrangler.toml` 都指向同一个 D1；lab 没有 D1 绑定。**改库 ID 必须五处一起改**，否则某一端会读到空库。
+
+`meark-web` / `meark-wiki` / `meark-lab` 的 `main` 固定为 `@astrojs/cloudflare/entrypoints/server`；adapter 14 接管 `dist/client` 与 `dist/server`，不要再改回旧的 `dist/_worker.js/index.js`。`meark-api` 的 `main` 是 `src/index.ts`。
 
 ## 2. 变量与密钥
 
@@ -32,18 +36,26 @@
 | `GITHUB_CLIENT_SECRET` | **secret** | `wrangler secret put` |
 | `SESSION_SECRET` | **secret** | 32 字节随机 hex，`openssl rand -hex 32` |
 
-### web / wiki / blocks
+### api
 
-只有 D1 绑定与 `ASSETS`，没有业务变量。blocks 的公开 Origin 在代码里写死为 `https://blocks.meark.cn`；换域名要改 `apps/blocks/worker/index.ts`。
+| 名称 | 类型 | 说明 |
+|---|---|---|
+| `ALLOWED_ORIGINS` | var | 逗号分隔的 CORS 白名单；为空时用代码默认值（meark 各子域 + 本地） |
+
+API 没有 secret、没有 Cookie，也不接受写请求。`/v1/health` 会检查 D1；健康检查失败返回 503。
+
+### web / wiki / blocks / lab
+
+web / wiki / blocks 只有 D1 绑定与 `ASSETS`，没有业务变量；blocks 的公开 Origin 在代码里写死为 `https://blocks.meark.cn`，换域名要改 `apps/blocks/worker/index.ts`。lab 只有 `ASSETS`，不绑 D1。
 
 ## 3. 首次部署（换账号 / 换机器）
 
 ```bash
-# 0. 登录（进入 admin 使用本地 Wrangler 4.166，避免根目录旧版）
+# 0. 登录（全仓使用 Wrangler 4.170.0，不要用旧版）
 cd apps/admin
 npx wrangler login
 
-# 1. 建库（已有 ID 可跳过；新建后把四个 toml 的 database_id 全部替换）
+# 1. 建库（已有 ID 可跳过；新建后把 web / wiki / blocks / admin / api 五个 toml 的 database_id 全部替换）
 npx wrangler d1 create meark
 npx wrangler kv namespace create meark-media
 cd ../..
@@ -62,30 +74,37 @@ yarn deploy:admin
 yarn deploy:web
 yarn deploy:wiki
 yarn deploy:blocks
+yarn deploy:api
+yarn deploy:lab
 ```
 
 首次部署后：
 
 1. 在 GitHub OAuth App 填回调：`https://admin.meark.cn/auth/github/callback`。
-2. 确认四个自定义域状态为 Active；域必须已托管在同一个 Cloudflare 账号。
-3. 打开 `https://admin.meark.cn/api/health`，应返回 `{ ok: true }`。
+2. 确认六个自定义域状态为 Active；域必须已托管在同一个 Cloudflare 账号。
+3. 打开 `https://admin.meark.cn/api/health` 与 `https://api.meark.cn/v1/health`，应分别返回 200 与 `db: "ok"`。
 4. 登录一次，确认会话 cookie 为 `Secure; HttpOnly; SameSite=Lax`。
-5. 线上内容：迁移只建表，不灌数据。现有内容通过后台录入；本地种子脚本只打 `127.0.0.1:8787`，不会写线上。
+5. 线上内容：迁移只建表，不灌数据；`0002_post_categories.sql` 会写入三个内置分类（前端工程 / AI 工具 / 通用方法），其余分类在后台导入页新建。文章在后台 `/posts/import` 导入；积木先部署 demo，再执行 `yarn sync:blocks:remote` 同步 D1。本地种子脚本只打 `127.0.0.1:8787`，不会写线上。
 
 ## 4. 日常发布
 
 ```bash
 yarn typecheck:all
 yarn design:check
-yarn build:admin && yarn build:web && yarn build:wiki && yarn build:blocks
+yarn build:admin && yarn build:web && yarn build:wiki && yarn build:blocks && yarn build:api && yarn build:lab
 
-yarn deploy:admin     # 后台 / API / 媒体
+yarn deploy:admin     # 后台 / 写 API / 媒体
 yarn deploy:web       # 主站
 yarn deploy:wiki      # 知识库
-yarn deploy:blocks    # 积木库
+yarn deploy:blocks    # 积木库 demo / 前端
+yarn deploy:api       # 公开只读 API
+yarn deploy:lab       # 实验场占位
+
+# 积木目录有新增 / 删除 / 状态变化时，再同步远程 D1
+yarn sync:blocks:remote
 ```
 
-- 只改一个端就只部署那一个；四端独立版本、独立回滚。
+- 只改一个端就只部署那一个；六端独立版本、独立回滚。积木代码与目录数据分开发布：先 `deploy:blocks`，再 `sync:blocks:remote`。
 - 表结构变更：**先** `yarn db:migrate:remote`，**再**部署新代码；新代码要兼容旧数据一个版本。
 - 部署后跑 `yarn design:check:seo`；SEO 是提示项，不阻断，但要看一眼。
 - 首屏或令牌有改动：先部署并确认新界面，再 `yarn visual:update` 重建线上基线、`yarn visual:check` 复测，基线单独提交。`visual:check` 固定对比线上，不能用于未部署的本地界面。
@@ -98,7 +117,9 @@ yarn deploy:blocks    # 积木库
 | `www.meark.cn` | `meark-web` | 与裸域同站，不做跳转 |
 | `wiki.meark.cn` | `meark-wiki` | |
 | `blocks.meark.cn` | `meark-blocks` | |
-| `admin.meark.cn` | `meark-admin` | 唯一写入口 |
+| `api.meark.cn` | `meark-api` | 公开只读 API；不带 Cookie / 写接口 |
+| `lab.meark.cn` | `meark-lab` | 实验场占位；`noindex, nofollow` |
+| `admin.meark.cn` | `meark-admin` | 内容控制台：文章导入 / 资料 / 设置 / 媒体 |
 | `media.meark.cn` | 未绑定 | 规划中；当前 `/media/*` 由 admin 直出 |
 
 `custom_domain = true` 由 Wrangler 自动创建 DNS 记录与证书；删除 Worker 不会自动删域名，需在控制台清理。
@@ -109,6 +130,8 @@ yarn deploy:blocks    # 积木库
 |---|---|---|
 | 公开页 HTML | `s-maxage=300` | ≤5 分钟 |
 | blocks API | `max-age=300, s-maxage=300` | ≤5 分钟 |
+| API 内容接口 | `max-age=300, s-maxage=300` | ≤5 分钟 |
+| API health / 错误 | `no-store` | 立即 |
 | 媒体 | 1 年 immutable | 立即（key 变） |
 | `/_astro/*` | 1 年 immutable | 立即（文件名哈希变） |
 | 后台 API | `no-store` | 立即 |
@@ -128,7 +151,7 @@ npx wrangler rollback <version-id> --name meark-admin
 npx wrangler deployments list --name meark-admin
 ```
 
-`meark-web` / `meark-wiki` / `meark-blocks` 同理。回滚只换代码，不动 D1。
+`meark-web` / `meark-wiki` / `meark-blocks` / `meark-api` / `meark-lab` 同理。回滚只换代码，不动 D1。
 
 ### 数据库
 
@@ -167,7 +190,8 @@ Worker 回滚不影响域名；如果新域名解析错了，在 Cloudflare DNS 
 - [ ] `https://admin.meark.cn/api/health` 返回 200
 - [ ] 登录 → 新建草稿 → 预览 → 发布 → 公开页 5 分钟内可见
 - [ ] 上传一张 <10 MB 的 WebP，`/media/<key>` 可访问且带 `nosniff`
-- [ ] `https://meark.cn`、`https://wiki.meark.cn`、`https://blocks.meark.cn` 首屏 200
+- [ ] `https://meark.cn`、`https://wiki.meark.cn`、`https://blocks.meark.cn`、`https://lab.meark.cn` 首屏 200
+- [ ] `https://api.meark.cn/v1/health` 200 且 `db: "ok"`；`POST /v1/posts` 返回 405；`Origin: https://lab.meark.cn` 预检带 `Access-Control-Allow-Origin`
 - [ ] `yarn design:check:seo` 无红项
 - [ ] 审计日志出现刚才的写操作
 - [ ] `ALLOW_DEV_AUTH` 仍为 `"0"`

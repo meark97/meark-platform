@@ -1,0 +1,72 @@
+---
+import type { PostSummary } from "@meark/db";
+import { categoryLabel, type CategoryLabels } from "../lib/site";
+
+interface Props {
+  posts: PostSummary[];
+  labels: CategoryLabels;
+  activeSlug: string;
+}
+
+const { posts, labels, activeSlug } = Astro.props;
+
+const orderedKeys = Array.from(labels.keys());
+const groups = orderedKeys
+  .map((key) => ({
+    key,
+    label: categoryLabel(labels, key),
+    posts: posts.filter((post) => post.category === key),
+  }))
+  .filter((group) => group.posts.length > 0);
+
+const uncategorized = posts.filter((post) => !labels.has(post.category));
+if (uncategorized.length > 0) {
+  groups.push({ key: "other", label: "其他", posts: uncategorized });
+}
+---
+
+<nav class="wk-rail-index" aria-label="文章索引">
+  {
+    groups.map((group) => (
+      <section class="wk-rail-group">
+        <p class="wk-rail-group__title">{group.label}</p>
+        {group.posts.map((post) => {
+          const active = post.slug === activeSlug;
+          return (
+            <a
+              class:list={["wk-rail-link", active ? "is-active" : null]}
+              href={`/posts/${post.slug}/`}
+              aria-current={active ? "page" : undefined}
+            >
+              <span class="wk-rail-link__title">{post.title}</span>
+            </a>
+          );
+        })}
+      </section>
+    ))
+  }
+</nav>
+
+<script is:inline>
+  (() => {
+    const boot = () => {
+      if (typeof document === "undefined") return;
+      document.querySelectorAll(".wk-rail-index").forEach((rail) => {
+        if (rail.dataset.wkCentered === "1") return;
+        const active = rail.querySelector(".wk-rail-link.is-active");
+        if (!active) return;
+        if (rail.scrollHeight <= rail.clientHeight + 2) return;
+        rail.dataset.wkCentered = "1";
+        const delta = active.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+        rail.scrollTop = Math.max(0, rail.scrollTop + delta - 8);
+      });
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot, { once: true });
+    } else {
+      boot();
+    }
+    document.addEventListener("astro:page-load", boot);
+  })();
+</script>

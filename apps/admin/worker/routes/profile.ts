@@ -1,4 +1,5 @@
 import { listProfile, replaceProfile, writeAudit } from "@meark/db";
+import { SITE_KEY, SITE_KEYS, isSiteKey } from "@meark/sites";
 import { z } from "zod";
 import type { ApiContext } from "../lib/env";
 import { error, json, readJson } from "../lib/respond";
@@ -16,13 +17,13 @@ const entrySchema = z.object({
 });
 
 const putSchema = z.object({
-  site: z.enum(["web", "wiki", "blocks"]),
+  site: z.enum(SITE_KEYS as [string, ...string[]]),
   entries: z.array(entrySchema).max(200, "条目过多"),
 });
 
 export async function readRoute(ctx: ApiContext): Promise<Response> {
-  const site = ctx.url.searchParams.get("site") ?? "web";
-  if (site !== "web" && site !== "wiki" && site !== "blocks") return error("站点不存在", 404);
+  const site = ctx.url.searchParams.get("site") ?? SITE_KEY.WEB;
+  if (!isSiteKey(site)) return error("站点不存在", 404);
 
   const rows = await listProfile(ctx.db, site);
   return json({

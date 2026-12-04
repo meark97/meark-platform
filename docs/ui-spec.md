@@ -707,7 +707,7 @@ web 原先三处裸 `clamp()`（hero 34–64、分区 26–38、联系 28–52�
 材质不是换皮，是"同一骨架下的识别符号"；全部由 token + `color-mix` 生成，双主题自动成立。
 
 - **web / 光晕**：`.wb-glow` 由单层冷光改为 `var(--mk-glow-warm), var(--mk-glow)` 双层，仍只算一处 glow。
-- **wiki / 纸**：`.wk-shell` 底色 `color-mix(in srgb, var(--mk-bg) 96%, var(--mk-warning) 4%)`；`::after` 固定 1px 网点（4px 间距，opacity 0.32），内容层统一 `z-index: 1`。
+- **wiki / 深色编辑室**：`--mk-bg` 纯色底，无纸纹 / 网点；用 1px 发丝线、等宽元信息和大留白建立层次；文章正文 680px。
 - **blocks / 玻璃**：`.bl-stage::after` 内描边 `--mk-highlight-line` + 底部内阴影；`.bl-card:hover` 换 `--mk-line-accent`；`prefers-reduced-motion` 下无过渡。
 - **admin / 终端**：`.ad-login::before` 点阵 24px（`--mk-space-6`）+ mono eyebrow；登录卡 `z-index: 1` 压住底纹。
 

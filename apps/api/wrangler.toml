@@ -1,0 +1,17 @@
+name = "meark-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "meark"
+database_id = "18f260e2-095b-4bf1-b883-8d1266507360"
+
+[vars]
+# 逗号分隔；本地 localhost / 127.0.0.1 自动放行，不写进这里
+ALLOWED_ORIGINS = "https://meark.cn,https://www.meark.cn,https://wiki.meark.cn,https://blocks.meark.cn,https://block.meark.cn,https://lab.meark.cn"
+
+[[routes]]
+pattern = "api.meark.cn"
+custom_domain = true

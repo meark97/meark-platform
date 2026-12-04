@@ -1,7 +1,6 @@
 # 主站（meark-web）
 
-> 状态：现状 · 最后核对 2026-12-01
-> 代码：`apps/web`（Astro 5 SSR + Cloudflare adapter）。资料字段见 [data-model](data-model.md) 的 `profile_entries`。
+> 状态：**旧版联系表文档**（最后核对 2026-12-01）。2026-12 的沉浸式首页尚未回写本文档；当前页面以 `apps/web/src/pages/index.astro` 与 [data-model](data-model.md) 的 `profile_entries` 为准。
 
 ## 1. 定位
 
