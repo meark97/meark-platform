@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "file": "packages/db/src/schema.ts",
+      "line": 12,
+      "literal": "wiki",
+      "reason": "D1 列默认值，属于存储契约，不参与跨站查询；改默认值需要迁移",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "packages/db/src/schema.ts",
+      "line": 40,
+      "literal": "blocks",
+      "reason": "blocks 表名与站点键同名，供迁移与调试识别，不是查询参数",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "packages/db/src/schema.ts",
+      "line": 43,
+      "literal": "blocks",
+      "reason": "blocks.site 列默认值，属于存储契约",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "packages/db/src/schema.ts",
+      "line": 80,
+      "literal": "web",
+      "reason": "profile_entries.site 列默认值，属于存储契约",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/admin/worker/index.ts",
+      "line": 192,
+      "literal": "blocks",
+      "reason": "URL 路径段 /api/blocks 的判断，与站点键同形但语义不同",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/admin/src/pages/Dashboard.tsx",
+      "line": 177,
+      "literal": "blocks",
+      "reason": "图标名 icon=\"blocks\"，与站点键无关",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/admin/test/blocks-sql.test.mjs",
+      "line": 6,
+      "literal": "blocks",
+      "reason": "测试固定 fixture：断言 SQL 里写入的 site 值",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/api/test/http.test.mjs",
+      "line": 47,
+      "literal": "web",
+      "reason": "测试 CORS 白名单来源域名，不是站点键",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/api/test/http.test.mjs",
+      "line": 48,
+      "literal": "web",
+      "reason": "测试 CORS 白名单来源域名，不是站点键",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/api/test/http.test.mjs",
+      "line": 49,
+      "literal": "web",
+      "reason": "测试 CORS 白名单来源域名，不是站点键",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/api/test/http.test.mjs",
+      "line": 66,
+      "literal": "wiki",
+      "reason": "测试 fixture 断言 DB 序列化结果里的 site 字符串",
+      "expires": "2027-06-30"
+    },
+    {
+      "file": "apps/web/test/wiki-contract.test.mjs",
+      "line": 18,
+      "literal": "wiki",
+      "reason": "测试断言只读契约传入的 site 值",
+      "expires": "2027-06-30"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+name: Guards
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guards-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    name: site-keys / boundaries / commands / wrangler-config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc # 待确认：GitHub runner 是否已提供 26.x
+          cache: yarn
+      - name: Enable yarn
+        run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - name: Install
+        run: yarn install --frozen-lockfile
+      - name: G2 site key literals
+        run: node scripts/guards/site-literals.mjs
+      - name: G3 dependency boundaries
+        run: node scripts/guards/boundaries.mjs
+      - name: A-05 remote write ban
+        run: node scripts/guards/forbidden-commands.mjs
+      - name: G4 wrangler config consistency
+        run: node scripts/check-wrangler-config.mjs

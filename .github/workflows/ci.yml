@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: typecheck / design / cycles / tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc # 待确认：GitHub runner 是否已提供 26.x
+          cache: yarn
+      - name: Enable yarn
+        run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - name: Install
+        run: yarn install --frozen-lockfile
+      - name: Typecheck all
+        run: yarn typecheck:all
+      - name: Design gate
+        run: node scripts/design-check.mjs
+      - name: Circular dependencies
+        run: node scripts/check-cycles.mjs
+      - name: Unit tests
+        run: yarn test:all

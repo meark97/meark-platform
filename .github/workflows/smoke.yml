@@ -1,0 +1,32 @@
+name: Smoke (manual)
+
+# G5：首次部署后手动触发；不要挂 push，避免线上抖动时误报。
+# 默认只测已解析域名；api.meark.cn / lab.meark.cn 仍是 NXDOMAIN，需要时用 inputs 打开。
+on:
+  workflow_dispatch:
+    inputs:
+      include_api:
+        description: "纳入 api.meark.cn（DNS 未解析前保持关闭）"
+        type: boolean
+        default: false
+      include_lab:
+        description: "纳入 lab.meark.cn（DNS 未解析前保持关闭）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc # 待确认：GitHub runner 是否已提供 26.x
+      - name: Smoke
+        env:
+          SMOKE_INCLUDE_API: ${{ inputs.include_api && '1' || '0' }}
+          SMOKE_INCLUDE_LAB: ${{ inputs.include_lab && '1' || '0' }}
+        run: node scripts/smoke.mjs
