@@ -1,6 +1,6 @@
 # 架构
 
-> 状态：现状 · 最后核对 2026-12-04
+> 状态：现状 · 最后核对 2026-12-06
 > 本文回答“系统由什么组成、请求怎么走、为什么这样选”。表结构见 [data-model](data-model.md)，接口见 [api](api.md)，鉴权见 [auth](auth.md)，部署见 [deployment](deployment.md)。
 
 ## 1. 目标与约束
@@ -8,7 +8,7 @@
 | 目标 | 约束 |
 |---|---|
 | 站群六端统一视觉与内容源 | 必须能跑在 Cloudflare 免费额度内 |
-| 主站 / 知识库内容型、后台 / 积木库交互型 | 不为统一而把内容站塞进 SPA |
+| 主站 / 知识库内容型、后台 / 设计语言站交互型 | 不为统一而把内容站塞进 SPA |
 | 单管理员维护 | 不自建密码体系、不做多租户 |
 | 换机器能复刻 | 令牌、迁移、部署命令、验收卡点全部入仓 |
 
@@ -21,9 +21,9 @@
                                   │
     ┌──────────────┬──────────────┬──────────────┬──────────────┬──────────────┐
     │              │              │              │              │              │
- meark-web      meark-wiki    meark-blocks   meark-admin     meark-api      meark-lab
+ meark-web      meark-wiki    meark-design   meark-admin     meark-api      meark-lab
  Astro SSR      Astro SSR     React SPA      React SPA       Worker         Astro SSR
- meark.cn       wiki.          blocks.        admin.          api.           lab.
+ meark.cn       wiki.          design.        admin.          api.           lab.
  www.           meark.cn       meark.cn       meark.cn        meark.cn       meark.cn
     │              │              │        + /api /auth /media   │ GET /v1       │ 占位
     └──────────────┴───────┬──────┴──────────────┴──────────────┴──────────────┘
@@ -32,12 +32,15 @@
               │ D1  meark             │     │ KV  meark-media    │
               │ 七张表，site 区分归属  │     │ media:<key> 对象    │
               └───────────────────────┘     └────────────────────┘
+
+旧域名旁路：
+blocks.meark.cn → meark-blocks（Redirect Worker）→ 301 design.meark.cn
 ```
 
-- **六个独立 Worker**：各自一个自定义域、独立部署、独立回滚；共享同一个 D1（lab 暂不绑定）。
-- **公开站只读**：`web` / `wiki` 只查 `site` 对应的数据；`blocks` 的 SPA 只能读 `/api/blocks`；`api` 只暴露 `GET/HEAD/OPTIONS`。
+- **七个 Worker**：六个站点 Worker + 一个旧域名跳转 Worker；各自一个自定义域、独立部署、独立回滚；共享同一个 D1（design / blocks / lab 不绑定）。
+- **公开站只读**：`web` / `wiki` 只查 `site` 对应的数据；`design` 是静态 SPA，不读 D1；`api` 只暴露 `GET/HEAD/OPTIONS`。
 - **写入口唯一**：后台是所有增删改的唯一入口。公开 API 不转发写请求，也不被公开站用于内部渲染；`web` / `wiki` 继续直查 D1。
-- **写入口**：文章 / 资料 / 设置 / 媒体写 `meark-admin` 的 `/api/*`；积木目录由本地 `blocks:sync` 脚本直接写 D1。公开站没有写接口。
+- **写入口**：文章 / 资料 / 设置 / 媒体写 `meark-admin` 的 `/api/*`；设计资产表只保留历史导入。公开站没有写接口。
 - **媒体**：R2 绑定存在时代码优先用 R2；当前未开通，落 KV，接口行为一致。
 
 ## 3. 技术栈
@@ -46,7 +49,7 @@
 |---|---|---|
 | 后台 | React 19.3 + Vite 8.3 + Tailwind 4.3 + React Router 7.18 | 交互密度高；SPA 不需要 RSC；与 lucide / 自绘组件配合直接 |
 | 主站 / 知识库 | Astro 7.4.14 + `@astrojs/cloudflare` 14.4.10，`output: "server"`；Vite 8.4 / Rust compiler | 内容页按需 SSR，包体小；Markdown 已在写入时渲染，运行时零解析 |
-| 积木库 | React 19.3 + Vite 8.3 + Tailwind 4.3 | 筛选、抽屉、组合面板是典型客户端状态；与后台共用令牌 |
+| 设计语言站 | React 19.3 + Vite 8.3 + Tailwind 4.3 | Colors / Icons 工作台是典型客户端状态；与后台共用令牌 |
 | 公开 API | Cloudflare Worker + TypeScript + D1 | 只读出口，不绑 Astro；方法闸门、CORS、统一 JSON 信封都在 Worker 内 |
 | 实验场 | Astro 7.4.14 + `@astrojs/cloudflare`，`output: "server"` | 占位页不需要 D1；后续实验再按需接 API 或独立绑定 |
 | 数据层 | Drizzle 0.45 + D1（SQLite） | 类型安全、迁移是纯 SQL、边缘读延迟低 |
@@ -76,17 +79,21 @@
 - 文章详情：`posts` 按 `(site, slug)` 查；非 `published` 直接 `rewrite("/404")`。
 - 旧文章链接 `/knowledge/<category>/<slug>/` 与 `/knowledge/<slug>/` 都 301 到 `/posts/<slug>/`。
 
-### 4.2 积木库（SPA + 只读 API）
+### 4.2 设计语言站（SPA + 静态资产）
 
 ```
-浏览器 → meark-blocks Worker
+浏览器 → design.meark.cn → meark-design Worker
         → ASSETS（index.html、JS/CSS、/effects/<slug>/demo.html）
-        → GET /api/blocks → D1（site='blocks' 且 published）
+        → /api/blocks 410；/api/health 200
+
+浏览器 → blocks.meark.cn → meark-blocks 跳转 Worker
+        → 页面 / 静态资源 301 到 design.meark.cn
+        → /api/* 410
 ```
 
-- SPA 首屏拿不到数据时显示骨架，失败显示空态 + 重载。
-- `/effects/*` 是原生单文件 demo，iframe 加载，不参与站点构建。
-- 公开 API 带 `access-control-allow-origin: https://blocks.meark.cn`，只读。
+- 设计站是纯静态 SPA，不绑定 D1；Colors / Icons 内容在构建时从 `content/*.json` 生成。
+- `/effects/*` 是旧 20 个 demo，仍随 ASSETS 发布，但 v1 路由不引用。
+- `meark-blocks` 不再服务旧站，只保留旧链接跳转与 API 下线语义。
 
 ### 4.3 后台（SPA + API + 媒体）
 
@@ -112,11 +119,13 @@ GET /media/<key>     → KV/R2 取对象 → immutable 缓存
         → writeAudit(post.import)
         → JSON
 
-本地 effects/<slug> → blocks:sync → wrangler d1 execute --local|--remote
-        → upsert blocks；D1 中缺失的积木置 archived
+设计站内容 / 图标 / token
+        → apps/design/content/*.json
+        → design-content 脚本生成 manifest 与目录文档
+        → Vite 构建 → meark-design 静态资产
 ```
 
-Markdown 只在保存时渲染一次；公开站读 `body_html`，不会再解析 Markdown。
+Markdown 只在保存时渲染一次；公开站读 `body_html`，不会再解析 Markdown。设计站不经过 D1。
 
 ### 4.5 公开 API（Worker）
 
@@ -150,7 +159,9 @@ Markdown 只在保存时渲染一次；公开站读 `body_html`，不会再解�
 | 资源 | 头 | 失效方式 |
 |---|---|---|
 | 公开页 HTML | `public, max-age=0, s-maxage=300` | 5 分钟 TTL，无主动 purge |
-| blocks `/api/blocks` | `public, max-age=300, s-maxage=300` | 同上 |
+| 设计站 HTML / 资产 | `public, max-age=0, must-revalidate` 或资产哈希长缓存 | 重新部署 |
+| design `/api/blocks` | `no-store`，410 | 不缓存 |
+| 旧域名 301 | `public, max-age=3600` | 1 小时 TTL |
 | API `/v1/*`（除 health） | `public, max-age=300, s-maxage=300` | 同上 |
 | API `/v1/health`、错误 | `no-store` | 不缓存 |
 | 后台 `/api/*` | `no-store` | 不缓存 |
@@ -185,7 +196,7 @@ apps/
     wrangler.toml    D1 / KV / 自定义域 / 变量
   web/               Astro 主站（index / 404 / Base / profile 读取）
   wiki/              Astro 知识库（首页 / 列表 / 分类 / 文章 / RSS / 404）
-  blocks/            React 积木库（SPA + worker + public/effects）
+  design/            React 设计语言站（SPA + content + worker + wrangler.redirect.toml）
   api/               Worker 公开只读 API（src/index.ts + routes + lib + test）
   lab/               Astro 实验场占位（index / Base / lab.css）
 packages/
@@ -204,18 +215,19 @@ scripts/             design-check / visual-snapshot / git hooks
 | P1 | admin Worker + 后台 + 导入脚本 | 完成 |
 | P2 | 知识库切 Astro + D1 + RSS | 完成 |
 | P3 | 主站切 Astro + profile_entries 驱动 | 完成 |
-| P4 | 积木库重写 React + D1 `/api/blocks` | 完成（2026-11-22） |
+| P4 | 旧积木库重写 React + D1 `/api/blocks` | 历史（2026-11-22；v0.2 已下线） |
 | P5 | 裸域 `meark.cn` 站群门户 | 未开始 |
 | P6 | `info` / `media` 子域收编、R2、灰度与回滚演练 | 部分（域名收编与 R2 未做） |
 | P7 | 公开 API + 实验场占位 | 完成（2026-12-04，已部署） |
+| P8 | MeArk Design v0.2：`design.meark.cn`、旧域名 301、公开 API 下线、D1 site 迁移 | 完成（2026-12-06） |
 
 ## 9. 已知偏差
 
-1. **积木库 hero 字号**：CSS 为 `clamp(2.5rem, 6.2vw, 5.5rem)`（最大 88px），合同是 `heroScale: "compact"`（上限 60px）。当前视觉按 88px 上线，属于合同与实现的漂移，待设计侧裁决是收字号还是登记例外。
+1. **旧版积木视觉已退役**：`blocks` 只做 301；旧 20 个 demo 仍随 design 的 ASSETS 发布，但不再有站点入口。设计站 v1 的视觉与合同以 `apps/design` 为准。
 2. **角色 token 层未落地**：`ui-spec.md` 规定业务只用 `--mk-color-*` / `--mk-type-*`，实际代码直接使用 `--mk-text-2`、`--mk-space-6` 等原子 token；该层仍是目标态。
 3. **缓存失效**：文档与注释里残留“版本号失效”的说法，代码只有 TTL。
 4. **媒体域名**：`/media/*` 由 admin Worker 直出，没有独立 `media.meark.cn`。
 5. **限流**：没有速率限制；公开 API 匿名可读，被滥用时只能在 Cloudflare WAF / Rate Limiting 侧补。
-6. **新站未纳入设计卡点**：`scripts/design-check.mjs` 与 `scripts/visual-snapshot.mjs` 仍只覆盖 `web / wiki / blocks / admin`；`lab` 与 API 状态页没有 `site.contract.json` 和视觉基线。正式化前必须补。
+6. **设计站覆盖**：`design-check` 与 `design-rules-check` 已覆盖 `design`；`lab` 与 API 状态页仍没有 `site.contract.json` 和视觉基线。
 
 这些偏差在对应站点 / 设计文档里也会重复标注，避免只看一篇时误判。

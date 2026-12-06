@@ -1,6 +1,6 @@
 # 公开 API（api.meark.cn）
 
-> 状态：现状 · 最后核对 2026-12-04
+> 状态：现状 · 最后核对 2026-12-06
 > 代码：`apps/api`；部署名 `meark-api`；域名 `api.meark.cn`。
 > 相关：[architecture](architecture.md) §4.5、[deployment](deployment.md) §1、[data-model](data-model.md) §1。
 
@@ -41,7 +41,7 @@
 - `https://meark.cn`
 - `https://www.meark.cn`
 - `https://wiki.meark.cn`
-- `https://blocks.meark.cn`
+- `https://design.meark.cn`
 - `https://lab.meark.cn`
 - `https://block.meark.cn`（兼容旧域名写法）
 - 本地 `http://localhost:<port>`、`http://127.0.0.1:<port>`
@@ -116,7 +116,7 @@ Allow: GET, HEAD, OPTIONS
 ```
 
 - 列表不返回 `bodyHtml` / `bodyMd` / `toc`，需要正文时再请求详情。
-- `site` 固定为 `wiki`；当前 API 不暴露 `web` / `blocks` 的内容。
+- `site` 固定为 `wiki`；当前 API 不暴露 `web` / `design` 的内容。
 - `count` 是本页条数，不是总数；需要总数时由消费者自己累计或后续新增专门端点。
 - 参数非法返回 `400 invalid_pagination` / `invalid_category` / `invalid_query`。
 
@@ -253,6 +253,6 @@ apps/api/
 - 没有鉴权、没有速率限制；公开数据可以匿名读，但被滥用时只能在 Cloudflare 侧加 WAF / Rate Limiting。
 - 没有分页总数；`meta.count` 是本页条数。
 - 没有 `ETag` / `If-None-Match`；缓存交给 Cloudflare 边缘与 `Cache-Control`。
-- 没有覆盖 `blocks` / `web` 页面内容；API 是站群出口，不是通用 CMS 网关。
+- 没有覆盖 `design` / `web` 页面内容；API 是站群出口，不是通用 CMS 网关。
 - `bodyHtml` 是渲染成品，消费者不要再用 Markdown 解析器二次处理。
 - 分类、标签目前是中文/混合字符串，不在 API 层做语言或 slug 化。

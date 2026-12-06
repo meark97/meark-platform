@@ -1,11 +1,11 @@
 # 后台（meark-admin）
 
-> 状态：现状 · 最后核对 2026-12-03
+> 状态：现状 · 最后核对 2026-12-06
 > 代码：`apps/admin`（React SPA）+ `apps/admin/worker`（API / 鉴权 / 媒体）。视觉令牌见 [design-system](design-system.md)。
 
 ## 1. 定位
 
-- **内容控制台**：文章只从本地文档导入，后台负责预览、发布 / 下架、删除；资料、设置、媒体仍在这里改。积木目录不在这里维护，源文件是 `meark-blocks/effects/<slug>/meta.json + prompt.md`。
+- **内容控制台**：文章只从本地文档导入，后台负责预览、发布 / 下架、删除；资料、设置、媒体仍在这里改。设计站内容不在这里维护，源文件是 `apps/design/content/*.json`。
 - **单管理员**：GitHub 白名单登录，没有角色、没有注册、没有找回密码。
 - **控制台，不是落地页**：高密度表格、一档描边、少卡片套卡片；不做营销式大标题与装饰。
 
@@ -111,12 +111,13 @@
 - 改名只动显示名时文章 URL 不变；改 key 会在一个 D1 batch 内把该分类下所有 wiki 文章一起迁移，弹窗与列表的分类显示名通过 `meark:categories-changed` 事件即时刷新。
 - 有文章的分类不能删除（按钮直接拦，API 也 409）；导入页仍保留同一套「新建 / 改名 / 删除」快捷操作。
 
-## 8. 积木库（后台已移除）
+## 8. 设计资产（后台已移除，历史）
 
-- 后台不再有 `/blocks` 页面、导航项、命令面板积木搜索和积木状态接口；不存在“已发布 / 草稿 / 已归档”三态管理。
-- 积木唯一内容源是 `meark-blocks/effects/<slug>/meta.json` 与 `prompt.md`。`meta.hidden`、`meta.status=archived` 或 `draft` 统一映射为 `archived`，其余为 `published`；`sort_order` 按目录名排序，每项递增 10。
-- 本地同步：`yarn workspace @meark/admin blocks:sync --local`；远程同步：`yarn sync:blocks:remote`（根脚本）。脚本生成 upsert + 缺失积木归档 SQL，再调用 `wrangler d1 execute meark --local|--remote --file`。
-- 发布顺序：先 `yarn deploy:design` 上传 demo，再同步 D1，避免新卡片指向尚未上传的 demo。后台 `POST /api/blocks` 仅保留给 `seed-local`；同步脚本直接执行 D1 SQL。不再有 GET 列表与 PATCH 状态。
+- 后台不再有 `/blocks` 页面、导航项、命令面板搜索和状态接口；不存在“已发布 / 草稿 / 已归档”三态管理。
+- 当前设计站内容源是 `apps/design/content/*.json`，构建时生成 manifest；后台不参与设计站内容编辑。
+- `blocks` 表只保留历史资产（`site='design'`）。旧源 `meark-blocks/effects/<slug>/meta.json + prompt.md` 仅用于回溯；v0.2 起不执行远程 `sync:blocks`。
+- 后台 `POST /api/blocks` 仅保留给 `seed-local` / 历史导入，写入 `site='design'`；不再有 GET 列表与 PATCH 状态。
+- 旧 demo 随 `apps/design` 的静态资产发布，但 v1 路由不引用它们。
 
 ## 9. 媒体库
 
@@ -270,7 +271,7 @@
 |---|---|---|
 | 概览 | KPI 4 卡 + 最近文章 `DataTable bare` + 站点 / 审计侧栏 | `pages/Dashboard.tsx` |
 | 文章列表 | `Card` + 状态筛选 + `DataTable bare` 20/页 + 预览 / 上下架 / 删除 | `pages/Posts.tsx` |
-| 积木 | 已移除；本地 `effects/<slug>` + `blocks:sync` 同步 D1 | `scripts/blocks-source.ts` / `sync-blocks-remote.ts` |
+| 设计资产 | 已移除；`blocks` 表仅历史，v0.2 不执行远程同步 | `scripts/blocks-source.ts` / `sync-blocks-remote.ts` |
 | 媒体 | 上传 + `Tabs` + 4/3/2 列网格 + 详情 `Drawer` | `pages/Media.tsx` |
 | 文章导入 | 文件选择 + frontmatter 解析 + 只读预览 + 草稿 / 发布导入 | `pages/PostImport.tsx` / `lib/import-document.ts` |
 | 审计 | 动作 / 关键词 / 日期筛选 + 服务端分页 + 总数 | `pages/Audit.tsx` |

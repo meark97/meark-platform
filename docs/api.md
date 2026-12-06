@@ -1,16 +1,16 @@
 # API 契约
 
-> 状态：现状 · 最后核对 2026-12-04
-> 实现：`apps/admin/worker/index.ts` + `worker/routes/*`，公开积木 API 在 `apps/design/worker/index.ts`。
+> 状态：现状 · 最后核对 2026-12-06
+> 实现：`apps/admin/worker/index.ts` + `worker/routes/*`。设计语言站 `design.meark.cn` 不提供公开业务 API。
 > `api.meark.cn` 的公开只读 `/v1/*` 不在本文，见 [public-api](public-api.md)。
 
 ## 1. 通用约定
 
-- **前缀**：后台 `https://admin.meark.cn/api`；积木库 `https://blocks.meark.cn/api`。
+- **前缀**：后台 `https://admin.meark.cn/api`；设计站 `https://design.meark.cn/api` 只保留 `/api/health`，`/api/blocks` 返回 410。
 - **格式**：请求与响应均为 JSON（媒体上传除外，用 `multipart/form-data`）。
 - **鉴权**：后台除 `/api/health` 外都要求会话（cookie）或本地开发身份；详见 [auth](auth.md)。
 - **写操作第二道闸**：非 `GET/HEAD` 必须带 `x-meark-request: admin`，否则 403。
-- **缓存**：后台 API 全部 `cache-control: no-store`；公开积木 API `public, max-age=300, s-maxage=300`。
+- **缓存**：后台 API 全部 `cache-control: no-store`；设计站 410 / health 同样 `no-store`。
 - **错误形状**：
 
 ```json
@@ -19,7 +19,7 @@
 
 zod 校验失败会多一个 `issues` 数组。错误文案是中文短句，不回传堆栈。
 
-- **状态码**：`200` 成功、`201` 创建、`204` 预检、`400` 参数不合法、`401` 未登录、`403` 缺请求头 / 不在白名单、`404` 不存在、`405` 方法不允许、`409` slug 冲突、`413` 文件过大、`415` 类型不支持、`500` 服务端异常、`503` 未配置 / 存储不可用。
+- **状态码**：`200` 成功、`201` 创建、`204` 预检、`400` 参数不合法、`401` 未登录、`403` 缺请求头 / 不在白名单、`404` 不存在、`405` 方法不允许、`409` slug 冲突、`410` 已下线、`413` 文件过大、`415` 类型不支持、`500` 服务端异常、`503` 未配置 / 存储不可用。
 
 ## 2. 后台：身份与元信息
 
@@ -191,7 +191,7 @@ x-content-type-options: nosniff
 
 ### GET `/api/profile?site=web`
 
-`site` 只接受 `web` / `wiki` / `blocks`，默认 `web`。返回：
+`site` 只接受 `web` / `wiki` / `design`，默认 `web`。返回：
 
 ```json
 {
@@ -235,19 +235,19 @@ x-content-type-options: nosniff
 - 只写传入的键，未传的键保留（与 profile 的整站覆盖不同）。
 - 成功 `{ ok: true, updated }`。审计 `settings.update`。
 
-## 7. 积木（后台 / 同步）
+## 7. 设计资产（后台 / 历史同步）
 
-后台不提供积木列表与状态管理，页面 `/blocks` 已删除。积木目录唯一源是本地 `meark-blocks/effects/<slug>/meta.json` 与 `prompt.md`。
+后台不提供设计资产列表与状态管理，页面 `/blocks` 已删除。设计站 v1 的内容源是 `apps/design/content/*.json`；`blocks` 表只保留历史资产，当前没有公开读。
 
 ### POST `/api/blocks`
 
-只保留给 `seed-local` 的批量写入，不供后台界面调用；`blocks:sync` 直接执行 D1 SQL，不经过此接口。
+只保留给 `seed-local` 与历史数据导入，不供后台界面调用；旧 `blocks:sync` 在 v0.2 起不再执行。
 
 ```json
 {
   "blocks": [
     {
-      "site": "blocks",
+      "site": "design",
       "slug": "bento-grid",
       "name": "Bento 网格",
       "summary": "…",
@@ -266,21 +266,18 @@ x-content-type-options: nosniff
 - 按 `(site, slug)` 幂等 upsert，可重复导入。
 - 成功 `{ ok: true, imported }`。审计 `block.import`。
 
-### 本地 / 远程同步
+### 本地 / 历史同步
 
 ```bash
-# 写入本地 D1（apps/admin/.wrangler 下的 miniflare sqlite）
+# 仅历史兼容：写入本地 D1（apps/admin/.wrangler 下的 miniflare sqlite）
 yarn workspace @meark/admin blocks:sync --local
-
-# 写入远程 D1（要求已 wrangler login）
-yarn sync:blocks:remote
 ```
 
-脚本读取本地源，生成 upsert + 把 D1 中存在但本地已删除的积木置为 `archived` 的 SQL，再执行 `wrangler d1 execute meark --local|--remote --file`。状态映射：`meta.hidden`、`meta.status=archived` 或 `draft` → `archived`，其余 → `published`。
+v0.2 起不执行远程 `sync:blocks`。设计站内容以 `apps/design/content/*.json` 为准；旧源目录 `meark-blocks/effects` 仅用于回溯。状态映射：`meta.hidden`、`meta.status=archived` 或 `draft` → `archived`，其余 → `published`。
 
 ### GET/PATCH 已删除
 
-不存在 `GET /api/blocks` 与 `PATCH /api/blocks/:id`；公开积木 API 仍由 `apps/design/worker` 提供，只读 `status='published'`。
+不存在 `GET /api/blocks` 与 `PATCH /api/blocks/:id`；设计站也不提供公开 blocks API。
 
 ## 8. 鉴权端点（非 `/api`）
 
@@ -292,28 +289,18 @@ yarn sync:blocks:remote
 
 未配置 `GITHUB_CLIENT_ID` 时返回 503；state 不匹配 400；账号不在白名单 403；GitHub 换取失败 502。
 
-## 9. 公开积木 API
+## 9. 公开 blocks API（已下线）
 
-`apps/design/worker/index.ts`，只读、无会话。
+`apps/design/worker/index.ts` 只保留探活与 410：
 
 | 方法 | 路径 | 返回 |
 |---|---|---|
-| GET | `/api/blocks` | `{ blocks: BlockPayload[] }`，`site='blocks'` 且 `status='published'`，按 `sort_order, slug` 升序 |
-| GET | `/api/health` | `{ ok: true }` |
-| OPTIONS | `/api/*` | `204`，带 CORS 头 |
-| 其他 | `/api/blocks` | `405` |
+| GET | `/api/blocks` | `410 { error }`，`cache-control: no-store` |
+| GET | `/api/health` | `200 { ok: true }` |
+| 其他 | `/api/blocks` | 同样 410；不提供 CORS |
+| 其他 | `/api/*` | `404 { error }` |
 
-`BlockPayload`：`{ slug, name, summary, demoKey, tags, meta, prompt, updatedAt }`。
-
-响应头：
-
-```
-cache-control: public, max-age=300, s-maxage=300
-access-control-allow-origin: https://blocks.meark.cn
-access-control-allow-methods: GET, OPTIONS
-```
-
-未命中 `/api/*` 的路径交给 `env.ASSETS` 做 SPA 回退。
+旧域名 `blocks.meark.cn` 的 `/api/*` 也由跳转 Worker 返回 410，不 301 到新域名。`BlockPayload`、CORS 白名单和 5 分钟缓存已移除。
 
 ## 10. 调用示例
 

@@ -2,11 +2,11 @@
 
 > 用途：让另一个 AI 在 10 分钟内建立正确心智模型，知道这个项目是什么、为什么存在、边界在哪、下一步该读什么。
 > 规则：**代码 > 本文件 > 其他文档**。本文件是索引与约束，不是完整实现；发现冲突先列出来，不要自行补全。
-> 最后核对：2026-12-04。
+> 最后核对：2026-12-06。
 
 ## 1. 一句话
 
-`meark-platform` 是 `meark.cn` 站群的单一仓库：六个应用、一套设计令牌、一个 D1 数据库、一个后台；内容在后台写入时渲染成 HTML，公开站只读成品，公开 API 只读。
+`meark-platform` 是 `meark.cn` 站群的单一仓库：六个应用、一套设计令牌、一个 D1 数据库、一个后台；文章在后台写入时渲染成 HTML，设计站是构建期静态 SPA，公开 API 只读。
 
 ## 2. 为什么做
 
@@ -14,9 +14,9 @@
 
 1. **收掉重复**：主站、知识库、旧版积木库原来分散在三个仓库，样式、内容、部署各维护一份，必然发散。现在收进一个 monorepo，共享 D1、设计令牌、Markdown 渲染与类型定义。
 2. **一套视觉，但不做成死模板**：颜色、字号、间距、圆角、动效只在 `packages/design/src/tokens.css` 定义；每站只能选档，不能自造值。共享层与站点特色层由 `site.contract.json` 和 CI 卡点约束。
-3. **运行时轻**：Markdown 在保存时渲染成 `body_html` 与 `toc_json`，公开站请求路径不解析 Markdown；XSS 由 `rehype-sanitize` 兜底。
+3. **运行时轻**：Markdown 在保存时渲染成 `body_html` 与 `toc_json`，公开站请求路径不解析 Markdown；XSS 由 `rehype-sanitize` 兜底。设计站内容在构建期生成，不在请求时查 D1。
 4. **单管理员够用**：GitHub 账号白名单登录，不自建密码体系，不做多租户、角色、注册、找回密码。
-5. **跑在 Cloudflare 免费额度内**：六个独立 Worker、共享一个 D1（lab 不绑）；R2 未开通，媒体先落 KV；缓存用 5 分钟 TTL，不做主动 purge。
+5. **跑在 Cloudflare 免费额度内**：六个站点 Worker + 一个旧域名跳转 Worker、共享一个 D1（design / blocks / lab 不绑）；R2 未开通，媒体先落 KV；文章/API 缓存用 5 分钟 TTL，不做主动 purge。
 
 ### 2.2 个人动机（维护者自述）
 
@@ -32,7 +32,7 @@
 - 不是热点媒体：知识库写长期有效的方法，不追新闻周期。
 - 不是大文件分发：媒体应用层限 10 MB；R2 未开通。
 - 不是“完全独立的站”：共享 D1 与设计系统，但部署、回滚、域名各自独立。
-- **不是“所有站都能写”**：`admin` 是唯一增删改入口；`web` / `wiki` / `blocks` 只读自己的数据，`api` 只暴露 GET / HEAD / OPTIONS，`lab` 只是占位。
+- **不是“所有站都能写”**：`admin` 是唯一增删改入口；`web` / `wiki` 只读自己的 D1 数据，`design` 只读构建期 JSON，`api` 只暴露 GET / HEAD / OPTIONS，`lab` 只是占位。
 
 ## 4. 六个应用
 
@@ -40,19 +40,20 @@
 |---|---|---|---|
 | `apps/web` | `meark.cn`、`www.meark.cn` | Astro 7 SSR | 个人主页：首屏、作品联系表、宣言、关于、联系 |
 | `apps/wiki` | `wiki.meark.cn` | Astro 7 SSR | 数字花园：首页、文章 `/posts/[slug]/`、归档 `/knowledge`、RSS、404 |
-| `apps/design` | `blocks.meark.cn` | React 19 SPA + 只读 Worker API | MeArk Design 设计语言库：Colors / Icons / Tokens / 组件与动效（规划中） |
-| `apps/admin` | `admin.meark.cn` | React 19 SPA + Worker API | 文章、积木上下架、媒体、资料、设置、审计；**唯一写入口** |
+| `apps/design` | `design.meark.cn` | React 19 SPA（静态） | MeArk Design 设计语言库：Colors / Icons / Tokens / 组件与动效（规划中）；旧 `blocks.meark.cn` 301 |
+| `apps/admin` | `admin.meark.cn` | React 19 SPA + Worker API | 文章、媒体、资料、设置、审计；**唯一写入口** |
 | `apps/api` | `api.meark.cn` | Cloudflare Worker | 公开只读 API：文章、分类、主站公开资料 |
 | `apps/lab` | `lab.meark.cn` | Astro 7 SSR | 实验场占位；不绑 D1，不参与站群渲染 |
 
-六个独立 Worker：`meark-web`、`meark-wiki`、`meark-blocks`、`meark-admin`、`meark-api`、`meark-lab`。共享 D1 `meark`；KV `meark-media` 只给 admin 用；lab 不绑 D1。`meark-blocks` 与域名是线上标识，本地应用目录已改为 `apps/design`，后续单独迁移。
+六个站点 Worker：`meark-web`、`meark-wiki`、`meark-design`、`meark-admin`、`meark-api`、`meark-lab`；另有旧域名跳转 Worker `meark-blocks`。共享 D1 `meark`；KV `meark-media` 只给 admin 用；design / blocks / lab 不绑 D1。
 
 ## 5. 请求与数据流
 
 ```
 浏览器 → Cloudflare → 对应 Worker
   web / wiki：ASSETS → Astro SSR → D1 → HTML（s-maxage=300）
-  blocks：ASSETS → SPA → GET /api/blocks → D1（只读）
+  design：ASSETS → React SPA；/api/blocks 410；/api/health 200
+  blocks：Redirect Worker → 页面/资源 301 design；/api/* 410
   admin：index.html 注入 data-auth → SPA
          /api/* → 会话 → x-meark-request → zod → D1 → JSON（no-store）
          /media/* → KV（R2 优先，未开通）→ immutable
@@ -60,7 +61,7 @@
   lab：ASSETS → Astro SSR → 占位 HTML（不查 D1）
 ```
 
-写入链路：**只有后台**表单 → `/api/*` → zod 校验 → 文章调 `renderMarkdown(bodyMd)` → D1 写 `body_html / toc_json / reading_minutes` → `writeAudit` → JSON。公开 API 没有写路由；任何写方法统一 405。`web` / `wiki` 继续直查 D1，不把公开 API 当内部渲染层。
+写入链路：**只有后台**表单 → `/api/*` → zod 校验 → 文章调 `renderMarkdown(bodyMd)` → D1 写 `body_html / toc_json / reading_minutes` → `writeAudit` → JSON。设计站内容走 `apps/design/content/*.json` → 构建期生成。公开 API 没有写路由；任何写方法统一 405。
 
 ## 6. 数据模型（七表）
 
@@ -68,14 +69,14 @@
 |---|---|---|
 | `post_categories` | 知识库分类 | `key`、`label`、`sort_order`；内置三类由迁移写入 |
 | `posts` | 文章 | `site`、`category`、`slug`、`title`、`body_md`、`body_html`、`toc_json`、`status`、`published_at`、`cover_key`、`tags_json`；唯一键 `(site, slug)` |
-| `blocks` | 积木 | `slug`、`name`、`summary`、`tags_json`、`meta_json`、`prompt_md`、`demo_key`、`status`、`sort_order`；唯一键 `(site, slug)` |
+| `blocks` | 历史设计资产 | `site`（默认 `design`）、`slug`、`name`、`summary`、`tags_json`、`meta_json`、`prompt_md`、`demo_key`、`status`、`sort_order`；唯一键 `(site, slug)`；不再驱动线上设计站 |
 | `profile_entries` | 主站资料 | `section`、`key`、`label`、`value_json`、`sort_order`、`visible`；唯一键 `(site, section, key)` |
 | `settings` | 站点设置 | `site`、`key`、`value_json`；唯一键 `(site, key)` |
 | `media` | 媒体元数据 | `key`、`filename`、`mime`、`size`、`alt`、`uploaded_by`；对象本身在 KV/R2 |
 | `audit_log` | 审计 | `actor`、`action`、`target`、`detail_json`、`created_at` |
 
 - 所有时间存 ISO 8601 UTC 字符串，展示层再格式化。
-- `site` 取值：`web` / `wiki` / `blocks`；公开站只读自己 `site` 的数据；`api` 也只读，但只暴露 wiki published 与 web visible。
+- `site` 取值：`web` / `wiki` / `design`；公开站只读自己 `site` 的数据；`api` 也只读，但只暴露 wiki published 与 web visible。`audit_log` 历史里的 `blocks` 不改写。
 - 迁移是纯 SQL，位于 `packages/db/migrations`；Drizzle schema 在 `packages/db/src/schema.ts`，两者必须同步。
 
 ## 7. API 摘要
@@ -83,7 +84,7 @@
 公开：
 
 - `GET /api/health`（admin）→ `{ ok: true }`
-- `GET /api/blocks`（blocks Worker）→ `{ blocks: [...] }`，只读，CORS 只允许 `https://blocks.meark.cn`
+- `GET /api/health`（design）→ `{ ok: true }`；`GET /api/blocks`（新旧域名）→ 410
 - `GET /v1/health`（api Worker）→ `{ ok: true, data: { service, version, db, now } }`
 - `GET /v1/posts`、`GET /v1/posts/:slug`、`GET /v1/categories`、`GET /v1/profile/web`（api Worker）→ 统一 `{ ok, data }`，只读，CORS 白名单。完整契约见 `docs/public-api.md`
 
@@ -95,15 +96,17 @@
 | GET | `/api/sites` | 站点与计数 |
 | GET | `/api/stats` | 概览统计 |
 | GET | `/api/audit?limit=` | 审计日志 |
-| GET / POST | `/api/posts` | 列表 / 新建 |
-| GET / PUT / DELETE | `/api/posts/:id` | 详情 / 更新 / 删除 |
+| GET | `/api/posts` | 列表 |
+| POST | `/api/posts/import` | 导入 / 覆盖文章 |
+| GET / PATCH / DELETE | `/api/posts/:id` | 详情 / 改状态与元信息 / 删除 |
+| GET / POST | `/api/categories` | 分类列表 / 新建 |
+| PATCH / DELETE | `/api/categories/:key` | 改名 / 删除 |
 | POST | `/api/preview` | Markdown 预览 |
 | GET / POST | `/api/media` | 列表 / 上传 |
 | DELETE | `/api/media/:id` | 删除媒体 |
 | GET / PUT | `/api/profile` | 读 / 整页覆盖资料 |
 | GET / PUT | `/api/settings` | 读 / 写站点设置 |
-| GET / POST | `/api/blocks` | 列表 / 导入 |
-| PATCH | `/api/blocks/:id` | 上下架 |
+| POST | `/api/blocks` | 历史设计资产导入；无 GET / PATCH |
 
 完整入参、返回与错误码见 `docs/api.md`。
 
@@ -122,7 +125,7 @@
 
 ## 9. 视觉口径
 
-核心令牌（暗色）：底 `#08080a`、surface `#0f0f12`、主文字 `#f2f2f4`、次文字 `#a6a6b0`、弱文字 `#8a8a95`、强调 `#78a6ff`。亮色：底 `#fbfbfc`、文字 `#111114`、强调 `#1f5be2`。`#e8b86d` 只服务旧版 blocks demo 画布，不是站点品牌色；v1 设计语言站只保留一个品牌强调色。
+核心令牌（暗色）：底 `#08080a`、surface `#0f0f12`、主文字 `#f2f2f4`、次文字 `#a6a6b0`、弱文字 `#8a8a95`、强调 `#78a6ff`。亮色：底 `#fbfbfc`、文字 `#111114`、强调 `#1f5be2`。`#e8b86d` 只服务旧版 blocks demo 画布，不是站点品牌色；设计语言站只保留一个品牌强调色。
 
 设计硬约束见根 `AGENTS.md`；内容站每站最多 4 种字号（`apps/design` 设计语言站例外，字号不设上限但必须 token 化）、一个品牌色、状态色只用于语义位置、无装饰渐变；图标除 design 自有库外统一 Lucide。执行口径与存量债务见 `docs/design-rules.md`。
 
@@ -130,7 +133,7 @@
 
 - **web**：纯色块 + 大字号 + 截图联系表；12 列、左右 24px、gutter 24px、页宽上限 1440px；无圆角、无玻璃、无装饰渐变；宣言 132 / 页脚 180 为图形字档。
 - **wiki**：深色阅读空间；`#0a0a0c` 底、`#f0f0f2` 字、发丝线、大留白；首页居中 Hero + 圆角搜索 + 最新笔记列表（最多 6 条），无目录表 / About / 页脚；文章页无全局 header/footer，三栏 280 / 680 / 240（左文章索引 / 中正文 / 右 TOC），移动端用「← 首页 + 文章索引」折叠；文章间一键直达 + 原生 200ms 纯淡入淡出跨页转场。
-- **design**：旧版玻璃台面；黑 hero、强调色演示台、无边框截图墙；桌面 3 列。v1 重构为个人设计语言站，范围与验收见 `docs/design-v1-acceptance.md`；线上域名仍为 `blocks.meark.cn`。
+- **design**：近黑工作台 + 单一强调色；首页大字号宣言、右侧 token 面板、下方四个库目录；顶部六项导航，移动端原生 `<dialog>` 全屏菜单。Colors / Icons 可用，Components / Motion 占位；线上 `design.meark.cn`，旧 `blocks.meark.cn` 301。
 - **admin**：控制台；232px 侧栏、52px 顶栏、表格密集、无营销 hero。
 - **lab**：沿用同一份暗色 tokens 的临时占位；无图、无渐变、无卡片墙、无 JS；字号大但信息少，等实验项目落地后再补合同与视觉基线。
 
@@ -147,20 +150,19 @@ yarn db:seed:local  # 可选
 ```
 
 - 端口：admin 5174 / admin-api 8787；公开 api 8791；lab 4324；web 4321；wiki 4321（冲突时 `-- --port 4323`）；design 5180 / api 8790。
-- 质量闸门：`yarn typecheck:all`、`yarn build:{admin,web,wiki,design,api,lab}`、`yarn design:check`（30 项）、`yarn design:rules`（43 项，六端 + 共享组件）、`yarn design:check:seo`、`yarn visual:check`（仍只覆盖原有四站）。
+- 质量闸门：`yarn typecheck:all`、`yarn build:{admin,web,wiki,design,api,lab}`、`yarn design:check`（30 项）、`yarn design:rules`（43 项，六端 + 共享组件）、`yarn design:check:seo`、`yarn visual:check`（4 站 × 2 断点 × 2 主题 = 16 张，含 design）。
 - Wrangler：全仓统一 4.170.0（各 workspace 声明 `^4.168.0`，Yarn 解析为 4.170.0）。不要用旧路径或旧版判断版本。
 - 部署变量与顺序见 `docs/deployment.md`；本文不复述密钥与个人邮箱。
 
 ## 11. 已知偏差（不要当成 bug 擅自改）
 
-1. design hero 实际 40–88px，合同 `heroScale: "compact"` 上限 60px。
-2. design 桌面实际 3 列，合同 `gridColumns: 4`。
-3. `ui-spec.md` 的角色 token 层（`--mk-color-*` / `--mk-type-*`）尚未落地，代码仍用原子 token；照抄会得到未定义变量。
-4. 公开页与 blocks API 是 5 分钟 TTL，没有主动 purge；取消发布后最多 5 分钟仍可能命中旧缓存。
-5. 媒体由 admin Worker 直出，`media.meark.cn` 未绑定；R2 未开通。
-6. wiki 文章 canonical 为 `/posts/<slug>/`，旧 `/knowledge/<category>/<slug>/` 只做 301；首页搜索是客户端过滤。
-7. wiki 开屏只在首页会话首访播放，`hasSeenSplash:v2` 跳过；不提供主动重播入口。
-8. wiki 跨页转场使用原生 `@view-transition`，不支持该 API 的浏览器为普通跳转；没有 ClientRouter。
+1. `ui-spec.md` 的角色 token 层（`--mk-color-*` / `--mk-type-*`）尚未落地，代码仍用原子 token；照抄会得到未定义变量。
+2. 文章与公开 API 是 5 分钟 TTL，没有主动 purge；取消发布后最多 5 分钟仍可能命中旧缓存。设计站重部署后由静态层生效；旧域名 301 可能被浏览器缓存 1 小时。
+3. 媒体由 admin Worker 直出，`media.meark.cn` 未绑定；R2 未开通。
+4. wiki 文章 canonical 为 `/posts/<slug>/`，旧 `/knowledge/<category>/<slug>/` 只做 301；首页搜索是客户端过滤。
+5. wiki 开屏只在首页会话首访播放，`hasSeenSplash:v2` 跳过；不提供主动重播入口。
+6. wiki 跨页转场使用原生 `@view-transition`，不支持该 API 的浏览器为普通跳转；没有 ClientRouter。
+7. `blocks` 表名与后台 `/api/blocks` 路径是兼容命名，不是线上站点名；旧 20 个 demo 仍随 design 静态资产发布。
 
 ## 12. 给 AI 的工作规则
 
@@ -181,6 +183,6 @@ yarn db:seed:local  # 可选
 | 理解全局 | `README.md` → `docs/architecture.md` |
 | 改后端 / 数据 | `docs/data-model.md` → `docs/api.md` → `docs/auth.md` |
 | 改后台 | `docs/admin.md` → `docs/design-system.md` |
-| 改公开站 | `docs/web.md` / `docs/wiki.md` / `docs/blocks.md`（旧版） / `docs/design-v1-acceptance.md` |
+| 改公开站 | `docs/web.md` / `docs/wiki.md` / `docs/design-v0.2-scope.md` / `docs/design-v1-acceptance.md`；旧版积木见 `docs/blocks.md` |
 | 改视觉 | `AGENTS.md` → `docs/design-rules.md` → `docs/design-system.md` → `docs/ui-spec.md` → `docs/theme-boundary.md` |
 | 部署排障 | `docs/deployment.md` → `docs/development.md` |

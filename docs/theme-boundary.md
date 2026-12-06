@@ -1,9 +1,9 @@
 # 主题边界：共享层 / 特色层（验收基准）
 
 > 版本 v1 · 生效 2026-11-22 · 裁决人：设计系统负责人
-> 适用：`meark.cn`、`wiki.meark.cn`、`blocks.meark.cn`、`admin.meark.cn`（同域名下全部站点）
+> 适用：`meark.cn`、`wiki.meark.cn`、`design.meark.cn`、`admin.meark.cn`（同域名下全部站点）；`blocks.meark.cn` 只做 301，不再作为设计站。
 >
-> **本地命名口径**：设计语言站应用目录已改为 `apps/design`；线上 Worker `meark-blocks`、域名 `blocks.meark.cn`、D1 site key `blocks` 暂留，后文历史表继续用 blocks 作为线上站点别名。
+> **线上命名口径（2026-12-06 起）**：设计语言站是 `apps/design` / Worker `meark-design` / 域名 `design.meark.cn` / D1 `site='design'`。后文出现 `blocks` 的段落是旧站历史或迁移回溯，不代表当前线上站点；当前合同以 `apps/design/site.contract.json` 为准。
 > 上游：`docs/ui-spec.md`（执行细则）、`docs/design-system.md`（现状描述）、`packages/design/src/tokens.css`
 > 本文档只定义边界，不定义新值。任何值都必须能在 `tokens.css` 或本文档的封闭集合里找到出处。
 
@@ -11,7 +11,7 @@
 > - **2026-12-06 追加**：7 条前端设计硬约束见仓库根 `AGENTS.md`；与本文档冲突时以 `AGENTS.md` 为准。执行口径与基线见 `docs/design-rules.md`。
 > - `apps/design` v1 重构为个人设计语言站，不套用四份旧合同的字号 / 图标口径；范围与例外见 [design-v1-acceptance](design-v1-acceptance.md)。
 > - 本文档是**规范**；`ui-spec` 里的角色 token 层尚未落地，代码仍直接用原子 token。S-01 的“全部角色 token”应按“全部原子 token + 未来角色层”理解。
-> - 四份合同的**实际值**以 §3.1 的差异表为准（contentAccent 全为 `null`；wiki/blocks 页头各 3 项；blocks 声明 4 列但实现 3 列、声明 hero 60 但实现 88px）。
+> - 四份合同的**实际值**以 §3.1 的差异表为准；该表是 v1 旧快照，当前设计站合同已改为 design（contentAccent 为 null、6 个页头导航项、SPA）。
 > - S-09 材质只部分落地：blocks 抽屉有 2px 玻璃模糊；web 未使用 glow，wiki 未加网点，admin 登录卡无点阵。材质表是方案，不是现状。
 > - S-06 性能预算已于 2026-11-30 写入四份合同（`target` + `measured`），不再是缺口。
 > - §6 现状盘点是 2026-11-27 快照，站点骨架已变（主站改联系表、wiki 改纸、blocks 改玻璃台面），只用于追溯，不作为当前验收依据。
@@ -198,16 +198,16 @@
 
 ```json
 {
-  "site": "blocks.meark.cn",
-  "role": "积木库",
+  "site": "design.meark.cn",
+  "role": "设计语言库",
   "owner": "meark97",
   "reviewDate": "2027-02-28",
 
   "uiAccent": "accent",
-  "contentAccent": "#78a6ff",
+  "contentAccent": null,
 
   "heroScale": "compact",
-  "gridColumns": 3,
+  "gridColumns": 4,
   "pageGrid": 12,
   "cardDensity": "compact",
   "mediaPrimary": "16:10",
@@ -215,14 +215,14 @@
 
   "displayFont": "sans",
   "themeMode": "system",
-  "entryMotion": "fade-up-200ms",
+  "entryMotion": "rise-400ms",
   "tableRowHeight": 44,
   "rowAction": "icon",
   "footerColumns": 3,
-  "vocabulary": ["积木", "组合", "抽屉"],
+  "vocabulary": ["Colors", "Icons", "Tokens", "Components", "Motion"],
 
   "exclusiveComponents": ["bl-preview-frame", "bl-composer-bar", "bl-param-table"],
-  "seoTitlePattern": "{name} — MEARK 积木库",
+  "seoTitlePattern": "{name} · MeArk Design",
   "spa": true,
 
   "exceptions": [],
@@ -360,13 +360,13 @@
 
 ## 6. 现状盘点（四站特色与归属）
 
-> **2026-11-27 快照，已过时。** 主站已改联系表、wiki 已改纸材质、blocks 已改玻璃台面、admin 已重做控制台；下表只保留当时的判断逻辑，当前实现见 [web](web.md) / [wiki](wiki.md) / [blocks](blocks.md) / [admin](admin.md)。
+> **2026-11-27 快照，已过时。** 主站已改联系表、wiki 已改纸材质、旧 blocks 已退役为 301、admin 已重做控制台；下表只保留当时的判断逻辑，当前实现见 [web](web.md) / [wiki](wiki.md) / [design-v1-implementation](design-v1-implementation.md) / [admin](admin.md)。
 
 | 站点 | 定位 | 已知特色 | 归属 | 当时判定 |
 |---|---|---|---|---|
 | `meark.cn` | 个人站（Astro） | 超大 hero、4:5 图墙、统计行、技能条、时间线、大邮箱区、顶部 glow（已撤销） | F-03 / F-06 / F-05 / F-07 | 已被 11-30 改版替代 |
 | `wiki.meark.cn` | 知识库（长文） | 文章页 display 标题、TOC、正文 1.65 行高、锚点跳转 | F-03 / F-05 | 已被 11-30 改版替代 |
-| `blocks.meark.cn` | 积木库（React） | 16:10 实时预览 iframe、680 抽屉、组合浮条、紧凑卡网格、hero 60 | F-05 / F-06 / F-03 / F-04 | 预览已改静态图；hero 实际 88 |
+| `blocks.meark.cn` | 旧积木库（已退役） | 16:10 实时预览 iframe、680 抽屉、组合浮条、紧凑卡网格、hero 60 | F-05 / F-06 / F-03 / F-04 | 旧站已 301 到 design；当前设计站合同见 `apps/design/site.contract.json` |
 | `admin.meark.cn` | 后台 | 244 侧栏、表格密集型、编辑页 340 侧栏、状态 Badge 映射 | F-10 / F-05 | 已重做：232 侧栏、控制台语言 |
 
 ---

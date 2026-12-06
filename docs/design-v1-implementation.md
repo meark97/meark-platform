@@ -6,21 +6,22 @@
 
 ## 1. 一句话与命令
 
-### 1.1 本地与线上命名边界
+### 1.1 本地与线上命名
 
-这次只改本地命名，线上资源标识保持不动，避免把代码改名和域名迁移混在一起：
+v0.1.0 只改本地命名，v0.2.0 已完成线上迁移。当前线上状态如下：
 
 | 层 | 当前 | 状态 |
 |---|---|---|
-| 应用目录 | `apps/design` | 已改；原 `apps/blocks` |
-| workspace 包名 | `@meark/design-app` | 已改；不能叫 `@meark/design`，会与共享令牌包冲突 |
-| 内容脚本 | `scripts/design-content.mjs` | 已改；原 `scripts/blocks-content.mjs` |
-| 线上 Worker | `meark-blocks` | 暂留，部署配置未改 |
-| 线上域名 | `blocks.meark.cn` | 暂留，DNS / CORS / canonical 未改 |
-| D1 site key | `blocks` | 暂留，旧数据与后台筛选仍按 blocks 读取 |
-| 站点主题 / 预设 key | `meark-design-site-theme` / `meark-design-colors-v1` | 已在本地 v1 改为 design |
+| 应用目录 | `apps/design` | 原 `apps/blocks` |
+| workspace 包名 | `@meark/design-app` | 不能叫 `@meark/design`，会与共享令牌包冲突 |
+| 内容脚本 | `scripts/design-content.mjs` | 原 `scripts/blocks-content.mjs` |
+| 线上 Worker | `meark-design` | 服务 `design.meark.cn` |
+| 线上域名 | `design.meark.cn` | canonical / OG / CORS 已改 |
+| 旧域名 | `blocks.meark.cn` | `meark-blocks` 只做 301；`/api/*` 410 |
+| D1 site key | `design` | `blocks` / `settings` 已迁移 |
+| 站点主题 / 预设 key | `meark-design-site-theme` / `meark-design-colors-v1` | 本地与线上一致 |
 
-后续迁移线上时，再单独处理 Worker、域名、canonical、CORS、D1 site key 和旧链接 301；不要在这次 0.1.0 里顺手改。
+v1 的公开积木 API 已在 v0.2 下线；后台 `POST /api/blocks` 仍保留为历史数据导入入口。旧 Worker、域名和 D1 的迁移记录见 [design-v0.2-implementation](design-v0.2-implementation.md)。
 
 v1 是一个 React 19 + Vite 8 的单页站，路由用自写 History API，不引入 `react-router-dom`；Colors / Icons 的源数据在 `content/*.json`，由脚本生成 manifest 与目录文档；站点自身 UI 使用 `@meark/design` 令牌与自有 SVG 图标库。
 
@@ -424,7 +425,7 @@ ZIP 用自写 store-only writer（`lib/zip.ts`），不依赖 JSZip；下载用 
 
 ## 12. 已知限制
 
-- v1 没有部署、没有替换线上 `blocks.meark.cn`，也没有发 npm 包。
+- v0.2 已部署 `design.meark.cn`，旧 `blocks.meark.cn` 301；v1 功能范围仍是 Colors / Icons，Components / Motion 占位。
 - 旧版 `lucide-react` 依赖仍留在 `apps/design/package.json`，只服务未挂载的 legacy 代码；v1 不引用，R-05 对 design 判定自有图标库。
 - 原始色阶与 alpha 固定沿用暗色值；如果未来要让它们在亮色主题下翻转，需要同时改 `data/tokens.ts`、`theme.ts` 与验收标准。
 - 自定义 semantic token 会做亮色镜像推导，但不进入固定 37 组对比度检查；自定义 scale/alpha 固定亮色。

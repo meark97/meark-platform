@@ -90,7 +90,7 @@ yarn dev:wiki -- --port 4323
 
 - 通过 `http://127.0.0.1:8787` 调后台 API，需要 Worker 在跑，并用 `x-meark-dev-email` 模拟管理员。
 - 文章读取 `../meark-wiki/src/content/knowledge/**` 的 frontmatter + Markdown；按 `slug` 判断新增 / 更新。
-- 积木读取 `../meark-blocks/effects/*/meta.json` 与 `prompt.md`；按 `(site, slug)` upsert。
+- 历史积木读取 `../meark-blocks/effects/*/meta.json` 与 `prompt.md`；按 `(site='design', slug)` upsert。v0.2 起只作历史数据导入，不再驱动线上设计站。
 - 设置写入三站默认键；只写 `site_name`、`tagline`、`description`、`contact_email`、`footer_note`。
 - 幂等：重复跑不会产生重复行；不会删除源目录里已移除的条目（需要手动删）。
 

@@ -1,12 +1,12 @@
 # 数据模型
 
-> 状态：现状 · 最后核对 2026-12-04
-> 唯一事实源：`packages/db/src/schema.ts`（Drizzle）与 `packages/db/migrations/0001_init.sql`（SQL）。两者字段必须同步。
+> 状态：现状 · 最后核对 2026-12-06
+> 唯一事实源：`packages/db/src/schema.ts`（Drizzle）与 `packages/db/migrations/*.sql`（SQL）。两者字段必须同步。
 
 ## 1. 约定
 
 - **数据库**：Cloudflare D1，SQLite 语法；一个库 `meark` 由站群共享。后台写，公开站与 API 只读。
-- **归属**：每张业务表都有 `site`（`web` / `wiki` / `blocks`），公开站只查自己的 `site`。
+- **归属**：每张业务表都有 `site`（`web` / `wiki` / `design`），公开站只查自己的 `site`。
 - **时间**：全部存 **ISO 8601 UTC 字符串**（`new Date().toISOString()`），展示层再转本地时区；不做时区换算存储。
 - **状态**：`draft` / `published` / `archived`；公开站只读 `published`。
 - **JSON**：结构化值存 `*_json` 文本列，读取时 `JSON.parse`，解析失败回退空值，不让一条坏数据打挂页面。
@@ -18,7 +18,7 @@
 |---|---|---|
 | `posts` | 知识库文章；后台只写 `site=wiki` | `(site, slug)` |
 | `post_categories` | 知识库分类主数据 | `key` |
-| `blocks` | 积木目录 | `(site, slug)` |
+| `blocks` | 设计语言站历史资产表；当前无公开读 | `(site, slug)` |
 | `profile_entries` | 主站资料条目 | `(site, section, key)` |
 | `settings` | 站点级键值配置 | `(site, key)` |
 | `media` | 媒体元数据 | `key` |
@@ -68,23 +68,23 @@
 | 列 | 类型 | 约束 / 默认 | 说明 |
 |---|---|---|---|
 | `id` | INTEGER | PK | |
-| `site` | TEXT | NOT NULL DEFAULT `'blocks'` | |
+| `site` | TEXT | NOT NULL DEFAULT `'design'` | |
 | `slug` | TEXT | NOT NULL | ≤60，同正则；同站点唯一 |
 | `name` | TEXT | NOT NULL | ≤60 |
-| `summary` | TEXT | NOT NULL DEFAULT `''` | ≤200，抽屉首段 |
+| `summary` | TEXT | NOT NULL DEFAULT `''` | ≤200，历史摘要 |
 | `tags_json` | TEXT | NOT NULL DEFAULT `'[]'` | ≤8 条，每条 ≤20 |
 | `meta_json` | TEXT | NOT NULL DEFAULT `'{}'` | 原始 meta，≤20k |
-| `prompt_md` | TEXT | NOT NULL DEFAULT `''` | 完整规格，≤100k |
-| `demo_key` | TEXT | NOT NULL DEFAULT `''` | 形如 `<slug>/demo.html` |
-| `status` | TEXT | NOT NULL DEFAULT `'draft'` | 公开站只读 `published` |
-| `sort_order` | INTEGER | NOT NULL DEFAULT 0 | 升序；`blocks:sync` 按本地目录名排序，每项递增 10 |
+| `prompt_md` | TEXT | NOT NULL DEFAULT `''` | 历史规格，≤100k |
+| `demo_key` | TEXT | NOT NULL DEFAULT `''` | 历史 demo key，形如 `<slug>/demo.html` |
+| `status` | TEXT | NOT NULL DEFAULT `'draft'` | 当前不公开读；数据保留 |
+| `sort_order` | INTEGER | NOT NULL DEFAULT 0 | 升序；旧 `blocks:sync` 写入时按目录名递增 10 |
 | `created_at` / `updated_at` | TEXT | NOT NULL | |
 
 索引：`blocks_site_slug_idx` UNIQUE `(site, slug)`、`blocks_status_idx (status)`。
 
 ### meta_json
 
-公开 API 会把 `meta` 原样透传给前端；当前结构：
+历史数据保留的 `meta_json` 结构如下；v0.2 起没有公开读接口，仅后台导入与归档使用：
 
 ```json
 {
@@ -103,7 +103,7 @@
 }
 ```
 
-前端只依赖 `aka / category / scenes / feel / params / a11y / notFor / version / updated`；新增字段可加，不改已有语义。
+前端模板仍依赖 `aka / category / scenes / feel / params / a11y / notFor / version / updated`；新增字段可加，不改已有语义。
 
 ## 5. profile_entries
 
@@ -143,7 +143,7 @@
 | 列 | 类型 | 约束 / 默认 | 说明 |
 |---|---|---|---|
 | `id` | INTEGER | PK | |
-| `site` | TEXT | NOT NULL | `web` / `wiki` / `blocks` |
+| `site` | TEXT | NOT NULL | `web` / `wiki` / `design` |
 | `key` | TEXT | NOT NULL | `^[a-z0-9_]{1,40}$` |
 | `value_json` | TEXT | NOT NULL DEFAULT `'{}'` | 任意 JSON |
 | `updated_at` | TEXT | NOT NULL | |
@@ -184,7 +184,7 @@ key 生成规则：`YYYY/MM/<uuid8>-<slug化文件名>.<safeExt>`；扩展名去
 | `id` | INTEGER | PK | |
 | `actor` | TEXT | NOT NULL | 登录身份（邮箱 / GitHub login） |
 | `action` | TEXT | NOT NULL | 见下表 |
-| `target` | TEXT | NOT NULL | 文章 `site/slug`、媒体 key、站点 key、积木 id |
+| `target` | TEXT | NOT NULL | 文章 `site/slug`、媒体 key、站点 key、设计资产 id |
 | `detail_json` | TEXT | NOT NULL DEFAULT `'{}'` | 补充信息 |
 | `created_at` | TEXT | NOT NULL | |
 
@@ -200,7 +200,7 @@ key 生成规则：`YYYY/MM/<uuid8>-<slug化文件名>.<safeExt>`；扩展名去
 |---|---|---|
 | 文章列表 / 详情 / 按 slug 查 | `listPosts` / `getPost` / `getPostBySlug` / `getPostBySiteSlug` | `packages/db/src/queries.ts` |
 | 文章写 | `createPost` / `updatePost` / `updatePostMeta` / `deletePost` / `publishPost` | 同上 |
-| 积木 | `upsertBlock`（后台 GET / 状态更新已移除） | 同上 |
+| 设计资产 | `upsertBlock`（历史导入；无公开读） | 同上 |
 | 资料 | `listProfile` / `replaceProfile` | 同上 |
 | 设置 | `listSettings` / `setSetting` | 同上 |
 | 媒体 | `listMedia` / `createMedia` / `deleteMedia` | 同上 |
@@ -220,8 +220,9 @@ yarn db:seed:local         # 需先起 dev:admin-api（8787）
 ```
 
 - 迁移目录：`packages/db/migrations/`，文件名递增；`wrangler.toml` 的 `migrations_dir` 指向这里。
-- 种子：`apps/admin/scripts/seed-local.ts`。文章调用 `POST /api/posts/import`（按 wiki + slug 新增或覆盖，保留原发布时间）；积木通过 `POST /api/blocks` 按 `(site, slug)` upsert；设置逐键写入。读取同级的 `meark-wiki/src/content/knowledge` 与 `meark-blocks/effects`，源文件不反向写回。
-- 积木目录单独同步：`yarn workspace @meark/admin blocks:sync --local|--remote`，会把 D1 中已不存在于本地的积木置为 `archived`。
+- 种子：`apps/admin/scripts/seed-local.ts`。文章调用 `POST /api/posts/import`（按 wiki + slug 新增或覆盖，保留原发布时间）；设计资产通过 `POST /api/blocks` 按 `(site='design', slug)` upsert；设置逐键写入。读取同级的 `meark-wiki/src/content/knowledge` 与历史 `meark-blocks/effects`，源文件不反向写回。
+- 旧积木同步：`yarn workspace @meark/admin blocks:sync --local|--remote` 仍指向 `meark-blocks/effects`，v0.2 起不再执行；设计站内容以 `apps/design/content/*.json` 为准。
+- `0004_design_site_identity.sql` 把 `blocks` / `settings` 的 `site='blocks'` 迁到 `design`，并把 `blocks.site` 默认值改为 `design`；它不重命名表，也不改写 `audit_log` 历史。
 - `0002_post_categories.sql` 建分类表并写入内置三类（`frontend` / `ai-tools` / `general`）；后台新建、改名、删除的分类只存在于 D1，不回写代码。改 key 时 `updateCategory` 在同一 D1 batch 内同步迁移该分类下的 wiki 文章。
 - 迁移只增不删；破坏性变更单独写迁移，先 `wrangler d1 export`。
 

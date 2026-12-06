@@ -2,11 +2,12 @@
 
 > 状态：规范 · 最后核对 2026-12-06
 > 适用：`apps/design` 的 v1 重构。旧版 20 块积木目录见 [blocks](blocks.md)，v1 不按旧版实现。
+> **v0.2 状态**：v1 的 20 条功能验收仍是基线；线上迁移已由 [design-v0.2-scope](design-v0.2-scope.md) 完成，本文中“不部署 / 不替换 blocks”只描述 v0.1 阶段。
 > 关联：[design-rules](design-rules.md)、[design-system](design-system.md)、[ui-spec](ui-spec.md)。
 
 ## 0. 一句话
 
-MeArk Design v1 是个人设计语言站的第一版：只上线 Colors / Icons，Components / Motion 占位；首版在本地或预览环境验收，不替换线上 `blocks.meark.cn`，不改旧版积木代码，不发 npm 包。
+MeArk Design v1 是个人设计语言站的第一版：只上线 Colors / Icons，Components / Motion 占位。v0.1 阶段只在本地或预览环境验收，不改旧版积木代码，不发 npm 包；线上部署与旧域名迁移在 v0.2 单独完成，见 [design-v0.2-implementation](design-v0.2-implementation.md)。
 
 ## 1. 目标与非目标
 
@@ -18,7 +19,7 @@ MeArk Design v1 是个人设计语言站的第一版：只上线 Colors / Icons�
 
 ### 1.2 非目标
 
-- 不替换线上 `blocks.meark.cn`，不改旧版积木代码，不部署。
+- v0.1 阶段不替换线上 `blocks.meark.cn`，不改旧版积木代码，不部署；v0.2 的迁移不在本文重复验收。
 - 不迁移旧 20 个 effects。
 - 不做全局搜索、登录/后台、npm 包。
 - 不做 Components / Motion 的组件实现、动效迁移、教程库。
@@ -227,7 +228,7 @@ Colors / Icons 每个条目都必须有统一 manifest：
 
 | # | 验收项 | 通过标准 |
 |---|---|---|
-| 1 | 范围 | v1 只在本地/预览验收；不替换 `blocks.meark.cn`；不改旧版积木代码；不部署。 |
+| 1 | 范围 | v0.1 只在本地/预览验收；线上迁移见 v0.2；不改旧版积木代码。 |
 | 2 | 路由与导航 | `/`、`/colors`、`/colors/editor`、`/icons`、`/tokens`、`/components`、`/motion` 可访问；桌面为顶部主导航（总览 / Colors / Icons / Components / Motion / Tokens），移动端为全屏抽屉；Components/Motion 显示“即将上线”。 |
 | 3 | 非目标 | 无全局搜索、登录/后台、npm 包；旧 20 个 effects 不迁移；只保留模块内筛选。 |
 | 4 | Colors 目录 | `/colors` 按语义色、原始色阶、描边/透明层、自定义 token 四组；可折叠、可搜索/筛选；每项显示 token 名、暗色值、亮色推导值、用途；只读；与 editor 共用同一份数据。 |

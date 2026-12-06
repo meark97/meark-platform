@@ -1,6 +1,30 @@
 # 变更记录
 
-格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。仓库尚未打 semver tag，**用发布日期作为版本标识**；同一日期内按改动类型分组。
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
+
+## 2026-12-06 — MeArk Design v0.2.0
+
+### Added
+
+- 设计语言站上线 `https://design.meark.cn`，新 Worker `meark-design`，不绑定 D1；`/api/health` 保留探活。
+- 新增 `apps/design/wrangler.redirect.toml` 与 `worker/redirect.ts`：旧域名 `blocks.meark.cn` 页面与静态资源 301 到新域名同 path + query，`/api/*` 返回 410，非 GET/HEAD 405。
+- `packages/db/migrations/0004_design_site_identity.sql`：重建 `blocks` 表，`site` 默认值与旧行改为 `design`；`settings` 的 `blocks` 行同步迁移。
+
+### Changed
+
+- `packages/sites` 的站点注册从 `blocks` 改为 `design`，`SITE_KEY.DESIGN` 取代 `SITE_KEY.BLOCKS`；admin 的设计资产路由、设置、概览、种子与测试同步。
+- `apps/api` CORS 白名单与 `ALLOWED_ORIGINS` 用 `https://design.meark.cn` 替换 `https://blocks.meark.cn`。
+- 设计站 canonical、OG、`site.contract.json`、冒烟脚本、视觉快照与守卫白名单同步到 design；OG 图重做为 `DESIGN.MEARK.CN` 品牌版。
+- 移动导航版本、导出文案与占位页文案改为 `MeArk Design v0.2`，不再出现旧站名。
+
+### Removed
+
+- 公开 `GET https://blocks.meark.cn/api/blocks` 与 `GET https://design.meark.cn/api/blocks` 下线，统一 410；设计站不再是 D1 公开读出口。
+
+### Docs
+
+- 新增 `docs/design-v0.2-scope.md`、`docs/design-v0.2-implementation.md`，记录范围、验收、执行结果与回滚。
+- 同步 `docs/deployment.md`、`docs/data-model.md`、`docs/api.md`、`docs/public-api.md`、`docs/architecture.md`、`docs/theme-boundary.md`、`docs/design-v1-implementation.md` 与 `docs/README.md`。
 
 ## [Unreleased]
 

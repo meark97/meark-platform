@@ -1,23 +1,24 @@
 # 部署与运维
 
-> 状态：现状 · 最后核对 2026-12-03
-> 配置事实源：六个 `apps/*/wrangler.toml`。本文不重复密钥值，只说明放在哪、怎么轮换。
+> 状态：现状 · 最后核对 2026-12-06
+> 配置事实源：六个 `apps/*/wrangler.toml` 与 `apps/design/wrangler.redirect.toml`。本文不重复密钥值，只说明放在哪、怎么轮换。
 
 ## 1. 资源清单
 
 | 资源 | 名称 | 标识 | 绑定 |
 |---|---|---|---|
-| D1 | `meark` | `18f260e2-095b-4bf1-b883-8d1266507360` | web / wiki / blocks / admin / api 五端 `DB`；lab 不绑 |
+| D1 | `meark` | `18f260e2-095b-4bf1-b883-8d1266507360` | web / wiki / admin / api 四端 `DB`；design / blocks / lab 不绑 |
 | KV | `meark-media` | `3af71a26f60b4fecbb1c3fe362394f90` | admin `MEDIA_KV` |
 | Worker | `meark-admin` | — | `admin.meark.cn` |
 | Worker | `meark-web` | — | `meark.cn`、`www.meark.cn` |
 | Worker | `meark-wiki` | — | `wiki.meark.cn` |
-| Worker | `meark-blocks` | — | `blocks.meark.cn` |
+| Worker | `meark-design` | — | `design.meark.cn` |
+| Worker | `meark-blocks` | — | `blocks.meark.cn`，仅 301 / API 410 |
 | Worker | `meark-api` | — | `api.meark.cn` |
 | Worker | `meark-lab` | — | `lab.meark.cn` |
 | R2 | `meark-media`（未开通） | — | 开通后加 `MEDIA` 绑定 |
 
-web / wiki / blocks / admin / api 五个 `wrangler.toml` 都指向同一个 D1；lab 没有 D1 绑定。**改库 ID 必须五处一起改**，否则某一端会读到空库。
+web / wiki / admin / api 四个 `wrangler.toml` 都指向同一个 D1；design 只服务静态资源，blocks 只做跳转，lab 没有 D1 绑定。**改库 ID 必须四处一起改**，否则某一端会读到空库。
 
 `meark-web` / `meark-wiki` / `meark-lab` 的 `main` 固定为 `@astrojs/cloudflare/entrypoints/server`；adapter 14 接管 `dist/client` 与 `dist/server`，不要再改回旧的 `dist/_worker.js/index.js`。`meark-api` 的 `main` 是 `src/index.ts`。
 
@@ -44,9 +45,9 @@ web / wiki / blocks / admin / api 五个 `wrangler.toml` 都指向同一个 D1�
 
 API 没有 secret、没有 Cookie，也不接受写请求。`/v1/health` 会检查 D1；健康检查失败返回 503。
 
-### web / wiki / blocks / lab
+### web / wiki / design / blocks / lab
 
-web / wiki / blocks 只有 D1 绑定与 `ASSETS`，没有业务变量；blocks 的公开 Origin 在代码里写死为 `https://blocks.meark.cn`，换域名要改 `apps/design/worker/index.ts`。lab 只有 `ASSETS`，不绑 D1。
+web / wiki 只有 D1 绑定与 `ASSETS`，没有业务变量。design 只有 `ASSETS`，公开 `/api/blocks` 固定返回 410。blocks 是纯跳转 Worker，没有 `ASSETS`、没有 D1，页面 301 到 `design.meark.cn`，`/api/*` 返回 410。lab 只有 `ASSETS`，不绑 D1。
 
 ## 3. 首次部署（换账号 / 换机器）
 
@@ -55,7 +56,7 @@ web / wiki / blocks 只有 D1 绑定与 `ASSETS`，没有业务变量；blocks �
 cd apps/admin
 npx wrangler login
 
-# 1. 建库（已有 ID 可跳过；新建后把 web / wiki / blocks / admin / api 五个 toml 的 database_id 全部替换）
+# 1. 建库（已有 ID 可跳过；新建后把 web / wiki / admin / api 四个 toml 的 database_id 全部替换）
 npx wrangler d1 create meark
 npx wrangler kv namespace create meark-media
 cd ../..
@@ -84,7 +85,7 @@ yarn deploy:lab
 2. 确认六个自定义域状态为 Active；域必须已托管在同一个 Cloudflare 账号。
 3. 打开 `https://admin.meark.cn/api/health` 与 `https://api.meark.cn/v1/health`，应分别返回 200 与 `db: "ok"`。
 4. 登录一次，确认会话 cookie 为 `Secure; HttpOnly; SameSite=Lax`。
-5. 线上内容：迁移只建表，不灌数据；`0002_post_categories.sql` 会写入三个内置分类（前端工程 / AI 工具 / 通用方法），其余分类在后台导入页新建。文章在后台 `/posts/import` 导入；积木先部署 demo，再执行 `yarn sync:blocks:remote` 同步 D1。本地种子脚本只打 `127.0.0.1:8787`，不会写线上。
+5. 线上内容：迁移只建表，不灌数据；`0002_post_categories.sql` 会写入三个内置分类（前端工程 / AI 工具 / 通用方法），其余分类在后台导入页新建。文章在后台 `/posts/import` 导入；设计语言站内容由 `apps/design/content/*.json` 构建生成，不再执行旧积木同步。本地种子脚本只打 `127.0.0.1:8787`，不会写线上。
 
 ## 4. 日常发布
 
@@ -96,15 +97,16 @@ yarn build:admin && yarn build:web && yarn build:wiki && yarn build:design && ya
 yarn deploy:admin     # 后台 / 写 API / 媒体
 yarn deploy:web       # 主站
 yarn deploy:wiki      # 知识库
-yarn deploy:design    # 设计语言库前端（线上 Worker 仍为 meark-blocks）
+yarn deploy:design    # 设计语言站前端（meark-design）
+yarn deploy:design:redirect  # 仅在旧域名跳转逻辑变更时执行（meark-blocks）
 yarn deploy:api       # 公开只读 API
 yarn deploy:lab       # 实验场占位
 
-# 积木目录有新增 / 删除 / 状态变化时，再同步远程 D1
-yarn sync:blocks:remote
+# 设计站内容变化：重新生成 content/manifest 后随 build 发布
+yarn design:content
 ```
 
-- 只改一个端就只部署那一个；六端独立版本、独立回滚。旧版积木代码与目录数据分开发布：先 `deploy:design`，再 `sync:blocks:remote`。
+- 只改一个端就只部署那一个；各端独立版本、独立回滚。设计站内容与前端一起构建发布；旧 `blocks` 只保留 301，不再有目录数据发布流程。
 - 表结构变更：**先** `yarn db:migrate:remote`，**再**部署新代码；新代码要兼容旧数据一个版本。
 - 部署后跑 `yarn design:check:seo`；SEO 是提示项，不阻断，但要看一眼。
 - 首屏或令牌有改动：先部署并确认新界面，再 `yarn visual:update` 重建线上基线、`yarn visual:check` 复测，基线单独提交。`visual:check` 固定对比线上，不能用于未部署的本地界面。
@@ -116,7 +118,8 @@ yarn sync:blocks:remote
 | `meark.cn` | `meark-web` | 裸域直接是主站，不是门户（P5 未做） |
 | `www.meark.cn` | `meark-web` | 与裸域同站，不做跳转 |
 | `wiki.meark.cn` | `meark-wiki` | |
-| `blocks.meark.cn` | `meark-blocks` | |
+| `design.meark.cn` | `meark-design` | 设计语言站；静态 SPA |
+| `blocks.meark.cn` | `meark-blocks` | 旧域名；页面 301 到 design，`/api/*` 410 |
 | `api.meark.cn` | `meark-api` | 公开只读 API；不带 Cookie / 写接口 |
 | `lab.meark.cn` | `meark-lab` | 实验场占位；`noindex, nofollow` |
 | `admin.meark.cn` | `meark-admin` | 内容控制台：文章导入 / 资料 / 设置 / 媒体 |
@@ -129,7 +132,8 @@ yarn sync:blocks:remote
 | 内容 | 缓存 | 改完多久生效 |
 |---|---|---|
 | 公开页 HTML | `s-maxage=300` | ≤5 分钟 |
-| blocks API | `max-age=300, s-maxage=300` | ≤5 分钟 |
+| design `/api/blocks` | `no-store`，410 | 立即 |
+| blocks 页面 301 | `public, max-age=3600` | ≤1 小时；需要立即失效时清缓存 |
 | API 内容接口 | `max-age=300, s-maxage=300` | ≤5 分钟 |
 | API health / 错误 | `no-store` | 立即 |
 | 媒体 | 1 年 immutable | 立即（key 变） |
@@ -151,7 +155,7 @@ npx wrangler rollback <version-id> --name meark-admin
 npx wrangler deployments list --name meark-admin
 ```
 
-`meark-web` / `meark-wiki` / `meark-blocks` / `meark-api` / `meark-lab` 同理。回滚只换代码，不动 D1。
+`meark-web` / `meark-wiki` / `meark-design` / `meark-blocks` / `meark-api` / `meark-lab` 同理。回滚只换代码，不动 D1。
 
 ### 数据库
 
@@ -190,7 +194,9 @@ Worker 回滚不影响域名；如果新域名解析错了，在 Cloudflare DNS 
 - [ ] `https://admin.meark.cn/api/health` 返回 200
 - [ ] 登录 → 新建草稿 → 预览 → 发布 → 公开页 5 分钟内可见
 - [ ] 上传一张 <10 MB 的 WebP，`/media/<key>` 可访问且带 `nosniff`
-- [ ] `https://meark.cn`、`https://wiki.meark.cn`、`https://blocks.meark.cn`、`https://lab.meark.cn` 首屏 200
+- [ ] `https://meark.cn`、`https://wiki.meark.cn`、`https://design.meark.cn`、`https://lab.meark.cn` 首屏 200
+- [ ] `https://blocks.meark.cn/` 301 到 `https://design.meark.cn/`；旧 `/api/blocks` 410
+- [ ] `https://design.meark.cn/api/blocks` 410，`/api/health` 200
 - [ ] `https://api.meark.cn/v1/health` 200 且 `db: "ok"`；`POST /v1/posts` 返回 405；`Origin: https://lab.meark.cn` 预检带 `Access-Control-Allow-Origin`
 - [ ] `yarn design:check:seo` 无红项
 - [ ] 审计日志出现刚才的写操作
