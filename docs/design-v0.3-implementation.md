@@ -357,12 +357,14 @@ yarn visual:update
 yarn visual:check
 ```
 
-部署后记录：
+部署记录（2026-12-06）：
 
-- `meark-design` Worker 新版本 ID。
-- 上一可回滚版本 ID。
-- 生产冒烟结果。
-- 视觉基线更新说明。
+- 代码提交：`ad67db1 feat(design): 上线 Components v0.1`。
+- `meark-design` Worker 新版本 ID：`fc4973b6-b6b3-4763-b530-0fc64291a7da`。
+- 上一可回滚版本 ID：`3e702b7a-ae14-40db-93ac-281400845885`（v0.2）。
+- `yarn smoke`：7 项通过；`design.meark.cn` 首页 200，`/api/blocks` 410，旧域名跳转正常。
+- 生产 Playwright：目录 8 张卡、搜索 `dialog` 剩 1；Dialog 打开焦点“保留”、Esc 返回“打开对话框”；Tooltip 聚焦出现、Esc 关闭；console / page error 0。
+- `yarn visual:update` + `yarn visual:check`：16 张基线 0.00%。本次刷新时线上 wiki 首页已与旧基线不同，基线同时记录了该线上状态；v0.3 自身改动集中在 design 的 4 张。
 
 回滚：在 Cloudflare Worker `meark-design` 选择上一版本重新部署；D1 与旧域名 Worker 本版未改，不需要回滚。客户端若缓存旧 JS，刷新即可；`index.html` 不设长缓存，静态资产带内容哈希。
 

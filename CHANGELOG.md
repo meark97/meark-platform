@@ -4,6 +4,8 @@
 
 ## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）
 
+已部署 `design.meark.cn`，Worker 版本 `fc4973b6-b6b3-4763-b530-0fc64291a7da`。
+
 ### Added
 
 - `apps/design/content/components.json`：8 个基础组件（Button、Input、Select、Checkbox / Radio、Dialog、Tabs、Toast、Tooltip）的完整内容源，含分类、状态、用法、反例、token、无障碍、键盘与 API。

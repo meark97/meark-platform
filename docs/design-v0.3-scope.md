@@ -1,6 +1,6 @@
 # MeArk Design v0.3 范围与验收（Components v0.1）
 
-> 状态：本地实现与验收完成 · 待发布记录 · 最后核对 2026-12-06
+> 状态：已实现、已发布 `design.meark.cn` · 最后核对 2026-12-06
 >
 > 本文定义 v0.3.0 做什么、不做什么、按什么标准验收。实现细节与复刻步骤见 [design-v0.3-implementation](design-v0.3-implementation.md)。
 
