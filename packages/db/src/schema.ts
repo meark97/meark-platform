@@ -40,7 +40,7 @@ export const blocks = sqliteTable(
   "blocks",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    site: text("site").notNull().default("blocks"),
+    site: text("site").notNull().default("design"),
     slug: text("slug").notNull(),
     name: text("name").notNull(),
     summary: text("summary").notNull().default(""),

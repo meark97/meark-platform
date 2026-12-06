@@ -5,7 +5,7 @@ import type { ApiContext } from "../lib/env";
 import { error, json, readJson } from "../lib/respond";
 
 const blockSchema = z.object({
-  site: z.literal(SITE_KEY.BLOCKS).default(SITE_KEY.BLOCKS),
+  site: z.literal(SITE_KEY.DESIGN).default(SITE_KEY.DESIGN),
   slug: z.string().min(1).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: z.string().min(1).max(60),
   summary: z.string().max(200).default(""),
@@ -39,7 +39,7 @@ export async function importRoute(ctx: ApiContext, request: Request): Promise<Re
   await writeAudit(ctx.db, {
     actor: ctx.identity.email,
     action: "block.import",
-    target: SITE_KEY.BLOCKS,
+    target: SITE_KEY.DESIGN,
     detail: { count: parsed.data.blocks.length },
   });
 

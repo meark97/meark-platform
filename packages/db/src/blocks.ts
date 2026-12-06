@@ -18,7 +18,7 @@ export interface BlockInput {
   sortOrder: number;
 }
 
-/** 对外（blocks.meark.cn）只暴露展示需要的字段 */
+/** 设计语言站只暴露展示需要的字段 */
 export interface PublicBlock {
   slug: string;
   name: string;
@@ -76,7 +76,7 @@ function parseMeta(raw: string): Record<string, unknown> {
 }
 
 /**
- * blocks.meark.cn 的唯一读路径：只取 published，按 sortOrder 稳定排序。
+ * 设计语言站的历史数据读路径：只取 published，按 sortOrder 稳定排序。
  * 之前 Worker 里手写 SQL + 自己定义行类型，字段一改就静默错位。
  */
 export async function listPublishedBlocks(db: Db, site: SiteKey): Promise<PublicBlock[]> {

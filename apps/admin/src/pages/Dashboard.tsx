@@ -174,13 +174,13 @@ export function Dashboard() {
           icon="posts"
           note={`已发布 ${stats.posts.published} · 草稿 ${stats.posts.draft}`}
         />
-        <KpiCard label="积木" value={stats.blocks} icon="blocks" note="目录总数，源文件在 blocks" />
+        <KpiCard label="设计资产" value={stats.blocks} icon="blocks" note="D1 记录数，源内容在 design/content" />
         <KpiCard label="媒体" value={stats.media} icon="media" note="图片与文档" />
         <KpiCard
           label="站点"
           value={sites.length}
           icon="globe"
-          note="web · wiki · blocks"
+          note="web · wiki · design"
         />
       </div>
 

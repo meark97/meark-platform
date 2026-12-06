@@ -133,7 +133,7 @@ export function buildLightValues(
   for (const name of customNames) {
     const darkValue = darkTokens[name];
     if (!darkValue) continue;
-    const customGroup = /^--mk-custom-(semantic|scale|alpha)-/.exec(name)?.[1];
+    const customGroup = name.match(/^--mk-custom-(semantic|scale|alpha)-/)?.[1];
     light[name] = customGroup === "semantic" || customGroup === undefined
       ? deriveCustomLight(darkValue)
       : darkValue;

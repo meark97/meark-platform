@@ -61,7 +61,7 @@ export async function readBlockSources(
     const prompt = await readFile(path.join(blocksDir, dir.name, "prompt.md"), "utf8").catch(() => "");
 
     blocks.push({
-      site: SITE_KEY.BLOCKS,
+      site: SITE_KEY.DESIGN,
       slug: dir.name,
       name: meta.name,
       summary: extractSummary(prompt),

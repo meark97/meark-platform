@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * G5 线上冒烟（首次部署后手动触发，不进 push CI）。
- * 覆盖：admin health / web 首页 / wiki 首页 / blocks API；api 与 lab 默认跳过。
+ * 覆盖：admin health / web 首页 / wiki 首页 / design 首页 / design API 410 / 旧域名 301 与 API 410；
+ * api 与 lab 默认跳过。
  * 需要纳入时：SMOKE_INCLUDE_API=1 SMOKE_INCLUDE_LAB=1 node scripts/smoke.mjs
  */
 const checks = [
@@ -33,14 +34,44 @@ const checks = [
     },
   },
   {
+    name: "design.home",
+    url: `${process.env.SMOKE_DESIGN_BASE ?? "https://design.meark.cn"}/`,
+    assert: async (response) => {
+      const html = await response.text();
+      if (response.status !== 200 || !html.includes("MeArk Design")) {
+        throw new Error(`status=${response.status} 缺少 MeArk Design`);
+      }
+      return `${html.length} bytes`;
+    },
+  },
+  {
+    name: "design.api.blocks",
+    url: `${process.env.SMOKE_DESIGN_BASE ?? "https://design.meark.cn"}/api/blocks`,
+    assert: async (response) => {
+      const body = await response.json();
+      if (response.status !== 410 || !body?.error) throw new Error(`status=${response.status}`);
+      return "410";
+    },
+  },
+  {
+    name: "blocks.redirect",
+    url: `${process.env.SMOKE_BLOCKS_BASE ?? "https://blocks.meark.cn"}/colors?x=1`,
+    init: { redirect: "manual" },
+    assert: async (response) => {
+      const location = response.headers.get("location");
+      if (response.status !== 301 || location !== "https://design.meark.cn/colors?x=1") {
+        throw new Error(`status=${response.status} location=${location}`);
+      }
+      return location;
+    },
+  },
+  {
     name: "blocks.api",
     url: `${process.env.SMOKE_BLOCKS_BASE ?? "https://blocks.meark.cn"}/api/blocks`,
     assert: async (response) => {
       const body = await response.json();
-      if (response.status !== 200 || !Array.isArray(body?.blocks) || body.blocks.length === 0) {
-        throw new Error(`status=${response.status} blocks=${body?.blocks?.length}`);
-      }
-      return `${body.blocks.length} blocks`;
+      if (response.status !== 410 || !body?.error) throw new Error(`status=${response.status}`);
+      return "410";
     },
   },
 ];
@@ -71,7 +102,11 @@ if (process.env.SMOKE_INCLUDE_LAB === "1") {
 let failed = 0;
 for (const check of checks) {
   try {
-    const response = await fetch(check.url, { signal: AbortSignal.timeout(10_000), redirect: "follow" });
+    const response = await fetch(check.url, {
+      signal: AbortSignal.timeout(10_000),
+      redirect: "follow",
+      ...check.init,
+    });
     const detail = await check.assert(response);
     const requestId = response.headers.get("x-meark-request-id") ?? "(缺 request-id)";
     console.log(`PASS ${check.name} ${check.url} ${detail} requestId=${requestId}`);

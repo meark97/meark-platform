@@ -263,7 +263,7 @@ yarn dev
 yarn build
 \`\`\`
 
-不包含 Colors 工作台编辑逻辑、预设管理、搜索和 ZIP 导出，这些属于 blocks 站本体。
+不包含 Colors 工作台编辑逻辑、预设管理、搜索和 ZIP 导出，这些属于 MeArk Design 站本体。
 `,
     },
   ]);
@@ -561,7 +561,7 @@ export default function App() {
           <section>
             <p className="kicker">MEARK DESIGN SYSTEM</p>
             <h1>把设计语言，收进一个站。</h1>
-            <p className="lead">这是从 blocks 导出的最小 starter。四个库共用一套 token、图标和主题切换。</p>
+            <p className="lead">这是从 MeArk Design 导出的最小 starter。四个库共用一套 token、图标和主题切换。</p>
             <div className="hero-grid">
               {navItems.slice(1).map((item) => (
                 <button key={item.route} type="button" className="hero-link" onClick={() => go(item.route)}>

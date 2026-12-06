@@ -1,3 +1,4 @@
+import { SITE_KEY } from "@meark/sites";
 import type { BlockSource } from "./blocks-source";
 
 /** 本地 D1 同步用；生产不再走 SQL 直写（见 A-05） */
@@ -39,7 +40,7 @@ ON CONFLICT(site, slug) DO UPDATE SET
   statements.push(
     `UPDATE blocks
 SET status = 'archived', updated_at = ${sqlString(now)}
-WHERE site = 'blocks' AND slug NOT IN (${slugs});`,
+WHERE site = ${sqlString(SITE_KEY.DESIGN)} AND slug NOT IN (${slugs});`,
   );
 
   return `${statements.join("\n\n")}\n`;

@@ -1,6 +1,6 @@
 {
   "name": "@meark/design-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "yarn@1.22.22",
@@ -10,13 +10,11 @@
     "build": "node ../../scripts/design-content.mjs --check && yarn typecheck && vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
     "preview": "vite preview",
-    "deploy": "yarn build && wrangler deploy"
+    "deploy": "yarn build && wrangler deploy",
+    "deploy:redirect": "wrangler deploy -c wrangler.redirect.toml"
   },
   "dependencies": {
-    "@meark/db": "0.1.0",
     "@meark/design": "0.1.0",
-    "@meark/observability": "0.1.0",
-    "@meark/sites": "0.1.0",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

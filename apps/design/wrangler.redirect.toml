@@ -1,0 +1,8 @@
+name = "meark-blocks"
+main = "worker/redirect.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[routes]]
+pattern = "blocks.meark.cn"
+custom_domain = true

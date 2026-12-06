@@ -132,7 +132,7 @@ export function Shell({ children }: { children: ReactNode }) {
             GitHub <Icon name="arrow-up-right" size={14} />
           </a>
           <ThemeToggle />
-          <p className="bl-mobile-nav__version">blocks v1 · 2026</p>
+          <p className="bl-mobile-nav__version">MeArk Design v0.2 · 2026</p>
         </div>
       </dialog>
     </div>

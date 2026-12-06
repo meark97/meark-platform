@@ -10,7 +10,7 @@ import { showToast } from "../lib/toast";
 const SITE_TABS: Array<{ key: string; label: string }> = [
   { key: SITE_KEY.WIKI, label: "知识库" },
   { key: SITE_KEY.WEB, label: "主站" },
-  { key: SITE_KEY.BLOCKS, label: "积木库" },
+  { key: SITE_KEY.DESIGN, label: "设计语言库" },
 ];
 
 const FIELD_DEFS: Array<{ key: string; label: string; hint: string; multiline?: boolean }> = [

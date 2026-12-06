@@ -1,10 +1,3 @@
 {
-  "entries": [
-    {
-      "file": "apps/design/worker/index.ts",
-      "rule": "raw-sql",
-      "reason": "blocks Worker 是唯一允许直连 D1 公开读的边缘入口；A-04 已把手写 SQL 换成 @meark/db 的 listPublishedBlocks。仅当边缘运行时出现 drizzle 不兼容时才允许在此文件恢复裸 SQL。",
-      "expires": "2027-03-31"
-    }
-  ]
+  "entries": []
 }

@@ -27,6 +27,7 @@
     "deploy:admin": "yarn workspace @meark/admin deploy",
     "deploy:api": "yarn workspace @meark/api deploy",
     "deploy:design": "yarn workspace @meark/design-app deploy",
+    "deploy:design:redirect": "yarn workspace @meark/design-app deploy:redirect",
     "deploy:lab": "yarn workspace @meark/lab deploy",
     "deploy:web": "yarn workspace @meark/web deploy",
     "deploy:wiki": "yarn workspace @meark/wiki deploy",

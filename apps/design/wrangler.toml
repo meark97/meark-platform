@@ -1,4 +1,4 @@
-name = "meark-blocks"
+name = "meark-design"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -9,12 +9,6 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
 
-[[d1_databases]]
-binding = "DB"
-database_name = "meark"
-database_id = "18f260e2-095b-4bf1-b883-8d1266507360"
-migrations_dir = "../../packages/db/migrations"
-
 [[routes]]
-pattern = "blocks.meark.cn"
+pattern = "design.meark.cn"
 custom_domain = true

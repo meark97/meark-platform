@@ -2,7 +2,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "https://meark.cn",
   "https://www.meark.cn",
   "https://wiki.meark.cn",
-  "https://blocks.meark.cn",
+  "https://design.meark.cn",
   "https://block.meark.cn",
   "https://lab.meark.cn",
 ];

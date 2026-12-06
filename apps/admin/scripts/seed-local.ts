@@ -170,11 +170,11 @@ async function seedSettings(): Promise<void> {
       },
     },
     {
-      site: SITE_KEY.BLOCKS,
+      site: SITE_KEY.DESIGN,
       values: {
-        site_name: "meark-blocks",
-        tagline: "把想要的效果翻译成 AI 能准确执行的规格",
-        description: "20 个可复用的交互与视觉积木，附效果说明书与代码。",
+        site_name: "meark-design",
+        tagline: "把设计语言，收进一个站",
+        description: "MeArk Design 的个人设计语言库：Colors、Icons、Tokens、Components 与 Motion。",
         contact_email: "hi@meark.cn",
         footer_note: "© 2026 meark",
       },

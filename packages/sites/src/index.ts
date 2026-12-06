@@ -1,6 +1,6 @@
 /**
  * 站点注册表：全仓唯一的 site key 来源。
- * 任何 Worker / 脚本里写 "web" | "wiki" | "blocks" 字面量都视为缺陷（见 G2 守卫）。
+ * 站点键优先从本模块引用；历史 blocks 字面量仍由 G2 守卫拦截。
  */
 export const SITES = [
   {
@@ -20,12 +20,12 @@ export const SITES = [
     kind: "wiki",
   },
   {
-    key: "blocks",
-    name: "meark-blocks",
-    label: "积木库",
-    host: "blocks.meark.cn",
-    accent: "#e8c069",
-    kind: "blocks",
+    key: "design",
+    name: "meark-design",
+    label: "设计语言库",
+    host: "design.meark.cn",
+    accent: "#78a6ff",
+    kind: "design",
   },
 ] as const;
 
@@ -38,7 +38,7 @@ export const SITE_KEYS = SITES.map((site) => site.key) as SiteKey[];
 export const SITE_KEY = {
   WEB: "web",
   WIKI: "wiki",
-  BLOCKS: "blocks",
+  DESIGN: "design",
 } as const satisfies Record<string, SiteKey>;
 
 export function findSite(key: string): SiteDefinition | null {

@@ -7,13 +7,13 @@ const COPY = {
     title: "Components",
     icon: "component",
     lead: "组件库还在整理。先把 token 和图标打稳，再决定组件的最小集合。",
-    note: "v1 只上线 Colors 与 Icons。Components 与 Motion 保留入口，不提供空壳详情页。",
+    note: "当前只上线 Colors 与 Icons。Components 与 Motion 保留入口，不提供空壳详情页。",
   },
   motion: {
     title: "Motion",
     icon: "motion",
     lead: "动效库还在整理。曲线、时长和交互节奏会跟组件一起定，不先造孤立的效果。",
-    note: "v1 只上线 Colors 与 Icons。Components 与 Motion 保留入口，不提供空壳详情页。",
+    note: "当前只上线 Colors 与 Icons。Components 与 Motion 保留入口，不提供空壳详情页。",
   },
 } as const;
 

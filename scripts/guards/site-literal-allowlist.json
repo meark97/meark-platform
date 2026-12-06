@@ -16,13 +16,6 @@
     },
     {
       "file": "packages/db/src/schema.ts",
-      "line": 43,
-      "literal": "blocks",
-      "reason": "blocks.site 列默认值，属于存储契约",
-      "expires": "2027-06-30"
-    },
-    {
-      "file": "packages/db/src/schema.ts",
       "line": 80,
       "literal": "web",
       "reason": "profile_entries.site 列默认值，属于存储契约",
@@ -40,13 +33,6 @@
       "line": 177,
       "literal": "blocks",
       "reason": "图标名 icon=\"blocks\"，与站点键无关",
-      "expires": "2027-06-30"
-    },
-    {
-      "file": "apps/admin/test/blocks-sql.test.mjs",
-      "line": 6,
-      "literal": "blocks",
-      "reason": "测试固定 fixture：断言 SQL 里写入的 site 值",
       "expires": "2027-06-30"
     },
     {

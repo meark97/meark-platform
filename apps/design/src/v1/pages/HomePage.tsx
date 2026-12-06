@@ -58,7 +58,7 @@ export function HomePage() {
     <div className="bl-home">
       <section className="bl-home__hero">
         <div className="bl-home__hero-copy">
-          <p className="bl-kicker">MEARK DESIGN SYSTEM · V1</p>
+          <p className="bl-kicker">MEARK DESIGN SYSTEM · V0.2</p>
           <h1>
             把设计语言，
             <br />
@@ -140,7 +140,7 @@ export function HomePage() {
       </section>
 
       <footer className="bl-home__foot">
-        <p>MeArk Design v1 只做本地与预览验收，不替换线上 blocks.meark.cn。</p>
+        <p>MeArk Design 是个人设计语言库：Colors、Icons、Tokens 与可复制的代码输出收在一处。</p>
         <Link className="bl-text-link" to="/tokens">
           查看 Tokens <Icon name="chevron-right" size={14} />
         </Link>

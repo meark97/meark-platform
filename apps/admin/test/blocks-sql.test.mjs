@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildSql, sqlString } from "../scripts/blocks-sql.ts";
 
 const block = {
-  site: "blocks",
+  site: "design",
   slug: "bento-grid",
   name: "Bento 网格",
   summary: "it's a summary",
@@ -25,7 +25,7 @@ test("buildSql emits one upsert per block plus archive sweep", () => {
   assert.match(sql, /'it''s a summary'/);
   assert.match(sql, /'2026-12-04T00:00:00.000Z'/);
   assert.match(sql, /UPDATE blocks\s+SET status = 'archived'/);
-  assert.match(sql, /slug NOT IN \('bento-grid'\)/);
+  assert.match(sql, /WHERE site = 'design' AND slug NOT IN \('bento-grid'\)/);
 });
 
 test("buildSql returns empty string for empty input", () => {
