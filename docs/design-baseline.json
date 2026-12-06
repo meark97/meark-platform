@@ -41,25 +41,25 @@
   "wiki#control": {
     "apps/wiki/src/styles/wiki.css|height 420px": 1
   },
-  "blocks": {
-    "apps/blocks/src/App.tsx|560px": 1,
-    "apps/blocks/src/App.tsx|220px": 1,
-    "apps/blocks/src/components/BlockCard.tsx|200px": 1,
-    "apps/blocks/src/components/BlockDrawer.tsx|680px": 1,
-    "apps/blocks/src/components/BlockDrawer.tsx|480px": 1,
-    "apps/blocks/src/components/BlockDrawer.tsx|320px": 1,
-    "apps/blocks/src/components/BlockDrawer.tsx|360px": 1,
-    "apps/blocks/src/components/ComposerPanel.tsx|900px": 1,
-    "apps/blocks/src/components/ComposerPanel.tsx|340px": 1,
-    "apps/blocks/src/components/ComposerPanel.tsx|240px": 1,
-    "apps/blocks/src/lib/composer.ts|375px": 1,
-    "apps/blocks/src/styles.css|24px": 1,
-    "apps/blocks/src/styles.css|16px": 1,
-    "apps/blocks/src/styles.css|8px": 2,
-    "apps/blocks/src/styles.css|999px": 1
+  "design": {
+    "apps/design/src/App.tsx|560px": 1,
+    "apps/design/src/App.tsx|220px": 1,
+    "apps/design/src/components/BlockCard.tsx|200px": 1,
+    "apps/design/src/components/BlockDrawer.tsx|680px": 1,
+    "apps/design/src/components/BlockDrawer.tsx|480px": 1,
+    "apps/design/src/components/BlockDrawer.tsx|320px": 1,
+    "apps/design/src/components/BlockDrawer.tsx|360px": 1,
+    "apps/design/src/components/ComposerPanel.tsx|900px": 1,
+    "apps/design/src/components/ComposerPanel.tsx|340px": 1,
+    "apps/design/src/components/ComposerPanel.tsx|240px": 1,
+    "apps/design/src/lib/composer.ts|375px": 1,
+    "apps/design/src/styles.css|24px": 1,
+    "apps/design/src/styles.css|16px": 1,
+    "apps/design/src/styles.css|8px": 2,
+    "apps/design/src/styles.css|999px": 1
   },
-  "blocks#control": {
-    "apps/blocks/src/styles.css|height 8px": 1
+  "design#control": {
+    "apps/design/src/styles.css|height 8px": 1
   },
   "admin": {
     "apps/admin/src/App.tsx|420px": 1,

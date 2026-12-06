@@ -43,7 +43,7 @@ yarn db:seed:local  # 可选：导入现有 wiki / blocks / settings
 | 闸门 | 命令 | 何时必须过 |
 |---|---|---|
 | 类型 | `yarn typecheck:all` | 每次提交前 |
-| 构建 | `yarn build:admin` / `build:web` / `build:wiki` / `build:blocks` | 改到对应端时 |
+| 构建 | `yarn build:admin` / `build:web` / `build:wiki` / `build:design` | 改到对应端时 |
 | 设计边界 | `yarn design:check` | 改任何 CSS / 页面 / contract 时 |
 | 线上 SEO | `yarn design:check:seo` | 部署后、改 meta 时 |
 | 视觉回归 | `yarn visual:check` | 改首屏或共享令牌时 |

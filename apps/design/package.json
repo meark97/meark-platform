@@ -1,5 +1,5 @@
 {
-  "name": "@meark/blocks",
+  "name": "@meark/design-app",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "wrangler dev --port 8790",
-    "build": "yarn typecheck && vite build",
+    "build": "node ../../scripts/design-content.mjs --check && yarn typecheck && vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
     "preview": "vite preview",
     "deploy": "yarn build && wrangler deploy"

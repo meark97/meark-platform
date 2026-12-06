@@ -1,16 +1,16 @@
 name: Smoke (manual)
 
 # G5：首次部署后手动触发；不要挂 push，避免线上抖动时误报。
-# 默认只测已解析域名；api.meark.cn / lab.meark.cn 仍是 NXDOMAIN，需要时用 inputs 打开。
+# 默认只测四个主域；api.meark.cn / lab.meark.cn 已上线，需要时用 inputs 打开。
 on:
   workflow_dispatch:
     inputs:
       include_api:
-        description: "纳入 api.meark.cn（DNS 未解析前保持关闭）"
+        description: "纳入 api.meark.cn（默认关闭，按需开启）"
         type: boolean
         default: false
       include_lab:
-        description: "纳入 lab.meark.cn（DNS 未解析前保持关闭）"
+        description: "纳入 lab.meark.cn（默认关闭，按需开启）"
         type: boolean
         default: false
 

@@ -93,7 +93,6 @@ kbd,
 pre,
 samp {
   font-family: var(--mk-font-mono);
-  font-size: 0.9em;
 }
 
 ::selection {
@@ -118,7 +117,7 @@ samp {
   border-radius: var(--mk-radius-sm);
   background: var(--mk-surface-2);
   color: var(--mk-text);
-  font-size: var(--mk-text-sm);
+  font-size: inherit;
   transform: translateY(calc(-100% - var(--mk-space-3) * 2));
   transition: transform var(--mk-dur-fast) var(--mk-ease);
 }
@@ -172,20 +171,6 @@ samp {
   height: 6px;
   border-radius: 50%;
   background: var(--mk-accent);
-}
-
-.mk-display {
-  font-size: var(--mk-text-display);
-  font-weight: 600;
-  letter-spacing: var(--mk-tracking-display);
-  line-height: 1.02;
-  text-wrap: balance;
-}
-
-.mk-title {
-  font-size: var(--mk-text-2xl);
-  font-weight: 600;
-  letter-spacing: var(--mk-tracking-tight);
 }
 
 .mk-section {

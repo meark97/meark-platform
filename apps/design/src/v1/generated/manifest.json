@@ -1,0 +1,3298 @@
+{
+  "version": 1,
+  "generatedFrom": {
+    "tokens": "content/tokens.json",
+    "icons": "content/icons.json"
+  },
+  "entries": [
+    {
+      "type": "color",
+      "name": "accent",
+      "title": "品牌强调",
+      "description": "唯一品牌色，只用动作、选中与链接。",
+      "categories": [
+        "semantic",
+        "brand"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "brand"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-accent",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "accent-strong",
+      "title": "强调按压",
+      "description": "强调色的按压与高优先级状态。",
+      "categories": [
+        "semantic",
+        "brand"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "brand"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-accent-strong",
+        "group": "semantic",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "alpha-accent",
+      "title": "强调透明层",
+      "description": "品牌色软背景与选中态。",
+      "categories": [
+        "alpha",
+        "alpha"
+      ],
+      "tags": [
+        "color",
+        "alpha",
+        "alpha"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-alpha-accent",
+        "group": "alpha",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "alpha-ink",
+      "title": "墨色透明层",
+      "description": "文字或图标周围的轻量遮罩。",
+      "categories": [
+        "alpha",
+        "alpha"
+      ],
+      "tags": [
+        "color",
+        "alpha",
+        "alpha"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-alpha-ink",
+        "group": "alpha",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "alpha-soft",
+      "title": "柔光层",
+      "description": "hover、选中与轻微分层的透明层。",
+      "categories": [
+        "alpha",
+        "alpha"
+      ],
+      "tags": [
+        "color",
+        "alpha",
+        "alpha"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-alpha-soft",
+        "group": "alpha",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "alpha-strong",
+      "title": "强透明层",
+      "description": "需要更明确存在感的透明层。",
+      "categories": [
+        "alpha",
+        "alpha"
+      ],
+      "tags": [
+        "color",
+        "alpha",
+        "alpha"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-alpha-strong",
+        "group": "alpha",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-100",
+      "title": "Amber 100",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "100"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-100",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-200",
+      "title": "Amber 200",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "200"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-200",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-300",
+      "title": "Amber 300",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "300"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-300",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-400",
+      "title": "Amber 400",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "400"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-400",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-50",
+      "title": "Amber 50",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "50"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-50",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-500",
+      "title": "Amber 500",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "500"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-500",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-600",
+      "title": "Amber 600",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "600"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-600",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-700",
+      "title": "Amber 700",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "700"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-700",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-800",
+      "title": "Amber 800",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "800"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-800",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-900",
+      "title": "Amber 900",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "900"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-900",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "amber-950",
+      "title": "Amber 950",
+      "description": "警告状态的原始色阶。",
+      "categories": [
+        "scale",
+        "amber"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "amber",
+        "950"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-amber-950",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "bg",
+      "title": "页面底",
+      "description": "页面最底层，工作台与目录共用。",
+      "categories": [
+        "semantic",
+        "surface"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "surface"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-bg",
+        "group": "semantic",
+        "role": "background"
+      }
+    },
+    {
+      "type": "color",
+      "name": "bg-sunken",
+      "title": "下沉底",
+      "description": "代码块、空状态和画布外的下沉区域。",
+      "categories": [
+        "semantic",
+        "surface"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "surface"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-bg-sunken",
+        "group": "semantic",
+        "role": "background"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-100",
+      "title": "Blue 100",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "100"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-100",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-200",
+      "title": "Blue 200",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "200"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-200",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-300",
+      "title": "Blue 300",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "300"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-300",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-400",
+      "title": "Blue 400",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "400"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-400",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-50",
+      "title": "Blue 50",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "50"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-50",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-500",
+      "title": "Blue 500",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "500"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-500",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-600",
+      "title": "Blue 600",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "600"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-600",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-700",
+      "title": "Blue 700",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "700"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-700",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-800",
+      "title": "Blue 800",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "800"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-800",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-900",
+      "title": "Blue 900",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "900"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-900",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "blue-950",
+      "title": "Blue 950",
+      "description": "品牌蓝的原始色阶，用于建立强调色。",
+      "categories": [
+        "scale",
+        "blue"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "blue",
+        "950"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-blue-950",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "danger",
+      "title": "危险",
+      "description": "错误、破坏性操作与对比度失败。",
+      "categories": [
+        "semantic",
+        "status"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "status"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-danger",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-100",
+      "title": "Green 100",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "100"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-100",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-200",
+      "title": "Green 200",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "200"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-200",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-300",
+      "title": "Green 300",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "300"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-300",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-400",
+      "title": "Green 400",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "400"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-400",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-50",
+      "title": "Green 50",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "50"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-50",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-500",
+      "title": "Green 500",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "500"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-500",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-600",
+      "title": "Green 600",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "600"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-600",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-700",
+      "title": "Green 700",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "700"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-700",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-800",
+      "title": "Green 800",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "800"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-800",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-900",
+      "title": "Green 900",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "900"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-900",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "green-950",
+      "title": "Green 950",
+      "description": "成功状态的原始色阶。",
+      "categories": [
+        "scale",
+        "green"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "green",
+        "950"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-green-950",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "inverse-bg",
+      "title": "反色底",
+      "description": "固定在两套主题下都保持墨色的块。",
+      "categories": [
+        "semantic",
+        "inverse"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "inverse"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-inverse-bg",
+        "group": "semantic",
+        "role": "background"
+      }
+    },
+    {
+      "type": "color",
+      "name": "inverse-ink",
+      "title": "反色主文字",
+      "description": "反色块上的主文字。",
+      "categories": [
+        "semantic",
+        "inverse"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "inverse"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-inverse-ink",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "inverse-muted",
+      "title": "反色次级文字",
+      "description": "反色块上的说明文字。",
+      "categories": [
+        "semantic",
+        "inverse"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "inverse"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-inverse-muted",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "line",
+      "title": "描边",
+      "description": "默认发丝线与分区边界。",
+      "categories": [
+        "semantic",
+        "line"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "line"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-line",
+        "group": "semantic",
+        "role": "line"
+      }
+    },
+    {
+      "type": "color",
+      "name": "line-accent",
+      "title": "强调描边",
+      "description": "选中项、强调控件与品牌色边界。",
+      "categories": [
+        "semantic",
+        "line"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "line"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-line-accent",
+        "group": "semantic",
+        "role": "line"
+      }
+    },
+    {
+      "type": "color",
+      "name": "line-strong",
+      "title": "强描边",
+      "description": "hover、聚焦与需要更明确边界的位置。",
+      "categories": [
+        "semantic",
+        "line"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "line"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-line-strong",
+        "group": "semantic",
+        "role": "line"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-100",
+      "title": "Neutral 100",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "100"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-100",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-200",
+      "title": "Neutral 200",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "200"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-200",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-300",
+      "title": "Neutral 300",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "300"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-300",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-400",
+      "title": "Neutral 400",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "400"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-400",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-50",
+      "title": "Neutral 50",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "50"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-50",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-500",
+      "title": "Neutral 500",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "500"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-500",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-600",
+      "title": "Neutral 600",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "600"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-600",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-700",
+      "title": "Neutral 700",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "700"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-700",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-800",
+      "title": "Neutral 800",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "800"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-800",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-900",
+      "title": "Neutral 900",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "900"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-900",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "neutral-950",
+      "title": "Neutral 950",
+      "description": "从纸白到近黑的通用灰阶。",
+      "categories": [
+        "scale",
+        "neutral"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "neutral",
+        "950"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-neutral-950",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-100",
+      "title": "Red 100",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "100"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-100",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-200",
+      "title": "Red 200",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "200"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-200",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-300",
+      "title": "Red 300",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "300"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-300",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-400",
+      "title": "Red 400",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "400"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-400",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-50",
+      "title": "Red 50",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "50"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-50",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-500",
+      "title": "Red 500",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "500"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-500",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-600",
+      "title": "Red 600",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "600"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-600",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-700",
+      "title": "Red 700",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "700"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-700",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-800",
+      "title": "Red 800",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "800"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-800",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-900",
+      "title": "Red 900",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "900"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-900",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "red-950",
+      "title": "Red 950",
+      "description": "危险状态的原始色阶。",
+      "categories": [
+        "scale",
+        "red"
+      ],
+      "tags": [
+        "color",
+        "scale",
+        "red",
+        "950"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-red-950",
+        "group": "scale",
+        "role": "other"
+      }
+    },
+    {
+      "type": "color",
+      "name": "success",
+      "title": "成功",
+      "description": "保存成功、通过校验等状态。",
+      "categories": [
+        "semantic",
+        "status"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "status"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-success",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "surface",
+      "title": "一级表面",
+      "description": "面板、卡片与目录项的默认底色。",
+      "categories": [
+        "semantic",
+        "surface"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "surface"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-surface",
+        "group": "semantic",
+        "role": "background"
+      }
+    },
+    {
+      "type": "color",
+      "name": "surface-2",
+      "title": "二级表面",
+      "description": "hover、选中行与输入框底色。",
+      "categories": [
+        "semantic",
+        "surface"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "surface"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-surface-2",
+        "group": "semantic",
+        "role": "background"
+      }
+    },
+    {
+      "type": "color",
+      "name": "surface-3",
+      "title": "三级表面",
+      "description": "轨道、标签与更靠近前景的表面。",
+      "categories": [
+        "semantic",
+        "surface"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "surface"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-surface-3",
+        "group": "semantic",
+        "role": "background"
+      }
+    },
+    {
+      "type": "color",
+      "name": "text",
+      "title": "主文字",
+      "description": "标题、正文与主要操作文字。",
+      "categories": [
+        "semantic",
+        "text"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "text"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-text",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "text-2",
+      "title": "次级文字",
+      "description": "说明、辅助信息与表单标签。",
+      "categories": [
+        "semantic",
+        "text"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "text"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-text-2",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "text-3",
+      "title": "弱化文字",
+      "description": "占位、meta 与不抢注意力的注释。",
+      "categories": [
+        "semantic",
+        "text"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "text"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-text-3",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "color",
+      "name": "warning",
+      "title": "警告",
+      "description": "需要留意但不阻止操作的状态。",
+      "categories": [
+        "semantic",
+        "status"
+      ],
+      "tags": [
+        "color",
+        "semantic",
+        "status"
+      ],
+      "files": [
+        "tokens.css",
+        "tailwind.css"
+      ],
+      "docs": [
+        "/colors",
+        "/tokens"
+      ],
+      "meta": {
+        "tokenName": "--mk-warning",
+        "group": "semantic",
+        "role": "foreground"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "alert",
+      "title": "提醒",
+      "description": "需要注意的警告或阻塞。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "alert",
+        "warning"
+      ],
+      "files": [
+        "icons/alert.svg",
+        "icons/alert.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Alert"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "alpha",
+      "title": "透明层",
+      "description": "描边与透明层 token。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "alpha",
+        "color"
+      ],
+      "files": [
+        "icons/alpha.svg",
+        "icons/alpha.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Alpha"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "arrow-left",
+      "title": "返回",
+      "description": "返回上一页。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "arrow",
+        "back"
+      ],
+      "files": [
+        "icons/arrow-left.svg",
+        "icons/arrow-left.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "ArrowLeft"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "arrow-up-right",
+      "title": "外链",
+      "description": "跳转到外部页面。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "arrow",
+        "external"
+      ],
+      "files": [
+        "icons/arrow-up-right.svg",
+        "icons/arrow-up-right.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "ArrowUpRight"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "bolt",
+      "title": "快速",
+      "description": "快速操作与动效入口。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "fast",
+        "motion"
+      ],
+      "files": [
+        "icons/bolt.svg",
+        "icons/bolt.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Bolt"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "book",
+      "title": "文档",
+      "description": "阅读规范与文档。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "docs",
+        "read"
+      ],
+      "files": [
+        "icons/book.svg",
+        "icons/book.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Book"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "braces",
+      "title": "配置",
+      "description": "查看 token 配置与代码输出。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "code",
+        "config"
+      ],
+      "files": [
+        "icons/braces.svg",
+        "icons/braces.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Braces"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "check",
+      "title": "通过",
+      "description": "保存成功或校验通过。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "check",
+        "success"
+      ],
+      "files": [
+        "icons/check.svg",
+        "icons/check.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Check"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "chevron-down",
+      "title": "展开",
+      "description": "展开分组或菜单。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "chevron",
+        "expand"
+      ],
+      "files": [
+        "icons/chevron-down.svg",
+        "icons/chevron-down.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "ChevronDown"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "chevron-right",
+      "title": "前进",
+      "description": "进入下一级或打开详情。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "chevron",
+        "next"
+      ],
+      "files": [
+        "icons/chevron-right.svg",
+        "icons/chevron-right.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "ChevronRight"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "close",
+      "title": "关闭",
+      "description": "关闭抽屉、对话框或提示。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "close",
+        "dismiss"
+      ],
+      "files": [
+        "icons/close.svg",
+        "icons/close.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Close"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "code",
+      "title": "代码",
+      "description": "查看 CSS、Tailwind 或 React 代码。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "code",
+        "developer"
+      ],
+      "files": [
+        "icons/code.svg",
+        "icons/code.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Code"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "component",
+      "title": "组件",
+      "description": "Components 库入口。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "component"
+      ],
+      "files": [
+        "icons/component.svg",
+        "icons/component.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Component"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "copy",
+      "title": "复制",
+      "description": "复制代码或 SVG。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "copy",
+        "code"
+      ],
+      "files": [
+        "icons/copy.svg",
+        "icons/copy.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Copy"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "dot",
+      "title": "状态点",
+      "description": "表示启用、在线或当前状态。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "status",
+        "dot"
+      ],
+      "files": [
+        "icons/dot.svg",
+        "icons/dot.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Dot"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "download",
+      "title": "下载",
+      "description": "下载 SVG、CSS 或 starter。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "download",
+        "file"
+      ],
+      "files": [
+        "icons/download.svg",
+        "icons/download.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Download"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "external",
+      "title": "外部",
+      "description": "在新窗口中打开外部资源。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "external",
+        "link"
+      ],
+      "files": [
+        "icons/external.svg",
+        "icons/external.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "External"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "eye",
+      "title": "预览",
+      "description": "打开预览或查看对比度示例。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "preview",
+        "view"
+      ],
+      "files": [
+        "icons/eye.svg",
+        "icons/eye.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Eye"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "filter",
+      "title": "筛选",
+      "description": "按分类或标签筛选列表。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "filter"
+      ],
+      "files": [
+        "icons/filter.svg",
+        "icons/filter.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Filter"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "home",
+      "title": "首页",
+      "description": "回到设计语言站首页。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "home"
+      ],
+      "files": [
+        "icons/home.svg",
+        "icons/home.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Home"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "info",
+      "title": "说明",
+      "description": "补充说明与帮助信息。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "info",
+        "help"
+      ],
+      "files": [
+        "icons/info.svg",
+        "icons/info.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Info"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "layers",
+      "title": "层级",
+      "description": "查看 token 分组与层级。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "layers",
+        "token"
+      ],
+      "files": [
+        "icons/layers.svg",
+        "icons/layers.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Layers"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "lock",
+      "title": "只读",
+      "description": "亮色推导值只读。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "lock",
+        "readonly"
+      ],
+      "files": [
+        "icons/lock.svg",
+        "icons/lock.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Lock"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "menu",
+      "title": "菜单",
+      "description": "移动端打开主导航。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "mobile"
+      ],
+      "files": [
+        "icons/menu.svg",
+        "icons/menu.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Menu"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "monitor",
+      "title": "跟随系统",
+      "description": "跟随系统主题。",
+      "categories": [
+        "主题"
+      ],
+      "tags": [
+        "theme",
+        "system"
+      ],
+      "files": [
+        "icons/monitor.svg",
+        "icons/monitor.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Monitor"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "moon",
+      "title": "暗色",
+      "description": "切换暗色主题。",
+      "categories": [
+        "主题"
+      ],
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "files": [
+        "icons/moon.svg",
+        "icons/moon.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Moon"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "motion",
+      "title": "动效",
+      "description": "Motion 库入口。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "motion"
+      ],
+      "files": [
+        "icons/motion.svg",
+        "icons/motion.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Motion"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "palette",
+      "title": "色板",
+      "description": "Colors 目录与工作台入口。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "color"
+      ],
+      "files": [
+        "icons/palette.svg",
+        "icons/palette.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Palette"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "pencil",
+      "title": "重命名",
+      "description": "修改预设名称或文本。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "edit",
+        "rename"
+      ],
+      "files": [
+        "icons/pencil.svg",
+        "icons/pencil.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Pencil"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "plus",
+      "title": "新增",
+      "description": "新增预设或自定义 token。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "add",
+        "create"
+      ],
+      "files": [
+        "icons/plus.svg",
+        "icons/plus.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Plus"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "redo",
+      "title": "重做",
+      "description": "重做被撤销的编辑。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "history",
+        "redo"
+      ],
+      "files": [
+        "icons/redo.svg",
+        "icons/redo.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Redo"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "reset",
+      "title": "重置",
+      "description": "回到当前预设的初始值。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "history",
+        "reset"
+      ],
+      "files": [
+        "icons/reset.svg",
+        "icons/reset.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Reset"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "save",
+      "title": "保存",
+      "description": "保存当前预设。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "save",
+        "preset"
+      ],
+      "files": [
+        "icons/save.svg",
+        "icons/save.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Save"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "scale",
+      "title": "色阶",
+      "description": "原始色阶与 alpha 阶。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "scale",
+        "color"
+      ],
+      "files": [
+        "icons/scale.svg",
+        "icons/scale.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Scale"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "search",
+      "title": "搜索",
+      "description": "模块内搜索。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "search",
+        "filter"
+      ],
+      "files": [
+        "icons/search.svg",
+        "icons/search.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Search"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "shapes",
+      "title": "图标",
+      "description": "Icons 列表入口。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "icon"
+      ],
+      "files": [
+        "icons/shapes.svg",
+        "icons/shapes.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Shapes"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "sliders",
+      "title": "调节",
+      "description": "调节参数与工作台选项。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "settings",
+        "filter"
+      ],
+      "files": [
+        "icons/sliders.svg",
+        "icons/sliders.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Sliders"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "sun",
+      "title": "亮色",
+      "description": "切换亮色主题。",
+      "categories": [
+        "主题"
+      ],
+      "tags": [
+        "theme",
+        "light"
+      ],
+      "files": [
+        "icons/sun.svg",
+        "icons/sun.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Sun"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "trash",
+      "title": "删除",
+      "description": "删除预设或自定义 token。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "delete",
+        "danger"
+      ],
+      "files": [
+        "icons/trash.svg",
+        "icons/trash.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Trash"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "type",
+      "title": "字体",
+      "description": "Tokens 页面入口。",
+      "categories": [
+        "导航"
+      ],
+      "tags": [
+        "nav",
+        "type",
+        "token"
+      ],
+      "files": [
+        "icons/type.svg",
+        "icons/type.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Type"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "undo",
+      "title": "撤销",
+      "description": "撤销最近一次编辑。",
+      "categories": [
+        "编辑"
+      ],
+      "tags": [
+        "history",
+        "undo"
+      ],
+      "files": [
+        "icons/undo.svg",
+        "icons/undo.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Undo"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "upload",
+      "title": "导入",
+      "description": "导入本地 JSON 预设。",
+      "categories": [
+        "文件"
+      ],
+      "tags": [
+        "upload",
+        "import"
+      ],
+      "files": [
+        "icons/upload.svg",
+        "icons/upload.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "Upload"
+      }
+    }
+  ]
+}

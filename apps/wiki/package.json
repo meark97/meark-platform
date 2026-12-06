@@ -14,6 +14,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/rss": "^4.0.20",
+    "@lucide/astro": "^1.88.0",
     "@meark/content": "0.1.0",
     "@meark/db": "0.1.0",
     "@meark/design": "0.1.0",

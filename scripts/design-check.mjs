@@ -15,8 +15,8 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITES = ["web", "wiki", "blocks", "admin"];
-const PREFIX = { web: "wb-", wiki: "wk-", blocks: "bl-", admin: "ad-" };
+const SITES = ["web", "wiki", "design", "admin"];
+const PREFIX = { web: "wb-", wiki: "wk-", design: "bl-", admin: "ad-" };
 const BASELINE_PATH = join(ROOT, "docs/design-baseline.json");
 
 const args = process.argv.slice(2);
@@ -157,10 +157,11 @@ function checkContract(site, c) {
     if (missing.length) bad.push(`perfBudget.target 缺数值 ${missing.join(",")}`);
     if (!pb.measured || typeof pb.measured !== "object") bad.push("perfBudget.measured 未填（记录与目标必须分开）");
   }
-  // S-08：页头导航项 ≤5；允许 0（工具型站点把跨站入口交给页脚，需显式声明）
+  // S-08：页头导航项默认 ≤5；design 设计语言站允许 6（总览 + 五个库）。
   if ("headerNavItems" in c) {
     const n = c.headerNavItems;
-    if (!Number.isInteger(n) || n < 0 || n > 5) bad.push(`headerNavItems=${JSON.stringify(n)} ∉ 0..5`);
+    const max = site === "design" ? 6 : 5;
+    if (!Number.isInteger(n) || n < 0 || n > max) bad.push(`headerNavItems=${JSON.stringify(n)} ∉ 0..${max}`);
   }
   if (typeof c.entryMotion === "string") {
     const m = c.entryMotion.match(/-(\d+)ms$/);
@@ -385,7 +386,7 @@ function tokenBlock(css, selector) {
   return map;
 }
 function checkDemoTheme() {
-  const base = join(ROOT, "apps/blocks/public/effects");
+  const base = join(ROOT, "apps/design/public/effects");
   const baseCss = read(join(base, "shared/base.css"));
   const dark = tokenBlock(baseCss, ":root");
   const light = tokenBlock(baseCss, "@media (prefers-color-scheme: light)");
@@ -434,10 +435,10 @@ function checkDemoTheme() {
     }
   }
   if (off.length) problems.push(...off.slice(0, 4));
-  if (problems.length) red("blocks", "V-10", `画布双主题：${problems.slice(0, 4).join("；")}`);
+  if (problems.length) red("design", "V-10", `画布双主题：${problems.slice(0, 4).join("；")}`);
   else {
     const minLight = Math.min(...pairs[0].map((fg) => Math.min(...pairs[1].map((bg) => contrast(light[fg], light[bg])))));
-    green("blocks", "V-10", `${demos.length} 个 demo 均引 base.css · <style> 裸色值 ${bare} 处 · 文本/强调 × 三底 亮 ${minLight.toFixed(2)} 起、两主题均 ≥4.5`);
+    green("design", "V-10", `${demos.length} 个 demo 均引 base.css · <style> 裸色值 ${bare} 处 · 文本/强调 × 三底 亮 ${minLight.toFixed(2)} 起、两主题均 ≥4.5`);
   }
 }
 

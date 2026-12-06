@@ -1,7 +1,11 @@
 #!/bin/sh
-# 共享层纪律卡点：字面量 ratchet、合同字段、组件尺寸、对比度
+# 共享层纪律卡点：字面量 ratchet、合同字段、组件尺寸、对比度、7 条设计规则
 cd "$(git rev-parse --show-toplevel)" || exit 0
 node scripts/design-check.mjs || {
   echo "✗ design:check 未通过，提交已中止。确认是误报后再用 --no-verify 跳过。" >&2
+  exit 1
+}
+node scripts/design-rules-check.mjs || {
+  echo "✗ design:rules 未通过，提交已中止。确认是误报后再用 --no-verify 跳过。" >&2
   exit 1
 }

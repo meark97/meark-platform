@@ -1,22 +1,33 @@
-# 积木库（meark-blocks）
+# 旧版积木库（meark-blocks，历史记录）
 
-> 状态：现状 · 最后核对 2026-12-03
-> 代码：`apps/blocks`（React 19 SPA + 只读 Worker API + 静态 demo）。数据字段见 [data-model](data-model.md) 的 `blocks`。
+> 状态：现状 · 最后核对 2026-12-06
+> 代码：`apps/design`（旧版：React 19 SPA + 只读 Worker API + 静态 demo）。数据字段见 [data-model](data-model.md) 的 `blocks`。
+> 本文是旧版 20 块积木目录的现状记录；v1 目标、范围与验收见 [design-v1-acceptance](design-v1-acceptance.md)，实现细节与复刻步骤见 [design-v1-implementation](design-v1-implementation.md)。新 v1 不按本文实现。
 
 ## 1. 定位
 
-- 域名：`blocks.meark.cn`。
-- **前端积木目录**：20 块动效 / 交互 / 布局 / 组件，每块带实时 demo、可调参数、无障碍与边界说明、一份能直接交给 AI 的实现规格。
-- 不是组件库：没有 npm 包、没有安装命令；交付的是“规格文本 + 可运行 demo”，由使用者交给 AI 或自己实现。
-- 材质是“玻璃台面”：黑色 hero 区块、强调色演示台、无边框截图墙。
+### 1.1 旧版定位（legacy）
 
-## 2. 技术形态
+- 域名：`blocks.meark.cn`。
+- **旧版前端积木目录**：20 块动效 / 交互 / 布局 / 组件，每块带实时 demo、可调参数、无障碍与边界说明、一份能直接交给 AI 的实现规格。
+- 旧版不是组件库：没有 npm 包、没有安装命令；交付的是“规格文本 + 可运行 demo”，由使用者交给 AI 或自己实现。
+- 旧版材质是“玻璃台面”：黑色 hero 区块、强调色演示台、无边框截图墙。
+
+### 1.2 v1 重构定位（2026-12-06 起）
+
+- `apps/design` 重构为个人设计语言站：组件库 / 动效库 / icon 库 / colors 库集中在一个站。
+- v1 只上线 Colors / Icons；Components / Motion 显示“即将上线”；旧 20 个 effects 不迁移。
+- 全局导航采用顶部 tab（总览 / Colors / Icons / Components / Motion / Tokens），不再使用跨页面侧栏；工作台左侧 token 面板属于任务面板。
+- 首版在本地/预览验收，不替换线上 `blocks.meark.cn`，不改旧 blocks 代码，不发 npm 包。
+- 完整验收见 [design-v1-acceptance](design-v1-acceptance.md)，实现细节见 [design-v1-implementation](design-v1-implementation.md)。
+
+## 2. 旧版技术形态（legacy）
 
 | 层 | 实现 |
 |---|---|
 | 前端 | React 19 + Vite 8 + Tailwind 4；单页，无路由 |
 | 数据 | `GET /api/blocks` 读 D1（`site='blocks'` 且 `published`） |
-| API | `apps/blocks/worker/index.ts`，只读，带 CORS 与 5 分钟缓存 |
+| API | `apps/design/worker/index.ts`，只读，带 CORS 与 5 分钟缓存 |
 | demo | `public/effects/<slug>/demo.html` + `public/effects/shared/base.css`，原生 HTML/CSS/JS |
 | 首屏 | `index.html` 内联骨架（h1 + lead + 空演示台），JS 到达前先画 LCP |
 
@@ -25,7 +36,7 @@
 - 唯一内容源是 `meark-blocks/effects/<slug>/meta.json` 与同目录 `prompt.md`；积木名称、分类、场景、标签、demo、规格都从本地读取。
 - 后台没有积木页面与三态管理；`meta.hidden`、`meta.status=archived` 或 `draft` 统一映射为 `archived`，其余为 `published`。
 - `sort_order` 按目录名排序，每项递增 10；重复同步不会漂移。
-- 代码 / demo：`yarn deploy:blocks`；目录数据：`yarn workspace @meark/admin blocks:sync --local` 或 `yarn sync:blocks:remote`。先部署 demo，再同步 D1。
+- 代码 / demo：`yarn deploy:design`；目录数据：`yarn workspace @meark/admin blocks:sync --local` 或 `yarn sync:blocks:remote`。先部署 demo，再同步 D1。
 - 后台 `POST /api/blocks` 只供 `seed-local` 使用；`blocks:sync` 直接执行 D1 SQL。已无 `GET /api/blocks` 与 `PATCH /api/blocks/:id`。
 
 ## 3. 页面结构
@@ -130,7 +141,7 @@
 
 ## 7. demo 约定
 
-- 路径：`apps/blocks/public/effects/<slug>/demo.html`；共享样式 `public/effects/shared/base.css`；参数由 HTML 内 `:root` 变量或控件值驱动。
+- 路径：`apps/design/public/effects/<slug>/demo.html`；共享样式 `public/effects/shared/base.css`；参数由 HTML 内 `:root` 变量或控件值驱动。
 - 每个 demo 是独立单文件，不参与 Vite 构建、不 import 站点 JS；iframe 加载。
 - 默认遵循 `prefers-reduced-motion`；加 `?motion=1` 时强制完整动效（`motion-force` 类 + 重写 `matchMedia`）。
 - 颜色用 `light-dark()` / `var(--mk-*)`，必须两套主题都成立；V-10 校验画布与 `--mk-accent-2`。
@@ -206,7 +217,7 @@
 ### 12.2 验证
 
 - `yarn typecheck:all`：0 error。
-- `yarn build:blocks`：通过。
+- `yarn build:design`：通过。
 - `yarn design:check`：30 项 0 红；blocks V-03 字面量 3 处均在基线、V-04 越档 0、V-10 20 个 demo 双主题通过。
 - `yarn design:check:seo`：34 项 0 红；blocks V-06 9 字段齐，SPA h1 待运行时复核。
 - `yarn visual:check`：线上 blocks 4 张基线变化 0.00%；只证明线上未漂移，不代表本地新界面。

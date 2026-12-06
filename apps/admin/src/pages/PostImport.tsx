@@ -301,7 +301,7 @@ export function PostImport() {
           <CardBody>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-sm font-medium">选择本地文档</p>
+                <p className="ad-text-body font-medium">选择本地文档</p>
                 <p className="mt-1 text-xs text-[color:var(--mk-text-3)]">
                   .md / .markdown / .txt，或含 index.md 与图片目录的 .zip。docx、pdf 请先在本地转成 Markdown。
                 </p>
@@ -485,7 +485,7 @@ export function PostImport() {
             <Card>
               <CardBody>
                 <p className="mb-3 text-xs font-medium text-[color:var(--mk-text-3)]">正文预览</p>
-                <article className="mk-prose" dangerouslySetInnerHTML={{ __html: preview }} />
+                <article className="mk-prose ad-preview-prose" dangerouslySetInnerHTML={{ __html: preview }} />
               </CardBody>
             </Card>
           </>

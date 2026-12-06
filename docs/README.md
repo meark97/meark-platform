@@ -9,8 +9,8 @@
 | 第一次接触项目 | [README](../README.md) → [architecture](architecture.md) → [development](development.md) |
 | 要改后台或写 API | [architecture](architecture.md) → [data-model](data-model.md) → [api](api.md) → [admin](admin.md) |
 | 要接公开 API | [public-api](public-api.md) → [architecture](architecture.md) §4.5 |
-| 要改视觉 | [design-system](design-system.md) → [ui-spec](ui-spec.md) → [theme-boundary](theme-boundary.md) |
-| 要改主站 / 知识库 / 积木库 | [web](web.md) / [wiki](wiki.md) / [blocks](blocks.md) |
+| 要改视觉 | [AGENTS.md](../AGENTS.md) → [design-rules](design-rules.md) → [design-system](design-system.md) → [ui-spec](ui-spec.md) → [theme-boundary](theme-boundary.md) |
+| 要改主站 / 知识库 / 设计语言库 | [web](web.md) / [wiki](wiki.md) / [design-v1-acceptance](design-v1-acceptance.md)；旧版积木见 [blocks](blocks.md) |
 | 要部署或排障 | [deployment](deployment.md) → [auth](auth.md) → [development](development.md) |
 | 要复刻某个页面 | 对应站点文档的“页面结构 + 视觉规格 + 验收清单”三节 |
 
@@ -33,14 +33,17 @@
 | [lab.md](lab.md) | 现状 | 前端 / 设计 | `lab.meark.cn` 占位页的结构、视觉规格、响应式与正式化清单 | 2026-12-04 |
 | [auth.md](auth.md) | 现状 | 运维 / 后端 | GitHub OAuth 怎么走、会话怎么签、Access 还留了什么 | 2026-11-30 |
 | [deployment.md](deployment.md) | 现状 | 运维 | 资源 ID、变量、DNS 顺序、部署与回滚 | 2026-12-04 |
-| [development.md](development.md) | 现状 | 开发者 | 本地怎么起、命令做什么、质量闸门怎么过 | 2026-12-04 |
+| [development.md](development.md) | 现状 | 开发者 | 本地怎么起、命令做什么、质量闸门怎么过 | 2026-12-06 |
 | [admin.md](admin.md) | 现状 | 前端 / 设计 | 后台七个页面各有什么、交互与视觉规范 | 2026-12-01 |
 | [web.md](web.md) | 现状 | 前端 / 设计 | 主站页面顺序、资料字段、视觉与验收 | 2026-12-01 |
 | [wiki.md](wiki.md) | 现状 | 前端 / 设计 | 知识库路由、文章渲染、目录与相关阅读 | 2026-12-01 |
-| [blocks.md](blocks.md) | 现状 | 前端 / 设计 | 积木库数据、筛选、抽屉、组合与 demo 约定 | 2026-12-01 |
-| [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、四站材质、复刻清单 | 2026-12-01 |
-| [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-11-30 |
-| [theme-boundary.md](theme-boundary.md) | 规范 | 设计 / 前端 | 哪些必须四站统一、哪些可声明、怎么判违规 | 2026-12-01 |
+| [blocks.md](blocks.md) | 历史 | 前端 / 设计 | 旧版积木库数据、筛选、抽屉、组合与 demo 约定；v1 见 design-v1-acceptance | 2026-12-06 |
+| [design-v1-acceptance.md](design-v1-acceptance.md) | 规范 | 前端 / 设计 | MeArk Design v1 的范围、20 条验收、manifest 与 CI | 2026-12-06 |
+| [design-v1-implementation.md](design-v1-implementation.md) | 现状 | 前端 / 设计 | MeArk Design v1 的文件树、数据流、Colors/Icons 交互、导出与复刻步骤 | 2026-12-06 |
+| [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
+| [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |
+| [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-12-06 |
+| [theme-boundary.md](theme-boundary.md) | 规范 | 设计 / 前端 | 共享层 / 特色层边界、合同口径、怎么判违规 | 2026-12-06 |
 | [audit-2026-11-22.md](audit-2026-11-22.md) | 历史 | 设计 / 运维 | 2026-11-22 验收证据、11-30 后台重做与 12-01 公开站交互记录 | 2026-12-01 |
 
 根目录的社区健康文件：

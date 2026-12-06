@@ -152,9 +152,9 @@ export function PostPreviewPage() {
                   /knowledge/{post.category}/{post.slug}/
                 </span>
               </div>
-              <h1 className="mt-4 text-2xl font-semibold tracking-tight">{post.title}</h1>
+              <h1 className="ad-preview-title mt-4 font-semibold tracking-tight">{post.title}</h1>
               {post.description ? (
-                <p className="mt-2 text-sm text-[color:var(--mk-text-2)]">{post.description}</p>
+                <p className="ad-text-body mt-2 text-[color:var(--mk-text-2)]">{post.description}</p>
               ) : null}
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--mk-text-3)]">
                 <span>{post.readingMinutes} 分钟阅读</span>
@@ -171,7 +171,7 @@ export function PostPreviewPage() {
 
           <Card>
             <CardBody>
-              <article className="mk-prose" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+              <article className="mk-prose ad-preview-prose" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
             </CardBody>
           </Card>
         </div>

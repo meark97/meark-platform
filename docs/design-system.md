@@ -1,7 +1,7 @@
 # 设计系统
 
-> 状态：现状 · 最后核对 2026-11-30
-> 事实源：`packages/design/src/tokens.css`、`base.css`、`recipes.css`、`tailwind.css`、`fonts/`。规范约束见 [ui-spec](ui-spec.md) 与 [theme-boundary](theme-boundary.md)。
+> 状态：现状 · 最后核对 2026-12-06
+> 事实源：`packages/design/src/tokens.css`、`base.css`、`recipes.css`、`tailwind.css`、`fonts/`。规范约束见根 `AGENTS.md`、[design-rules](design-rules.md)、[ui-spec](ui-spec.md) 与 [theme-boundary](theme-boundary.md)。与 `AGENTS.md` 冲突时，以 `AGENTS.md` 为准。
 
 ## 1. 分层
 
@@ -26,7 +26,7 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 | `--mk-surface` | `#0f0f12` | `#ffffff` | 卡片 / 面板 |
 | `--mk-surface-2` | `#15151a` | `#f6f6f8` | 次级面 / hover |
 | `--mk-surface-3` | `#1c1c22` | `#ececf0` | 三级面 / 轨道 |
-| `--mk-surface-glass` | `rgba(20,20,25,.72)` | `rgba(255,255,255,.72)` | 玻璃层（当前只有 blocks 抽屉遮罩用 blur） |
+| `--mk-surface-glass` | `rgba(20,20,25,.72)` | `rgba(255,255,255,.72)` | 玻璃层（当前只有旧版 blocks 抽屉遮罩用 blur） |
 | `--mk-line` | `rgba(255,255,255,.08)` | `rgba(15,15,20,.1)` | 默认描边 |
 | `--mk-line-strong` | `rgba(255,255,255,.16)` | `rgba(15,15,20,.2)` | 强描边 / hover |
 | `--mk-line-accent` | `rgba(120,166,255,.32)` | `rgba(31,91,226,.24)` | 强调描边 |
@@ -47,7 +47,7 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 | `--mk-warning` | `#e8c069` | `#7f5409` | 警告 / 草稿 |
 | `--mk-danger` | `#f2777a` | `#a32a2d` | 危险 / 错误 |
 
-光效：`--mk-glow`、`--mk-glow-warm` 已定义，但当前页面没有使用；不要为了“好看”随手加。
+光效：`--mk-glow`、`--mk-glow-warm` 是遗留令牌，当前站点未使用；按 `AGENTS.md` 规则 2，新代码不得引用。骨架屏 shimmer 属于加载态，保留。
 
 ## 3. 字体与排版
 
@@ -58,14 +58,14 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 
 | Token | 值 | 典型用途 |
 |---|---|---|
-| `--mk-text-micro` | 11px | 等宽大写标签 |
+| `--mk-text-micro` | 11px | 保留令牌；共享配方已不使用 |
 | `--mk-text-xs` | 12px | 辅助说明、表格表头 |
-| `--mk-text-sm` | 13px | 后台正文、按钮 |
+| `--mk-text-sm` | 13px | 保留令牌；共享配方已不使用 |
 | `--mk-text-base` | 15px | 默认正文 |
 | `--mk-text-md` | 16px | 段落、导航 |
 | `--mk-text-lg` | 18px | 导语、文章正文 |
-| `--mk-text-xl` | 22px | 后台页面标题 |
-| `--mk-text-2xl` | 28px | 区块标题 |
+| `--mk-text-xl` | 22px | 通用页面标题（admin 另用 24px） |
+| `--mk-text-2xl` | 28px | 保留令牌；共享配方已不使用 |
 | `--mk-text-3xl` | 36px | 大区块标题 |
 | `--mk-text-display` | `clamp(2.5rem, 6vw, 4.5rem)` | 通用展示标题（40–72px） |
 | `--mk-text-hero` | `clamp(1.75rem, 4.6vw, 3.75rem)` | hero 紧凑档（28–60px） |
@@ -91,7 +91,7 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 | 层级 | sticky 10 / overlay 40 / toast 60 |
 | 反馈 | 站内 Toast 固定底部 80px；`role="status"`、`aria-live="polite"`；成功 1.5–2.2s 自动消失；不抢焦点 |
 
-## 5. 组件配方（`mk-`，四站通用）
+## 5. 组件配方（`mk-`，各站通用）
 
 ### 卡片
 
@@ -109,37 +109,42 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 | `.mk-btn--danger` | 危险色文字 + 危险边；hover 危险浅底 |
 | `.mk-btn--ghost` | 无边；hover surface-2 |
 
-尺寸：默认 36px / 13px；`--sm` 28px / 12px；`--lg` 44px / 15px；`--icon` 正方形。禁用透明度 0.45。
+尺寸：默认 36px / 继承宿主字号（当前 lab 为 13px）；`--sm` 28px / 12px；`--lg` 44px / 16px；`--icon` 正方形。禁用透明度 0.45。
 
 ### 表单
 
 - `.mk-field`：纵向 8px 间距。
-- `.mk-label`：等宽 11px、次色。
-- `.mk-input` / `.mk-textarea` / `.mk-select`：最小高 36px，8×12 内边距，1px 边，6px 圆角，13px 字；focus 强调边 + 3px 软环。
-- `.mk-textarea`：最小高 120px，等宽 13px / 1.7。
+- `.mk-label`：等宽 12px、次色。
+- `.mk-input` / `.mk-textarea` / `.mk-select`：最小高 36px，8×12 内边距，1px 边，6px 圆角，15px 字；focus 强调边 + 3px 软环。
+- `.mk-textarea`：最小高 120px，等宽 15px / 1.7。
 - `.mk-hint` 12px 次色；`.mk-error` 12px 危险色。
 
 ### 徽章 / 表格 / 其他
 
-- `.mk-badge`：24px 高、pills、等宽 11px；语义变体 accent / success / warning / danger。
-- `.mk-table`：13px；表头等宽 11px 大写、次级色；单元格 12×16；行 hover surface-2。
-- `.mk-kbd`：20px 高、4px 圆角、等宽 11px。
-- `.mk-empty`：64px 上下、24px 左右，居中，13px 次色。
+- `.mk-badge`：24px 高、pills、等宽 12px；语义变体 accent / success / warning / danger。
+- `.mk-table`：15px；表头等宽 12px 大写、次级色；单元格 12×16；行 hover surface-2。
+- `.mk-kbd`：20px 高、4px 圆角、等宽 12px。
+- `.mk-empty`：64px 上下、24px 左右，居中，15px 次色。
 - `.mk-skeleton`：6px 圆角，微光扫过。
-- `.mk-prose`：16px / 1.65；h2 24px、h3 19.2px、h4 16px 等宽；链接强调色；引用左侧 3px 强调边；代码行内浅底。
+- `.mk-prose`：16px / 1.65；h2 24px、h3 16px、h4 16px 等宽；链接强调色；引用左侧 3px 强调边；代码行内浅底。
 
-## 6. 四站角色
+## 6. 站点角色
 
 | 站点 | 角色 | 实际材质 | 前缀 |
 |---|---|---|---|
 | 主站 | 个人主页 / 作品联系表 | 纯色块 + 超大字号 + 截图；无圆角、无玻璃、无装饰渐变、无阴影；页宽上限 1440px | `wb-` |
 | 知识库 | 长文阅读 | 深色编辑室：`#0a0a0c` 底、`#f0f0f2` 字、发丝线、大留白；无卡片、无圆角 | `wk-` |
-| 积木库 | 工具台 | 黑 hero + 强调色演示台 + 无边框截图；抽屉玻璃遮罩 | `bl-` |
+| 积木库（旧版） | 工具台 | 黑 hero + 强调色演示台 + 无边框截图；抽屉玻璃遮罩 | `bl-` |
 | 后台 | 控制台 | 一档描边、低层级、密排；无营销装饰 | `ad-` |
+| 实验场 | 交互 / 视觉原型 | 黑底、单列、少说明；成熟一个放出一个 | `lab-` |
+| API | 接口入口 | 单页说明 + 接口组；只读、无演示 | `api-` |
 
-- 共享层（四站必须一致）：色值、字号档、间距档、圆角档、控件高度、焦点环、动效曲线。
+`apps/design` 旧版是工具台；v1 重构为个人设计语言站，页面与材质以 [design-v1-acceptance](design-v1-acceptance.md) 为准。
+
+- 共享层（六站必须一致）：色值、间距档、圆角档、控件高度、焦点环、动效曲线。
+- 字号：内容站每站最多 4 档，按站点气质自定；例外：`apps/design` 设计语言站不设上限，但必须全部 token 化并在 `/tokens` 登记；共享组件自身也是 4 档（12 / 15 / 16 / 24）。
 - 特色层（各站可声明）：页面骨架、栅格、图片比例、导航项数、密度、材质、文案。
-- `--mk-accent-2` 只用于 blocks 的 demo 画布；其他站用了算违规（V-08 / V-10）。
+- `--mk-accent-2` 只用于 blocks 的旧版 demo 画布；其他站用了算违规（V-08 / V-10）。v1 设计语言站不使用 `--mk-accent-2`，只保留一个品牌强调色。
 
 ## 7. 后台控制台覆盖
 
@@ -147,11 +152,12 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 
 | 项 | 共享配方 | 后台实际 |
 |---|---|---|
-| 按钮 | 36 / 28 / 44 | 36 / 28，圆角 6，13px |
-| 输入 | 36px | 36px，圆角 6 |
+| 字号阶梯 | 12 / 15 / 16 / 24 | 12 / 14 / 18 / 24，共 4 档 |
+| 按钮 | 36 / 28 / 44，15 / 12 / 16px | 36 / 28，圆角 6，14px |
+| 输入 | 36px，15px | 36px，圆角 6，14px |
 | 卡片 | 12px 圆角、24px 内边距 | 8px 圆角、16px 内边距、无阴影 |
-| 表格 | 13px | 表头 36px、行 44px |
-| 页面标题 | 无 | 22px |
+| 表格 | 15px | 表头 36px / 12px、行 44px / 14px |
+| 页面标题 | 无 | 24px |
 | 侧栏 | 令牌 244px | 232px |
 | 章节轨 | 令牌 176px | 184px（资料 / 设置） |
 | 编辑器属性栏 | — | 320px（20rem）；≤1024 进 Drawer |
@@ -207,8 +213,8 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 - [ ] 字号、间距、圆角、阴影、时长全部来自令牌，没有裸值
 - [ ] 按钮 28/36/44，输入 36，卡片 12px 圆角 / 24px 内边距
 - [ ] 焦点环 2px 强调色、偏移 2px；键盘可达
-- [ ] 四站前缀不串用；`mk-` 只出现在共享层
-- [ ] 强调色唯一；`accent-2` 只在 blocks demo
+- [ ] 六站前缀不串用；`mk-` 只出现在共享层
+- [ ] 强调色唯一；`accent-2` 只在 blocks 的旧版 demo 画布；v1 设计语言站不用
 - [ ] 正文对比度 ≥4.5:1（五个底色 × 两套主题）
 - [ ] `prefers-reduced-motion` 下所有位移 / 缩放 / 漂移停止
 - [ ] 短暂反馈用 `role=status`，自动消失不抢焦点；失败反馈不静默

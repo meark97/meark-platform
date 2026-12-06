@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import NoteList from "../components/NoteList.astro";
+import { Search } from "@lucide/astro";
 import { SITE_NAME, categoryLabels, publishedPosts } from "../lib/site";
 
 /** 首页只展示最新笔记，不做人工精选。 */
@@ -23,10 +24,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 
       <div class="wk-search wk-rise" style="--wk-delay:160ms">
         <label class="wk-sr-only" for="wk-search">搜索笔记</label>
-        <svg class="wk-search__icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-3.2-3.2"></path>
-        </svg>
+        <Search class="wk-search__icon" size={20} aria-hidden="true" />
         <input
           id="wk-search"
           class="wk-search__input"

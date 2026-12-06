@@ -29,6 +29,14 @@ jobs:
         run: yarn typecheck:all
       - name: Design gate
         run: node scripts/design-check.mjs
+      - name: Design rules gate
+        run: node scripts/design-rules-check.mjs
+      - name: Blocks content generation
+        run: node scripts/design-content.mjs
+      - name: Blocks content diff
+        run: git diff --exit-code -- apps/design/src/v1/generated/manifest.json apps/design/docs/generated-catalog.md
+      - name: Blocks content status
+        run: test -z "$(git status --porcelain -- apps/design/src/v1/generated/manifest.json apps/design/docs/generated-catalog.md)"
       - name: Circular dependencies
         run: node scripts/check-cycles.mjs
       - name: Unit tests

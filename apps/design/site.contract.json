@@ -1,6 +1,6 @@
 {
   "site": "blocks.meark.cn",
-  "role": "积木库",
+  "role": "设计语言库",
   "owner": "meark97",
   "reviewDate": "2027-02-28",
   "uiAccent": "accent",
@@ -17,18 +17,20 @@
   "tableRowHeight": 44,
   "rowAction": "icon",
   "footerColumns": 3,
-  "headerNavItems": 3,
+  "headerNavItems": 6,
   "vocabulary": [
-    "积木",
-    "组合",
-    "规格"
+    "Colors",
+    "Icons",
+    "Tokens",
+    "Components",
+    "Motion"
   ],
   "exclusiveComponents": [
     "bl-preview-frame",
     "bl-composer-bar",
     "bl-param-table"
   ],
-  "seoTitlePattern": "{name} · MEARK Blocks",
+  "seoTitlePattern": "{name} · MeArk Design",
   "spa": true,
   "exceptions": [],
   "perfBudget": {

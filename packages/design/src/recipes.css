@@ -46,7 +46,7 @@
   border-radius: var(--mk-radius-sm);
   background: transparent;
   color: var(--mk-text-2);
-  font-size: var(--mk-text-sm);
+  font-size: inherit;
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -117,7 +117,7 @@
 .mk-btn--lg {
   height: var(--mk-control-lg);
   padding-inline: var(--mk-space-6);
-  font-size: var(--mk-text-base);
+  font-size: var(--mk-text-md);
 }
 
 .mk-btn--icon {
@@ -155,7 +155,7 @@
   border: 1px solid var(--mk-line);
   border-radius: var(--mk-radius-sm);
   color: var(--mk-text);
-  font-size: var(--mk-text-sm);
+  font-size: var(--mk-text-base);
   line-height: 1.5;
   transition:
     border-color var(--mk-dur-fast) var(--mk-ease),
@@ -185,7 +185,7 @@
   min-height: 120px;
   resize: vertical;
   font-family: var(--mk-font-mono);
-  font-size: var(--mk-text-sm);
+  font-size: var(--mk-text-base);
   line-height: 1.7;
 }
 
@@ -220,7 +220,7 @@
   background: var(--mk-surface-2);
   color: var(--mk-text-2);
   font-family: var(--mk-font-mono);
-  font-size: var(--mk-text-micro);
+  font-size: var(--mk-text-xs);
   letter-spacing: 0.04em;
 }
 
@@ -253,14 +253,14 @@
 .mk-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--mk-text-sm);
+  font-size: var(--mk-text-base);
 }
 
 .mk-table th {
   padding: var(--mk-space-2) var(--mk-space-4);
   text-align: left;
   font-family: var(--mk-font-mono);
-  font-size: var(--mk-text-micro);
+  font-size: var(--mk-text-xs);
   font-weight: 500;
   letter-spacing: var(--mk-tracking-label);
   text-transform: uppercase;
@@ -310,7 +310,7 @@
   border-bottom-width: 2px;
   border-radius: var(--mk-radius-xs);
   font-family: var(--mk-font-mono);
-  font-size: var(--mk-text-micro);
+  font-size: var(--mk-text-xs);
   color: var(--mk-text-3);
   background: var(--mk-surface-2);
 }
@@ -323,7 +323,7 @@
   padding: var(--mk-space-16) var(--mk-space-6);
   text-align: center;
   color: var(--mk-text-3);
-  font-size: var(--mk-text-sm);
+  font-size: var(--mk-text-base);
 }
 
 .mk-toolbar {
@@ -382,7 +382,7 @@
 }
 
 .mk-prose h3 {
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 
 .mk-prose h4 {
@@ -454,7 +454,7 @@
 .mk-prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--mk-text-sm);
+  font-size: var(--mk-text-base);
 }
 
 .mk-prose th,

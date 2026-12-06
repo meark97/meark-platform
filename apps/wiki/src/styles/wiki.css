@@ -77,6 +77,14 @@
   --mk-shell-header: 4.5rem;
 
   --wk-prose-width: 42.5rem;
+
+  --wk-text-1: 0.75rem;
+
+  --wk-text-2: 1rem;
+
+  --wk-text-3: 1.5rem;
+
+  --wk-text-4: 3rem;
 }
 
 @layer components {
@@ -84,6 +92,7 @@
 
   body {
     background: var(--mk-bg);
+    font-size: var(--wk-text-2);
     user-select: none;
     -webkit-user-select: none;
   }
@@ -123,7 +132,7 @@
   .wk-eyebrow {
     margin: 0;
     font-family: var(--mk-font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--wk-text-1);
     line-height: 1.4;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -185,7 +194,7 @@
 
   .wk-brand__text {
     font-family: var(--mk-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--wk-text-1);
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.18em;
@@ -196,14 +205,14 @@
     display: flex;
     align-items: center;
     gap: clamp(1rem, 2.5vw, 2rem);
-    font-size: 0.8125rem;
+    font-size: var(--wk-text-1);
     color: var(--mk-text-2);
   }
 
   .wk-nav a {
     position: relative;
-    padding-block: 0.35rem;
-    margin-block: -0.35rem;
+    padding-block: 0.25rem;
+    margin-block: -0.25rem;
     transition: color var(--mk-dur-fast) var(--mk-ease);
   }
 
@@ -272,7 +281,7 @@
   .wk-splash__sub {
     margin-block-start: 0.75rem;
     font-family: var(--mk-font-mono);
-    font-size: 0.9375rem;
+    font-size: var(--wk-text-1);
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.5em;
@@ -394,7 +403,7 @@
   .wk-hero__title {
     max-inline-size: 16ch;
     margin: 0 auto;
-    font-size: var(--mk-text-hero-full);
+    font-size: var(--wk-text-4);
     font-weight: 650;
     line-height: 1.05;
     letter-spacing: -0.04em;
@@ -414,7 +423,7 @@
   .wk-hero__lead {
     max-inline-size: 36rem;
     margin: 1.5rem auto 0;
-    font-size: 1.125rem;
+    font-size: var(--wk-text-2);
     line-height: 1.65;
     color: var(--mk-text-2);
   }
@@ -456,7 +465,7 @@
     outline: 0;
     background: transparent;
     color: var(--mk-text);
-    font-size: 1rem;
+    font-size: var(--wk-text-2);
     line-height: 1.5;
   }
 
@@ -472,7 +481,7 @@
   .wk-search__status {
     min-block-size: 1.25rem;
     margin: 0.75rem auto 0;
-    font-size: 0.75rem;
+    font-size: var(--wk-text-1);
     line-height: 1.6;
     color: var(--mk-text-3);
     text-align: center;
@@ -491,7 +500,7 @@
 
   .wk-notes__title {
     margin: 0 0 1rem;
-    font-size: 0.875rem;
+    font-size: var(--wk-text-1);
     font-weight: 500;
     line-height: 1.5;
     letter-spacing: 0.08em;
@@ -515,7 +524,7 @@
 
   .wk-note-row__title {
     min-inline-size: 0;
-    font-size: 1.0625rem;
+    font-size: var(--wk-text-2);
     line-height: 1.5;
     color: var(--mk-text);
     transition: color var(--mk-dur-fast) var(--mk-ease);
@@ -530,7 +539,7 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     font-family: var(--mk-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-3);
     font-variant-numeric: tabular-nums;
@@ -543,7 +552,7 @@
 
   .wk-empty {
     margin: 2rem 0;
-    font-size: 0.9375rem;
+    font-size: var(--wk-text-2);
     color: var(--mk-text-3);
     text-align: center;
   }
@@ -575,7 +584,7 @@
   .wk-page__title {
     max-inline-size: 20ch;
     margin: 0;
-    font-size: clamp(2rem, 3.5vw, 2.5rem);
+    font-size: var(--wk-text-4);
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -591,7 +600,7 @@
   .wk-page__lead {
     max-inline-size: 46ch;
     margin: 1.25rem 0 0;
-    font-size: 1rem;
+    font-size: var(--wk-text-2);
     line-height: 1.7;
     color: var(--mk-text-2);
   }
@@ -626,25 +635,25 @@
 
   .wk-row__num {
     font-family: var(--mk-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--wk-text-1);
     color: var(--mk-text-3);
   }
 
   .wk-row__body {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.25rem;
   }
 
   .wk-row__title {
-    font-size: 1.125rem;
+    font-size: var(--wk-text-2);
     line-height: 1.35;
     color: var(--mk-text);
     transition: color var(--mk-dur-fast) var(--mk-ease);
   }
 
   .wk-row__desc {
-    font-size: 0.875rem;
+    font-size: var(--wk-text-2);
     line-height: 1.6;
     color: var(--mk-text-2);
   }
@@ -654,7 +663,7 @@
     flex-direction: column;
     gap: 0.25rem;
     font-family: var(--mk-font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-3);
     text-align: end;
@@ -668,7 +677,7 @@
 
   .wk-empty {
     margin: 2rem 0;
-    font-size: 0.9375rem;
+    font-size: var(--wk-text-2);
     color: var(--mk-text-3);
   }
 
@@ -689,9 +698,9 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    padding-block: 0.55rem;
+    padding-block: 0.5rem;
     border-block-end: 1px solid var(--mk-line);
-    font-size: 0.8125rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-2);
     transition: color var(--mk-dur-fast) var(--mk-ease);
@@ -707,7 +716,7 @@
 
   .wk-catnav__count {
     font-family: var(--mk-font-mono);
-    font-size: 0.625rem;
+    font-size: var(--wk-text-1);
     color: var(--mk-text-3);
     font-variant-numeric: tabular-nums;
   }
@@ -723,8 +732,8 @@
   }
 
   .wk-page .wk-catnav__item {
-    gap: 0.4rem;
-    padding-block: 0.2rem;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
     border-block-end: 0;
   }
 
@@ -788,7 +797,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--wk-text-1);
     font-weight: 600;
     line-height: 1.4;
     color: var(--mk-text);
@@ -822,15 +831,15 @@
 
   .wk-rail-group__title {
     margin: 0 0 0.5rem;
-    padding-inline: 0.65rem;
-    font-size: 0.75rem;
+    padding-inline: 0.75rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-3);
   }
 
   .wk-rail-link {
     display: block;
-    padding: 0.5rem 0.65rem;
+    padding: 0.5rem 0.75rem;
     border-radius: var(--mk-radius-sm);
     color: var(--mk-text-2);
     transition:
@@ -852,7 +861,7 @@
   .wk-rail-link__title {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 0.84375rem;
+    font-size: var(--wk-text-2);
     line-height: 1.45;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -877,7 +886,7 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-block-end: 2rem;
-    font-size: 0.8125rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-3);
   }
@@ -888,7 +897,7 @@
 
   .wk-post__title {
     margin: 0;
-    font-size: 2.5rem;
+    font-size: var(--wk-text-4);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.03em;
@@ -902,7 +911,7 @@
     gap: 0.75rem;
     margin: 1rem 0 0;
     font-family: var(--mk-font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-3);
     font-variant-numeric: tabular-nums;
@@ -925,7 +934,7 @@
 
   .wk-toc__title {
     margin: 0 0 1rem;
-    font-size: 0.8125rem;
+    font-size: var(--wk-text-1);
     font-weight: 600;
     line-height: 1.5;
     color: var(--mk-text-2);
@@ -939,8 +948,8 @@
 
   .wk-toc a {
     display: block;
-    padding: 0.45rem 0 0.45rem 1rem;
-    font-size: 0.8125rem;
+    padding: 0.5rem 0 0.5rem 1rem;
+    font-size: var(--wk-text-1);
     line-height: 1.5;
     color: var(--mk-text-3);
     transition: color var(--mk-dur-fast) var(--mk-ease);
@@ -952,7 +961,7 @@
 
   .wk-toc a[data-level="3"] {
     padding-inline-start: 1.75rem;
-    font-size: 0.75rem;
+    font-size: var(--wk-text-1);
   }
 
   .wk-toc a[aria-current="location"] {
@@ -967,7 +976,7 @@
 
   .wk-prose {
     max-inline-size: var(--wk-prose-width);
-    font-size: 1rem;
+    font-size: var(--wk-text-2);
     line-height: 1.8;
     color: var(--mk-text-2);
   }
@@ -996,14 +1005,14 @@
 
   .wk-prose h2 {
     margin-block: 2.75em 0.7em;
-    font-size: 1.5rem;
+    font-size: var(--wk-text-3);
     line-height: 1.3;
     letter-spacing: -0.02em;
   }
 
   .wk-prose h3 {
     margin-block: 2em 0.6em;
-    font-size: 1.125rem;
+    font-size: var(--wk-text-2);
     line-height: 1.4;
     letter-spacing: -0.01em;
   }
@@ -1050,7 +1059,6 @@
     background: var(--mk-surface);
     color: var(--mk-text);
     font-family: var(--mk-font-mono);
-    font-size: 0.84em;
   }
 
   .wk-prose pre {
@@ -1068,18 +1076,18 @@
     border: 0;
     background: transparent;
     color: var(--mk-text);
-    font-size: 0.875rem;
+    font-size: var(--wk-text-2);
   }
 
   .wk-prose table {
     inline-size: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--wk-text-2);
   }
 
   .wk-prose th,
   .wk-prose td {
-    padding: 0.55rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     border: 1px solid var(--mk-line);
     text-align: start;
   }
@@ -1123,12 +1131,12 @@
     inset-inline-end: 0.6rem;
     min-inline-size: 4.25rem;
     min-block-size: var(--mk-control-sm);
-    padding-inline: 0.6rem;
+    padding-inline: 0.5rem;
     border: 1px solid var(--mk-line);
     background: var(--mk-surface-2);
     color: var(--mk-text-2);
     font-family: var(--mk-font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--wk-text-1);
     line-height: 1;
     opacity: 0.82;
     transition:
@@ -1194,7 +1202,7 @@
     }
 
     .wk-doc-mobile__home {
-      font-size: 0.8125rem;
+      font-size: var(--wk-text-1);
       color: var(--mk-text-2);
     }
 
@@ -1210,11 +1218,11 @@
     .wk-doc-mobile__index summary {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      padding-block: 0.35rem;
+      gap: 0.5rem;
+      padding-block: 0.25rem;
       cursor: pointer;
       list-style: none;
-      font-size: 0.75rem;
+      font-size: var(--wk-text-1);
       color: var(--mk-text-2);
     }
 
@@ -1266,12 +1274,12 @@
     }
 
     .wk-brand__text {
-      font-size: 0.6875rem;
+      font-size: var(--wk-text-1);
     }
 
     .wk-nav {
-      gap: 0.9rem;
-      font-size: 0.75rem;
+      gap: 1rem;
+      font-size: var(--wk-text-1);
     }
 
     .wk-hero {
@@ -1279,11 +1287,11 @@
     }
 
     .wk-hero__title {
-      font-size: clamp(2.5rem, 10vw, 3.25rem);
+      font-size: var(--wk-text-4);
     }
 
     .wk-hero__lead {
-      font-size: 1rem;
+      font-size: var(--wk-text-2);
       line-height: 1.7;
     }
 
@@ -1302,17 +1310,17 @@
 
     .wk-note-row {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.35rem;
+      gap: 0.25rem;
       padding-block: 1rem;
     }
 
     .wk-note-row__title {
-      font-size: 1rem;
+      font-size: var(--wk-text-2);
       line-height: 1.45;
     }
 
     .wk-note-row__meta {
-      font-size: 0.6875rem;
+      font-size: var(--wk-text-1);
     }
 
     .wk-row {
@@ -1327,16 +1335,16 @@
       flex-wrap: wrap;
       justify-self: start;
       margin-block-start: 0.5rem;
-      font-size: 0.625rem;
+      font-size: var(--wk-text-1);
       text-align: start;
     }
 
     .wk-row__desc {
-      font-size: 0.875rem;
+      font-size: var(--wk-text-2);
     }
 
     .wk-page__title {
-      font-size: clamp(1.75rem, 8vw, 2.25rem);
+      font-size: var(--wk-text-4);
     }
 
     .wk-post__body {
@@ -1344,7 +1352,7 @@
     }
 
     .wk-post__title {
-      font-size: 2rem;
+      font-size: var(--wk-text-4);
     }
 
     .wk-post__head {
@@ -1352,11 +1360,11 @@
     }
 
     .wk-post__meta {
-      font-size: 0.75rem;
+      font-size: var(--wk-text-1);
     }
 
     .wk-prose {
-      font-size: 1rem;
+      font-size: var(--wk-text-2);
       line-height: 1.78;
     }
 
@@ -1368,7 +1376,7 @@
     }
 
     .wk-prose pre code {
-      font-size: 0.8125rem;
+      font-size: var(--wk-text-2);
     }
 
     .wk-code pre {

@@ -64,16 +64,17 @@ HTML 强制 `data-theme="dark"`，不随系统亮色；`<meta name="color-scheme
 
 ### 4.1 字体与字号
 
+- 字号只用 4 档：`--wk-text-1` 12 / `--wk-text-2` 16 / `--wk-text-3` 24 / `--wk-text-4` 48；全站不再出现第五档。
 - 正文与标题：`--mk-font-sans`；日期、阅读时长、归档序号：`--mk-font-mono`。
-- 首页 Hero：`var(--mk-text-hero-full)` 上限 72px，行高 `1.05`，字距 `-0.04em`，两行，第二行“开发笔记”用 `--mk-accent`。
-- 首页导语：`1.125rem`（18px），行高 `1.65`，最大 `36rem`，居中。
-- 最新标签：`0.875rem`，字距 `0.08em`，`--mk-text-3`。
-- 最新列表标题：`1.0625rem`（17px），行高 `1.5`；移动端 `1rem`。
-- 文章标题：固定 `2.5rem`（40px），行高 `1.2`，字距 `-0.03em`。
-- 文章正文：`1rem`（16px），行高 `1.8`；h2 `1.5rem`（24px），h3 `1.125rem`（18px）。
-- 文章日期 / 阅读时长：`0.8125rem`（13px）等宽。
-- 左栏分类标题 `0.75rem`（12px）；文章标题 `0.84375rem`（13.5px）；右栏 TOC 标题 `0.8125rem`，目录项 `0.8125rem` / 三级 `0.75rem`。
-- 归档页标题：`clamp(2rem, 3.5vw, 2.5rem)`（最大 40px），行高 1.15。
+- 首页 Hero：`--wk-text-4`（48px），行高 `1.05`，字距 `-0.04em`，两行，第二行“开发笔记”用 `--mk-accent`。
+- 首页导语：`--wk-text-2`（16px），行高 `1.65`，最大 `36rem`，居中。
+- 最新标签：`--wk-text-1`（12px），字距 `0.08em`，`--mk-text-3`。
+- 最新列表标题：`--wk-text-2`（16px），行高 `1.5`。
+- 文章标题：`--wk-text-4`（48px），行高 `1.2`，字距 `-0.03em`。
+- 文章正文：`--wk-text-2`（16px），行高 `1.8`；h2 `--wk-text-3`（24px），h3 `--wk-text-2`（16px，600）。
+- 文章日期 / 阅读时长：`--wk-text-1`（12px）等宽。
+- 左栏分类标题 `--wk-text-1`；文章标题 `--wk-text-2`；右栏 TOC 标题与目录项 `--wk-text-1`。
+- 归档页标题：`--wk-text-4`（48px），行高 1.15。
 
 ### 4.2 防误选
 
@@ -118,10 +119,10 @@ DOM：`wk-home > wk-hero > wk-notes > wk-features`。
 
 - 数据口径：不做人工精选，也没有 `featured` / 置顶字段；按 `updated_at` 倒序取最新 **6** 篇（`apps/wiki/src/pages/index.astro` 的 `HOME_LATEST_LIMIT = 6`），实际不足 6 篇时全部展示。
 - 区块最大 `68.75rem`（1100px），左右页边，底部 `clamp(4rem, 8vw, 7rem)`。
-- 标签 `最新笔记`：左对齐、`--mk-text-3`、`0.875rem`、`letter-spacing: .08em`，下方 `1rem`。
+- 标签 `最新笔记`：左对齐、`--mk-text-3`、`--wk-text-1`、`letter-spacing: .08em`，下方 `1rem`。
 - 列表容器 `wk-note-list` 顶部 1px `--mk-line`。
 - 每行 `wk-note-row` 是整行链接：`grid-template-columns: minmax(0, 1fr) auto`，gap `2rem`，基线对齐，padding-block `1.25rem`，底部 1px 线。
-- 左侧标题 `wk-note-row__title`：17px / 1.5 / `--mk-text`；hover 转强调色。
+- 左侧标题 `wk-note-row__title`：`--wk-text-2` / 1.5 / `--mk-text`；hover 转强调色。
 - 右侧元信息 `wk-note-row__meta`：12px mono、`--mk-text-3`，显示 `2026.10.15 · 前端工程`，不显示阅读时长、摘要、序号或箭头。
 - 没有大图、没有摘要、没有 `阅读全文 →`、没有文章数量。搜索无结果时显示 `没有找到匹配的笔记。`。
 
@@ -138,7 +139,7 @@ max-inline-size: none; margin: 0; padding: 0;
 
 - 左栏 `wk-post__rail`：`position: sticky; top: 0; height: 100svh`；`--mk-surface` 底，右侧 1px 发丝线；padding `1.5rem 1.25rem 2rem`。
   - 顶部只有 `← 返回首页`（14px，白），没有品牌大字、没有“N 篇公开笔记”、没有 RSS / 主站贴底。
-  - 下面直接是 `PostRail`：按 `post_categories` 顺序分组的全部公开文章；分类标题 12px 弱色，文章标题 13.5px、最多两行；当前文章 `aria-current="page"`，底色 `--mk-surface-2`、文字白、500 字重，不再使用蓝色底。
+  - 下面直接是 `PostRail`：按 `post_categories` 顺序分组的全部公开文章；分类标题 12px 弱色，文章标题 16px、最多两行；当前文章 `aria-current="page"`，底色 `--mk-surface-2`、文字白、500 字重，不再使用蓝色底。
   - 索引内部可滚动，滚动条 thin，`overscroll-behavior: contain`。
 - 中栏 `wk-post__body`：`max-inline-size: 42.5rem`（680px），`margin-inline:auto`，padding `4rem 0 6rem`。
   - 只有面包屑、标题、日期 / 阅读时长、分隔线、正文。
@@ -148,19 +149,19 @@ max-inline-size: none; margin: 0; padding: 0;
 
 ### 7.2 文章头
 
-- 面包屑：`首页 / 分类`，13px，`--mk-text-3`，下方 `2rem`。
-- 标题：40px / 700 / 1.2；`text-wrap: balance`。
-- 元信息：`2026.10.15 · 约 1 分钟`，13px mono；`time + span::before` 生成实心点；下方 `1rem`。
+- 面包屑：`首页 / 分类`，`--wk-text-1`，`--mk-text-3`，下方 `2rem`。
+- 标题：`--wk-text-4`（48px）/ 700 / 1.2；`text-wrap: balance`。
+- 元信息：`2026.10.15 · 约 1 分钟`，`--wk-text-1` mono；`time + span::before` 生成实心点；下方 `1rem`。
 - 头部整体 `margin-block-end: 3rem`，底部 1px 线 + `1.5rem` 内边距。
 
 ### 7.3 正文排版
 
 - 最大 680px；`mk-prose wk-prose` 复用共享 prose，再局部覆盖深色。
-- 正文 16px / 1.8；h2 24px / 1.3，上 `2.75em` 下 `.7em`；h3 18px / 1.4，上 `2em` 下 `.6em`。
+- 正文 `--wk-text-2`（16px）/ 1.8；h2 `--wk-text-3`（24px）/ 1.3；h3 `--wk-text-2`（16px）/ 1.4。
 - 标题 `scroll-margin-top: calc(var(--mk-shell-header) + 2.5rem)`；文章页 header 为 0，因此是 40px。
 - 表格：`<table data-ui>` 横向滚动；表头 `--mk-surface`；单元格 1px 线。
 - 引用：左侧 2px 强调线 + `--mk-surface` 底。
-- inline code：1px 线 + surface 底；`pre` 同样表面色、1px 线、8px 圆角；代码字号 `0.875rem`（桌面）。
+- inline code：1px 线 + surface 底；`pre` 同样表面色、1px 线、8px 圆角；代码字号 `--wk-text-2`（16px）。
 - 首尾子元素取消外边距，避免标题上下出现大洞。
 - 移动端 `pre` 负 margin 到页边、`padding-inline` 回到页边，代码横向滑动而不撑破页面。
 
@@ -254,7 +255,7 @@ max-inline-size: none; margin: 0; padding: 0;
 
 ## 11. 归档与旧路由
 
-- `/knowledge/`：标题“全部笔记”（40px，无 eyebrow、无导语）、`CategoryNav` 横向分类（带总数 / 各分类计数）、`PostIndex` 序号列表；这是首页之外仅存的“编辑部列表”形态。
+- `/knowledge/`：标题“全部笔记”（48px，无 eyebrow、无导语）、`CategoryNav` 横向分类（带总数 / 各分类计数）、`PostIndex` 序号列表；这是首页之外仅存的“编辑部列表”形态。
 - 归档页 `wk-page` 顶部 padding 收紧到 `clamp(3rem, 6vw, 4.5rem)`，标题下方 `wk-page__head` 只留 `clamp(1.75rem, 3vw, 2.5rem)` 间距，不再用 76px 大标题和说明段。
 - `/knowledge/[category]/`：分类标题、分类导航、该分类列表；若 `[category]` 是旧 slug 且无分类，`postBySlugOnly` 301 到 `/posts/<slug>/`。
 - `/knowledge/[category]/[slug]/`：命中旧文章 301 到 `/posts/<slug>/`；否则 404。
@@ -284,7 +285,7 @@ max-inline-size: none; margin: 0; padding: 0;
 - 安装：默认 `registry.yarnpkg.com` 在 `Fetching packages...` 阶段反复重试；改用 `yarn install --registry https://registry.npmmirror.com --network-timeout 600000` 后 35.7s 完成并写入 lockfile。
 - 实际版本：`astro 7.4.14`、`@astrojs/cloudflare 14.4.10`、`@astrojs/rss 4.0.20`、`@astrojs/check 0.9.12`、`vite 8.4.1`、全仓 `wrangler 4.170.0`。
 - `yarn typecheck:all`：0 error（仅 `execCommand` deprecation hint）。
-- `yarn build:wiki` / `yarn build:web` / `yarn build:admin` / `yarn build:blocks`：全部通过；Astro 构建产物为 `dist/client` + `dist/server`。
+- `yarn build:wiki` / `yarn build:web` / `yarn build:admin` / `yarn build:design`：全部通过；Astro 构建产物为 `dist/client` + `dist/server`。
 - `yarn workspace @meark/wiki test`：3 个用例，3 pass / 0 fail；`/knowledgeable`、`/knowledge-old/` 不误激活归档。
 - `yarn design:check`：30 项 0 红；wiki V-03 字面量 0、V-04 越档 0。
 - `yarn design:check:seo`：34 项 0 红。
@@ -297,9 +298,9 @@ max-inline-size: none; margin: 0; padding: 0;
 - 首页 1440×1000：无页脚、无 About；最新列表 3 行；页面高 1000px（`min-height:100vh`）；Hero 导语 2 行，`前端实践` / `快餐式的新闻` 不被拆开。
 - 首页 390：无横向溢出；最新行单列，单行高约 78.3px，标题在上、日期 · 分类在下。
 - 首页搜索 `grid`：只剩 1 张卡，状态“找到 1 篇与“grid”相关的笔记”；`zzzz`：0 张卡，空态“没有找到匹配的笔记。”；空查询按 Enter 留在 `/`，`grid` 按 Enter 跳到 `/posts/css-grid-sucha/`。
-- 文章 1440：无全局 header / footer；列宽 280 / 680 / 240；标题 40px、h2 24px；左栏 3 篇文章；当前文章白底 `--mk-surface-2`。
+- 文章 1440：无全局 header / footer；列宽 280 / 680 / 240；标题 48px、h2 24px；左栏 3 篇文章；当前文章白底 `--mk-surface-2`。
 - 文章 1200：进入两栏，TOC 隐藏；左栏仍 280，正文 680 居中，标题 left `400px`，`scrollWidth === 1200`。
-- 归档 1440：标题“全部笔记”40px，无 eyebrow / lead；`归档` 导航为白字 + 强调色 1px 下划线；`笔记` 在首页同样为激活态。
+- 归档 1440：标题“全部笔记”48px，无 eyebrow / lead；`归档` 导航为白字 + 强调色 1px 下划线；`笔记` 在首页同样为激活态。
 - 归档 390：标题 31.2px、无横向溢出，分类导航与列表正常。
 - 文章 390：`scrollWidth === 390`；`wk-doc-mobile` 为 flex，左栏为 none；文章索引 `<details>` 展开为 320×295，3 个文章链接，可点击跳到 `/posts/ai-tiwen-fa/`。
 - TOC 点击“响应式套路”：hash 写入，目标标题 top `40.2px`，当前项切换正确。
@@ -321,10 +322,10 @@ max-inline-size: none; margin: 0; padding: 0;
 ## 15. 复刻清单
 
 - [ ] 背景 `#0a0a0c`、表面 `#0d0d12`、文字 `#f0f0f2`、强调 `#78a6ff`，全部走 `--mk-*`。
-- [ ] 首页无侧栏、无目录表、无 About、无页脚；Hero 居中，标题 72px 上限；搜索是 480 / 56 / pill 的圆角框，不是下划线。
+- [ ] 首页无侧栏、无目录表、无 About、无页脚；Hero 居中，标题 48px；搜索是 480 / 56 / pill 的圆角框，不是下划线。
 - [ ] 最新列表：最多 6 行，按 `updated_at` 倒序；左标题、右日期 · 分类；1px 分隔线；无大图、摘要、序号、箭头。
-- [ ] 导航当前项：`笔记` / `归档` 通过 `aria-current="page"` 变白并带 1px 强调色下划线；归档页标题 40px、无 eyebrow / lead。
-- [ ] 文章页无全局 header / footer；三栏 280 / 680 / 240；左栏只有品牌返回 + 分类文章索引；正文只有面包屑、40px 标题、单行日期 / 阅读时长、正文；右栏 TOC。
+- [ ] 导航当前项：`笔记` / `归档` 通过 `aria-current="page"` 变白并带 1px 强调色下划线；归档页标题 48px、无 eyebrow / lead。
+- [ ] 文章页无全局 header / footer；三栏 280 / 680 / 240；左栏只有品牌返回 + 分类文章索引；正文只有面包屑、48px 标题、单行日期 / 阅读时长、正文；右栏 TOC。
 - [ ] 文章页移动端：`← 首页` + `文章索引` `<details>`，面板复用 `PostRail`；无移动 TOC。
 - [ ] 进度条 2px 贴文章页顶部、TOC `aria-current="location"`、代码复制 1500ms。
 - [ ] 搜索 `data-wk-note` 过滤、空查询 Enter 不跳转、无结果空态文案。

@@ -27,16 +27,13 @@ lb-shell
 │   └── nav.lb-nav        主站 / Wiki / API
 ├── main
 │   ├── section.lb-hero
-│   │   ├── .lb-hero__copy
-│   │   │   ├── .lb-status        蓝点 + “实验场 · 占位中”
-│   │   │   ├── h1                先留一个<br>实验位。
-│   │   │   ├── .lb-lead          占位说明
-│   │   │   └── .lb-actions       回主站 / 看 API 状态
-│   │   └── aside.lb-hero__side   当前状态：只搭了门牌
+│   │   ├── h1             实验场
+│   │   ├── .lb-lead       一句说明
+│   │   └── .lb-actions    回主站 / 看 API 状态
 │   └── section.lb-directions
-│       ├── .lb-section__head     准备中的方向 / 三个预留位
-│       └── ul.lb-list            交互实验 / 视觉原型 / 小工具
-└── footer.lb-foot                © 2026 Meark Lab / 占位页 · 实验项目筹备中
+│       ├── h2             准备中的方向
+│       └── ul.lb-list     交互实验 / 视觉原型 / 小工具
+└── footer.lb-foot         © 2026 Meark Lab
 ```
 
 页面上没有内容图片、没有图标库、没有动画。链接只有主站、Wiki、API、回主站、API 健康检查。
@@ -71,23 +68,24 @@ import "../styles/lab.css";
 
 - `.lb-shell`：`width: 100%`、`max-width: var(--mk-page-max)`（1200px）、`min-height: 100dvh`、`margin-inline: auto`、`padding: clamp(20px, 4vw, 48px)`；`display:flex; flex-direction:column`，页脚靠底。
 - 页头：品牌 + 右侧 3 个入口，`flex-wrap: wrap`，`justify-content: space-between`，字号 `--mk-text-sm`。
-- Hero：桌面两列 `minmax(0, 1.35fr) minmax(240px, .65fr)`，列间距 `clamp(32px, 8vw, 120px)`，上 `clamp(80px, 14dvh, 160px)`、下 `clamp(64px, 10dvh, 120px)`。
-- 右侧状态块：`background: var(--mk-surface)`，padding `clamp(24px, 3vw, 36px)`，无圆角、无描边、无阴影；`align-self: end`，与正文形成不对称落点。
-- 方向列表：每行 `grid-template-columns: minmax(0, 1fr) auto`，`padding-block: var(--mk-space-6)`；没有分割线、没有卡片包裹。
+- Hero：单列 flex，`max-width: 56rem`，`gap: var(--mk-space-6)`，上 `clamp(80px, 14dvh, 160px)`、下 `clamp(64px, 10dvh, 120px)`。
+- 方向列表：每行 `padding-block: var(--mk-space-6)`；没有分割线、没有卡片包裹、没有状态标签。
 - 页脚：`margin-top:auto`，`padding-top: var(--mk-space-16)`，两端对齐。
 
 ### 字体
 
-- 标题：`clamp(3.5rem, 9vw, 8rem)`，行高 0.94，字距 `--mk-tracking-display`，`text-wrap: balance`；移动端 `clamp(3rem, 15vw, 5.5rem)`。
-- 正文：`--mk-text-lg`（18px），行高 1.75，最大 38ch，`text-wrap: pretty`。
-- 方向标题：`--mk-text-lg`；说明 `--mk-text-sm`，`--mk-text-3`。
-- 状态块：标签 `--mk-text-sm`，值 `--mk-text-xl` 600，说明 `--mk-text-sm`。
+全站只有 4 种字号：
 
-> 已知偏差：标题最大 8rem（128px）超出 `--mk-text-display` 的 72px 上限。这是占位页的图形字选择，尚未登记 `site.contract.json` 例外；正式化时必须收字号或补合同。
+- 标题：`clamp(3rem, 9vw, 8rem)`，行高 0.94，字距 `--mk-tracking-display`，`text-wrap: balance`；不再为移动端单独写第二档 `font-size`。
+- 正文 / 方向标题 / 品牌：`--mk-text-lg`（18px），行高 1.75，最大 38ch，`text-wrap: pretty`。
+- 方向区标题：`--mk-text-2xl`（28px）。
+- 辅助文字：`--mk-text-sm`（13px），用于页头、方向说明、页脚。
+
+> 已知偏差：标题最大 8rem（128px）超出 `--mk-text-display` 的 72px 上限，属于占位页图形字；正式化时收进 token 或按流程登记例外。
 
 ## 4. 响应式与可访问性
 
-- 断点 `760px`：Hero 单列；右侧状态块拉满；方向列表单列；页脚保持两端对齐。
+- 断点 `760px`：Hero 收紧上下留白；方向列表减少行内留白；页脚保持两端对齐。Hero 本身已是单列，不需要切列。
 - 页面在 390px 下 `document.documentElement.scrollWidth === 390`，无横向溢出。
 - 所有正文对比度基于 tokens 的 `text-2` / `text-3`；没有把弱文字用在长段落。
 - 页面有 skip link（来自 `base.css` 的 `.mk-skip`）；导航是普通 `<nav aria-label="站群入口">`。
@@ -136,3 +134,4 @@ custom_domain = true
 - [ ] 把 `scripts/design-check.mjs` 与 `scripts/visual-snapshot.mjs` 的 `SITES` 扩到 lab，补视觉基线。
 - [ ] 去掉 `noindex, nofollow`，补 OG 图与 RSS（如果实验有内容）。
 - [ ] 把临时图形字号收进 token 档位，或按流程登记例外；不要长期保留“合同外字号”。
+- [ ] 设计规则卡点已覆盖 lab：`yarn design:rules` 当前 7 项全 PASS；改版时保持 4 种字号和 4px 间距。

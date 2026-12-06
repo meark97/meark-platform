@@ -207,7 +207,7 @@ scripts/             design-check / visual-snapshot / git hooks
 | P4 | 积木库重写 React + D1 `/api/blocks` | 完成（2026-11-22） |
 | P5 | 裸域 `meark.cn` 站群门户 | 未开始 |
 | P6 | `info` / `media` 子域收编、R2、灰度与回滚演练 | 部分（域名收编与 R2 未做） |
-| P7 | 公开 API + 实验场占位（代码完成，未部署） | 完成（2026-12-04） |
+| P7 | 公开 API + 实验场占位 | 完成（2026-12-04，已部署） |
 
 ## 9. 已知偏差
 

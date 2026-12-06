@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { Info } from "@lucide/astro";
 import { loadHome, SITE_DESCRIPTION, SITE_NAME } from "../lib/profile";
 
 const { hero, about, skillGroups, nowCards, timeline, works, likeTags, contact } = await loadHome();
@@ -220,15 +221,11 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
             aria-controls="wb-rule-pop"
             aria-describedby="wb-rule-pop"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M9.6 9.3a2.4 2.4 0 1 1 3.5 2.1c-.7.4-1.1 1-1.1 1.8v.2"></path>
-              <path d="M12 16.6h.01"></path>
-            </svg>
+            <Info size={16} aria-hidden="true" />
           </button>
           <div class="wb-rule__pop" id="wb-rule-pop" role="tooltip" aria-hidden="true">
             <h3>技能分组</h3>
-            <p class="wb-rule__lead">来自资料面板的 skills，按组归档；“项”是组内条目数。</p>
+            <p class="wb-rule__lead">按能力分组，数字是组内条目数。</p>
             {skillGroups.map((group) => (
               <dl class="wb-rule__tier">
                 <dt>{group.label}</dt>

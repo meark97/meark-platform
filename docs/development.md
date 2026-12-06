@@ -1,6 +1,6 @@
 # 本地开发
 
-> 状态：现状 · 最后核对 2026-12-04
+> 状态：现状 · 最后核对 2026-12-06
 > 命令默认在仓库根目录执行；Wrangler 相关命令进对应 workspace；全仓实际使用 4.170.0。
 
 ## 1. 环境
@@ -42,8 +42,8 @@ yarn dev:lab        # 4324，占位页
 | 后台 Worker | 8787 | `yarn dev:admin-api` |
 | 主站 | 4321 | `yarn dev:web` |
 | 知识库 | 4321 | `yarn dev:wiki`（与主站冲突时加 `-- --port 4323`） |
-| 积木库前端 | 5180 | `yarn dev:blocks` |
-| 积木库 API | 8790 | `yarn dev:blocks:api` |
+| 设计语言库前端 | 5180 | `yarn dev:design` |
+| 设计语言库 API | 8790 | `yarn dev:design:api` |
 | 公开 API | 8791 | `yarn dev:api` |
 | 实验场 | 4324 | `yarn dev:lab` |
 
@@ -62,7 +62,7 @@ yarn dev:wiki -- --port 4323
 | `yarn dev:api` | 公开 API Worker | 只读 `GET/HEAD/OPTIONS`；复用 admin 本地 D1 state |
 | `yarn dev:lab` | 实验场 Astro | 占位页，不绑 D1 |
 | `yarn dev:web` / `dev:wiki` | Astro dev + Workers 模拟 | 读本地 D1 |
-| `yarn dev:blocks` / `dev:blocks:api` | 积木库前后端 | 5180 / 8790 |
+| `yarn dev:design` / `dev:design:api` | 设计语言库前后端 | 5180 / 8790 |
 | `yarn build:*` | 六端构建到 `dist/` | admin 先 typecheck |
 | `yarn typecheck` | 只检查后台 | 前端 + Worker 两套配置 |
 | `yarn typecheck:all` | 六端全量 | 提交前建议 |
@@ -71,10 +71,12 @@ yarn dev:wiki -- --port 4323
 | `yarn db:seed:local` | 本地种子 | 要求 `dev:admin-api` 的 8787 在跑 |
 | `yarn design:check` | 设计边界 30 项 | 阻断 |
 | `yarn design:check:seo` | 追加线上 SEO | 提示 |
+| `yarn design:rules` | 7 条设计规则（六端 + 共享组件） | 阻断新增违规 |
+| `yarn design:rules:update` | 修复后收紧规则基线 | 确认后使用 |
 | `yarn design:rebaseline` | 重写字面量基线 | 确认后使用 |
 | `yarn visual:update` | 重写 16 张基线 | 需 Chromium |
 | `yarn visual:check` | 比对基线 | 阈值 0.02% |
-| `yarn hooks:install` | 安装 pre-commit | 跑 `design:check` |
+| `yarn hooks:install` | 安装 pre-commit | 跑 `design:check` 与 `design:rules` |
 
 ## 5. 本地数据
 
@@ -123,7 +125,21 @@ yarn dev:wiki -- --port 4323
 
 `--update-baseline` 会重写字面量基线；只在确认“新增值符合令牌”时用，不要用它掩盖违规。
 
-> 覆盖范围仍是 `web / wiki / blocks / admin` 四份合同；`lab` 与 API 状态页尚未纳入 V-01–V-10，也没有视觉基线。
+> 覆盖范围仍是 `web / wiki / design / admin` 四份合同；`lab` 与 API 状态页尚未纳入 V-01–V-10，也没有视觉基线。
+
+### `design:rules`（7 条规则）
+
+| 规则 | 检查 |
+|---|---|
+| R-01 | 每站 `apps/<site>/src` 的 `font-size` 去重 ≤4；design 设计语言站例外，字号不设上限但必须 token 化；共享组件单独统计 |
+| R-02 | `margin` / `padding` / `gap` 的 px/rem 值必须是 4 的倍数 |
+| R-03 | 站点 CSS 不允许装饰性渐变；骨架屏 shimmer 例外 |
+| R-04 | 源码不允许 emoji 图标 |
+| R-05 | 图标只用 Lucide（`lucide-react` / `@lucide/astro`）；design 设计语言站使用自有 SVG 图标库例外 |
+| R-06 | JSX/模板里不允许 `|| 数字` / `?? 数字` 的假数据兜底 |
+| R-07 | 站点 UI 不允许引用 `--mk-accent-2` / `--mk-glow*` |
+
+存量债务在 `docs/design-rules-baseline.json`，新增违规阻断；修复后 `yarn design:rules:update` 收紧。design 只扫描 `apps/design/src/v1`；R-01 按“字号不设上限但必须 token 化”、R-05 按“自有 SVG 图标库”执行，旧版基线保留但不再命中。
 
 ### `visual:check`
 
@@ -133,11 +149,11 @@ yarn dev:wiki -- --port 4323
 
 ### pre-commit
 
-`yarn hooks:install` 写入 `.git/hooks/pre-commit`，提交前跑 `design:check`；失败会阻止提交。紧急绕过用 `git commit --no-verify`，但 CI 仍会查。
+`yarn hooks:install` 写入 `.git/hooks/pre-commit`，提交前跑 `design:check` 与 `design:rules`；失败会阻止提交。紧急绕过用 `git commit --no-verify`，但 CI 仍会查。
 
 ### CI
 
-`.github/workflows/design-check.yml`：push / PR 到 main 时 `yarn install --frozen-lockfile` → `design:check`；线上 SEO 只输出提示。CI 不跑视觉回归（需要浏览器与线上环境）。
+`.github/workflows/ci.yml`：push / PR 时 `yarn install --frozen-lockfile` → `typecheck:all` → `design:check` → `design:rules` → `check-cycles` → `test:all`。CI 不跑视觉回归（需要浏览器与线上环境）。
 
 ## 7. 常见问题
 
@@ -151,7 +167,7 @@ Vite 代理只匹配 `/api`；确认访问的是 5174 而不是 8787 的静态�
 代理规则是 `"/media/"`（带斜杠），SPA 路由 `/media` 不应被代理。若改了代理，注意这条。
 
 **D1 表不存在 / 空数据**
-本地跑 `yarn db:migrate:local`；线上跑 `yarn db:migrate:remote`。web / wiki / blocks / admin / api 五个 `wrangler.toml` 的 `database_id` 必须一致；lab 没有 D1 绑定。
+本地跑 `yarn db:migrate:local`；线上跑 `yarn db:migrate:remote`。web / wiki / design / admin / api 五个 `wrangler.toml` 的 `database_id` 必须一致；lab 没有 D1 绑定。
 
 **种子报 401 / 403**
 种子走 8787，必须带 `x-meark-dev-email`；确认 `ALLOW_DEV_AUTH=1`。写请求还要 `x-meark-request: admin`（脚本已带）。

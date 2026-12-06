@@ -1,10 +1,11 @@
 # UI 设计规范（前端执行版）
 
-> **状态：规范（目标态），不是现状。** 2026-11-30 核对：本文档定义的 **角色 token 层**（`--mk-color-*` / `--mk-type-*`）**尚未落地**，四端代码仍直接使用 `--mk-text-2`、`--mk-space-6` 等原子 token。照抄本文的 `var(--mk-color-*)` 会得到未定义变量。
+> **状态：规范（目标态），不是现状。** 2026-11-30 核对；2026-12-06 补 blocks 例外。本文档定义的 **角色 token 层**（`--mk-color-*` / `--mk-type-*`）**尚未落地**，四端代码仍直接使用 `--mk-text-2`、`--mk-space-6` 等原子 token。照抄本文的 `var(--mk-color-*)` 会得到未定义变量。
 >
 > **执行口径**：值以 `tokens.css` 为准，用法以 `site.contract.json` + [theme-boundary](theme-boundary.md) 为准；本文档作为迁移目标与设计原则保留，未经 ADR 不强制。§0 的“体检结论”和 §8 的整改清单是 **2026-11-22 快照**，其中字体自托管、亮色主题、blocks 卡片形态等已经变化，阅读时先看 §8 顶部注记。
 >
-> 适用：`apps/web` / `apps/wiki` / `apps/blocks` / `apps/admin`，四站共用一份。
+> 适用：`apps/web` / `apps/wiki` / `apps/design` / `apps/admin`，四站共用一份。
+> **硬约束**：7 条设计规则见仓库根 `AGENTS.md`，执行口径见 [design-rules](design-rules.md)。与本文冲突时，以 `AGENTS.md` 为准；本文的“同屏 ≤4 档字号”是评审规则，`AGENTS.md` 的“内容站每站 ≤4 种字号”是更严格的当前目标；`apps/design` 设计语言站例外，字号不设上限但必须全部 token 化。
 > 上游：`packages/design/src/{tokens.css, base.css, recipes.css}`。
 > 定位：**本文档不改动任何原子值**，只在原子层之上补一层「角色 token + 使用规则」。所有色值、字号、间距均引用 `tokens.css` 现有变量。少数由现有值换算出来的，标 〔推导〕 并写明换算方式；用到 `recipes.css` 里已存在的字面量的，标 〔现有字面量〕。
 > 与 `docs/design-system.md` 的关系：那份描述「现在是什么」，本文档规定「目标是什么」。冲突时：**值看 `tokens.css`，用法看 contract**；本文档未落地的部分不构成阻塞项。
@@ -31,7 +32,7 @@
 
 | # | 病根 | 证据（实测） | 优先级 |
 |---|---|---|---|
-| 1 | 只有原子值，没有角色 token | 组件层自己解释含义：`mk-card` 用 `radius-lg`(12)，`apps/blocks` 卡片却写 `rounded-xl`(16)；hero 64 / 68 / 60 三站三个值 | P0 |
+| 1 | 只有原子值，没有角色 token | 组件层自己解释含义：`mk-card` 用 `radius-lg`(12)，`apps/design` 卡片却写 `rounded-xl`(16)；hero 64 / 68 / 60 三站三个值 | P0 |
 | 2 | 表面层级几乎不可辨 | `surface #0f0f12` 对 `bg #08080a` = **1.05:1**；`surface-2` 对 `surface` 也是 1.05；卡片描边 8% 白 ≈ 1.2:1 | P0 |
 | 3 | 小字对比不达标 + 字阶过密 | `text-3` 原为 `#74747f`，在 surface 上只有 **4.14:1**（已修正为 `#8a8a95`，5.60:1，见 §9.1）；`web.css` 仍同时存在 11 / 11.5 / 12 / 12.5 / 13 / 13.5px | P0 |
 | 4 | 间距没有节奏 | 原子值齐全，页面层却出现 3 / 6 / 7 / 10 / 11 / 14 / 18 / 22 / 26 / 30 / 34px | P1 |
@@ -130,7 +131,7 @@
 |---|---|---|---|
 | `--mk-radius-inline` | `--mk-radius-xs` `4px` | 行内代码、kbd、小方块序号 | 不得用于按钮或输入框（太方，与 6px 控件不成族） |
 | `--mk-radius-control` | `--mk-radius-sm` `6px` | 按钮、输入框、下拉、Badge 的方形变体 | 不得用于卡片（控件与容器必须不同档，否则层次消失） |
-| `--mk-radius-card` | `--mk-radius-lg` `12px` | 标准卡片、列表容器、表格外框 | **不得用 16px 做卡片**（`apps/blocks` 现为 16，见第 8 章） |
+| `--mk-radius-card` | `--mk-radius-lg` `12px` | 标准卡片、列表容器、表格外框 | **不得用 16px 做卡片**（`apps/design` 现为 16，见第 8 章） |
 | `--mk-radius-panel` | `--mk-radius-xl` `16px` | 抽屉、弹窗、Popover、大面板 | 不得用在卡片上；不得用 20px+ 的"大圆角" |
 | `--mk-radius-chip` | `--mk-radius-pill` `999px` | 分类 chip、状态徽标、头像 | 不得用于矩形按钮（会与控件族脱节） |
 
@@ -243,6 +244,8 @@
 3. 同屏字号 ≤ **4 档**；字重全站只准 `400 / 500 / 600` 三档。
 4. 层级不能只靠颜色：小字换色不改字号，读者还是会觉得"平"。
 
+> `apps/design` 设计语言站不套用“同屏 ≤4 档”：字号不设上限，但必须全部 token 化并在 `/tokens` 登记；其余站点仍按本规则评审。
+
 ### 3.3 正反例
 
 > **Do** 卡片标题 18/600 + 描述 13/400 + 底行 12/400 → 三级对比一次成立。
@@ -283,10 +286,10 @@
 - 必须引用：`--mk-control-h-*`（待登记，见 §9.3）、`--mk-radius-control`、`--mk-space-component`（水平）、`--mk-type-body-sm`、`--mk-color-border-*`。
 - 状态差异：`--primary` 的 hover **不能用 accent**（会与 `--accent` 变体撞色），用 `--mk-text-2` 底；`--danger` hover 用 `--mk-color-error-soft` 底。
 - 内容规则：动词 + 宾语（"保存草稿""导出 CSV"），不写"确定/提交"；主按钮旁最多 1 个次按钮；超过 3 个操作收进「更多」；破坏性按钮文案写动作本身（"删除 3 个积木"）。
-- 禁止：40px 这一档（`apps/blocks` 抽屉里出现过，系统只有 28/36/44）；同一组按钮混用两档高度；图标按钮无 `aria-label`。
+- 禁止：40px 这一档（`apps/design` 抽屉里出现过，系统只有 28/36/44）；同一组按钮混用两档高度；图标按钮无 `aria-label`。
 
 > **Do** 一屏 1 个 `--primary` + 其余 `--ghost`，层级靠底不靠色。
-> **Don't** 主按钮用 `--accent`（12% 淡蓝底）承担首屏 CTA —— 与背景同族，看起来是"贴纸"而不是按钮（`apps/blocks` 首版踩过）。
+> **Don't** 主按钮用 `--accent`（12% 淡蓝底）承担首屏 CTA —— 与背景同族，看起来是"贴纸"而不是按钮（`apps/design` 首版踩过）。
 >
 > **Do** hover 只改底色与描边，120ms。
 > **Don't** hover 加 `box-shadow` + `translateY` + 改字重三件套 —— 抖且廉价。
@@ -314,13 +317,13 @@
 | 尺寸 | 内距 | 圆角 | 用在哪 |
 |---|---|---|---|
 | 标准 | 24 | `--mk-radius-card` 12 | 内容卡、统计卡、表单卡 |
-| 紧凑 | 16 | 12 | 网格卡（`apps/blocks` 卡片、列表行卡） |
+| 紧凑 | 16 | 12 | 网格卡（`apps/design` 卡片、列表行卡） |
 | flush | 0 | 12 | 上媒体 + 下信息的卡（媒体自带裁切） |
 
 - 必填引用：`--mk-color-bg-surface` + `--mk-color-border-subtle` + `--mk-radius-card` + `--mk-space-component`。
 - **暗底补偿**（解决 1.05:1 的病根，不改原子值）：卡片必须在描边之外再加一条顶部高光 `box-shadow: inset 0 1px 0 rgba(255,255,255,.04)`，视觉上才有"浮起 1px"的边。这是规则要求，不是装饰。
 - hover（仅可点卡片）：底 `--mk-surface-2`、描边 `--mk-color-border-default`、`translateY(-2px)`、200ms。
-- 禁止：16px 圆角做卡片（`apps/blocks` 现状）；卡片叠大阴影；卡片半透明底（`surface/50`）—— 会把 1.05:1 拉到更低，等于放弃分层的对手；卡片内再套卡片（超过 2 层就改用分隔线）。
+- 禁止：16px 圆角做卡片（`apps/design` 现状）；卡片叠大阴影；卡片半透明底（`surface/50`）—— 会把 1.05:1 拉到更低，等于放弃分层的对手；卡片内再套卡片（超过 2 层就改用分隔线）。
 
 > **Do** 一层容器只用一个手段：底色 + 描边，或底色 + 阴影，不叠加。
 > **Don't** 卡片描边 + 阴影 + 半透明底三件套 —— 三个都弱，加起来还是分不出层。
@@ -350,7 +353,7 @@
 |---|---|---|---|---|
 | 确认弹窗 | 480（`--mk-page-max` 40%）〔推导〕 | `--mk-radius-panel` 16 | `--mk-elevation-modal` | 破坏性确认、小表单 |
 | 大弹窗 | 720（60%）〔推导〕 | 16 | modal | 多字段表单、预览 |
-| 抽屉 | 680（`apps/blocks` 已落地） | 贴边侧取 0，另一侧 16 | modal | 看/改同一条数据的详情 |
+| 抽屉 | 680（`apps/design` 已落地） | 贴边侧取 0，另一侧 16 | modal | 看/改同一条数据的详情 |
 
 - 遮罩：`rgba(5,5,6,.72)`〔推导：`--mk-bg-sunken` + `--mk-surface-glass` 的 .72 透明度〕。
 - 必填引用：`--mk-z-overlay`、`--mk-motion-base`（推入）、`--mk-color-border-subtle`（分界）、`--mk-space-section`（内容内距 48）。
@@ -415,7 +418,7 @@
 ### 5.4 正反例
 
 > **Do** 三列卡：`grid-template-columns: repeat(3, 1fr); gap: 24px`，容器 1200 + page-pad。
-> **Don't** `grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))` 且不给 max-width —— 1440 上会变 4 列，右侧留白和左侧不等（`apps/blocks` 现状需按 12 栅格回归）。
+> **Don't** `grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))` 且不给 max-width —— 1440 上会变 4 列，右侧留白和左侧不等（`apps/design` 现状需按 12 栅格回归）。
 >
 > **Do** 移动端把 3 列 → 1 列，gutter 保持 16/24。
 > **Don't** 移动端把 page-pad 从 48 直降到 12 —— 内容会顶到屏幕边，观感立刻廉价。
@@ -508,6 +511,8 @@
 >
 > 当前有效的问题以 [theme-boundary](theme-boundary.md) §8、[architecture](architecture.md) §9 与 `yarn design:check` 输出为准。
 
+> 2026-12-06：web / wiki / admin / lab / api 的字号与 4px 间距已按 `AGENTS.md` 收口；下表保留为当时审计快照，不再代表当前实现。
+
 | 站点 | 现状（实测） | 应改为 | 优先级 |
 |---|---|---|---|
 | `apps/web` | h2 38px；卡片圆角 12 ✅；section 96/96 ✅；`web.css` 出现 3/6/7/10/11/14/18/22/26/28/30/34px | h2 → 28（`--mk-type-h2`）；间距全部落到 §2.3 白名单 | P0–P1 |
@@ -515,10 +520,10 @@
 | `apps/web` | 技能卡标题 13/500、"now" 卡标题 11.5/600（原用 `#74747f`，原子已提亮） | 卡片标题 18/600（h4），元信息 12/400 secondary | P0 |
 | `apps/wiki` | h1 68px（快照时；现文章/列表均为 64px）、h2 22px；article padding-block 72/96 | 文章页 h1 可继续用 `--mk-type-display`（每页 1 个、≤2 行），列表页 h1 → 36；h2 → 28；padding 72 → 64 | P1 |
 | `apps/wiki` | TOC / 页脚 12px 用 tertiary | → secondary | P0 |
-| `apps/blocks` | 卡片圆角 16、padding 16、底 `surface/50` | 圆角 12（`--mk-radius-card`）、padding 16 保留（紧凑档）、底改 `--mk-color-bg-surface` 全值 + 顶高光 | P0 |
-| `apps/blocks` | 按钮 28 / 36 / 40 混用（抽屉 40） | 去掉 40 → 28/36/44 三档并按 §4.1 用途分配 | P1 |
-| `apps/blocks` | hero `clamp(32px,4.6vw,60px)`（快照时；现 `clamp(2.5rem,6.2vw,5.5rem)` = 40–88px） | 登记为站级例外（§9.2），或指向 `--mk-type-display` 并接受 72px 上限 | P2 |
-| `apps/blocks` | section 32/96 不对称 | 上下同值 96（移动 48） | P1 |
+| `apps/design` | 卡片圆角 16、padding 16、底 `surface/50` | 圆角 12（`--mk-radius-card`）、padding 16 保留（紧凑档）、底改 `--mk-color-bg-surface` 全值 + 顶高光 | P0 |
+| `apps/design` | 按钮 28 / 36 / 40 混用（抽屉 40） | 去掉 40 → 28/36/44 三档并按 §4.1 用途分配 | P1 |
+| `apps/design` | hero `clamp(32px,4.6vw,60px)`（快照时；现 `clamp(2.5rem,6.2vw,5.5rem)` = 40–88px） | 登记为站级例外（§9.2），或指向 `--mk-type-display` 并接受 72px 上限 | P2 |
+| `apps/design` | section 32/96 不对称 | 上下同值 96（移动 48） | P1 |
 | `packages/design` | `recipes.css` 硬编码：47–51（spotlight `rgba(120,166,255,.35)`）、118（accent hover `.18`）、123/129（danger 边 `.32/.50`）、224（下拉箭头 `%2374747f`）、264/271/277（Badge 边） | 全部换成 `--mk-color-*` 角色 token（第 9 章待落地） | P1 |
 | `packages/design` | `.mk-btn:disabled` 用 `opacity .45` | 改文字 `--mk-color-text-disabled` + 底 `--mk-surface-2` | P1 |
 | `packages/design` | 输入框无 error/disabled 类；按钮无 loading | 补 `.mk-input--error` / `[disabled]` / `.mk-btn--loading` | P1 |
@@ -546,9 +551,9 @@
 
 | # | 偏离 | 站点 | 归属特色项 | 理由 | 期限 | 状态 |
 |---|---|---|---|---|---|---|
-| 1 | hero 字号上限 60px（非 72） | `apps/blocks` | F-02 | 1200 容器内 72px 会把中文主标题推到 3 行 | 2027-02-28 复评 | 已批准 |
-| 2 | 抽屉宽 680px（非 720） | `apps/blocks` | F-05 | 与实时 iframe 预览的 1.6 倍逻辑宽度绑定 | 长期 | 已批准 |
-| 3 | 卡片 padding 16（紧凑档） | `apps/blocks` | F-03 | 网格密度需要，属 §4.3 已定义的合法档位 | 长期 | 已批准 |
+| 1 | hero 字号上限 60px（非 72） | `apps/design` | F-02 | 1200 容器内 72px 会把中文主标题推到 3 行 | 2027-02-28 复评 | 已批准 |
+| 2 | 抽屉宽 680px（非 720） | `apps/design` | F-05 | 与实时 iframe 预览的 1.6 倍逻辑宽度绑定 | 长期 | 已批准 |
+| 3 | 卡片 padding 16（紧凑档） | `apps/design` | F-03 | 网格密度需要，属 §4.3 已定义的合法档位 | 长期 | 已批准 |
 
 特色项编号（F-*）与判定表见 [`theme-boundary.md`](theme-boundary.md)。
 
@@ -592,7 +597,7 @@ web 原先三处裸 `clamp()`（hero 34–64、分区 26–38、联系 28–52�
 |---|---|---|---|
 | 1 | 追加角色层 alias（附录 A），不动任何现有类 | 纯新增，零风险 | 四站视觉无变化；`grep` 角色名可用 |
 | 2 | 组件配方改吃 alias（`recipes.css` 的 9 处硬编码） | 后台 + wiki + blocks 的按钮/Badge | 对比度与色值不变，仅命名变 |
-| 3 | 卡片三件套 + 圆角 12 + 全值底（`apps/blocks` 先试） | blocks 网格 | 卡片可辨度提升；截图对比 |
+| 3 | 卡片三件套 + 圆角 12 + 全值底（`apps/design` 先试） | blocks 网格 | 卡片可辨度提升；截图对比 |
 | 4 | 字号与间距回归白名单（`web.css` → `wiki` → `blocks`） | 三站排版 | 同屏 ≤4 档、间距全部合规 |
 | 5 | 补状态类（error / disabled / loading） | 表单与按钮 | 六态矩阵逐条过 |
 | 6 | 字体自托管 | 全站字形 | 数字与西文宽度一致 |
@@ -703,6 +708,8 @@ web 原先三处裸 `clamp()`（hero 34–64、分区 26–38、联系 28–52�
 ## 10. B 档视觉升级（2026-11-27）
 
 ### 10.1 一站点一材质（B1）
+
+> 2026-12-06 注：本节是历史方案，其中 web 光晕已被 `AGENTS.md` 规则 2 取代；当前站点 UI 不使用 `--mk-glow`。
 
 材质不是换皮，是"同一骨架下的识别符号"；全部由 token + `color-mix` 生成，双主题自动成立。
 

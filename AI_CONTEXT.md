@@ -12,7 +12,7 @@
 
 ### 2.1 技术动机（可从代码与文档验证）
 
-1. **收掉重复**：主站、知识库、积木库原来分散在三个仓库，样式、内容、部署各维护一份，必然发散。现在收进一个 monorepo，共享 D1、设计令牌、Markdown 渲染与类型定义。
+1. **收掉重复**：主站、知识库、旧版积木库原来分散在三个仓库，样式、内容、部署各维护一份，必然发散。现在收进一个 monorepo，共享 D1、设计令牌、Markdown 渲染与类型定义。
 2. **一套视觉，但不做成死模板**：颜色、字号、间距、圆角、动效只在 `packages/design/src/tokens.css` 定义；每站只能选档，不能自造值。共享层与站点特色层由 `site.contract.json` 和 CI 卡点约束。
 3. **运行时轻**：Markdown 在保存时渲染成 `body_html` 与 `toc_json`，公开站请求路径不解析 Markdown；XSS 由 `rehype-sanitize` 兜底。
 4. **单管理员够用**：GitHub 账号白名单登录，不自建密码体系，不做多租户、角色、注册、找回密码。
@@ -26,7 +26,7 @@
 
 ## 3. 项目不是什么
 
-- 不是组件库：积木库交付“规格文本 + 可运行 demo”，没有 npm 包、没有安装命令。
+- 不是组件库：旧版积木库交付“规格文本 + 可运行 demo”，没有 npm 包、没有安装命令。
 - 不是多租户 SaaS：只有一个管理员，没有组织、角色、计费。
 - 不是内容平台：不开放注册、评论、投稿、站内搜索服务。
 - 不是热点媒体：知识库写长期有效的方法，不追新闻周期。
@@ -40,12 +40,12 @@
 |---|---|---|---|
 | `apps/web` | `meark.cn`、`www.meark.cn` | Astro 7 SSR | 个人主页：首屏、作品联系表、宣言、关于、联系 |
 | `apps/wiki` | `wiki.meark.cn` | Astro 7 SSR | 数字花园：首页、文章 `/posts/[slug]/`、归档 `/knowledge`、RSS、404 |
-| `apps/blocks` | `blocks.meark.cn` | React 19 SPA + 只读 Worker API | 20 个前端积木：演示、参数、规格、组合 |
+| `apps/design` | `blocks.meark.cn` | React 19 SPA + 只读 Worker API | MeArk Design 设计语言库：Colors / Icons / Tokens / 组件与动效（规划中） |
 | `apps/admin` | `admin.meark.cn` | React 19 SPA + Worker API | 文章、积木上下架、媒体、资料、设置、审计；**唯一写入口** |
 | `apps/api` | `api.meark.cn` | Cloudflare Worker | 公开只读 API：文章、分类、主站公开资料 |
 | `apps/lab` | `lab.meark.cn` | Astro 7 SSR | 实验场占位；不绑 D1，不参与站群渲染 |
 
-六个独立 Worker：`meark-web`、`meark-wiki`、`meark-blocks`、`meark-admin`、`meark-api`、`meark-lab`。共享 D1 `meark`；KV `meark-media` 只给 admin 用；lab 不绑 D1。
+六个独立 Worker：`meark-web`、`meark-wiki`、`meark-blocks`、`meark-admin`、`meark-api`、`meark-lab`。共享 D1 `meark`；KV `meark-media` 只给 admin 用；lab 不绑 D1。`meark-blocks` 与域名是线上标识，本地应用目录已改为 `apps/design`，后续单独迁移。
 
 ## 5. 请求与数据流
 
@@ -122,13 +122,15 @@
 
 ## 9. 视觉口径
 
-核心令牌（暗色）：底 `#08080a`、surface `#0f0f12`、主文字 `#f2f2f4`、次文字 `#a6a6b0`、弱文字 `#8a8a95`、强调 `#78a6ff`、第二强调 `#e8b86d`。亮色：底 `#fbfbfc`、文字 `#111114`、强调 `#1f5be2`、第二强调 `#8a5a12`。
+核心令牌（暗色）：底 `#08080a`、surface `#0f0f12`、主文字 `#f2f2f4`、次文字 `#a6a6b0`、弱文字 `#8a8a95`、强调 `#78a6ff`。亮色：底 `#fbfbfc`、文字 `#111114`、强调 `#1f5be2`。`#e8b86d` 只服务旧版 blocks demo 画布，不是站点品牌色；v1 设计语言站只保留一个品牌强调色。
+
+设计硬约束见根 `AGENTS.md`；内容站每站最多 4 种字号（`apps/design` 设计语言站例外，字号不设上限但必须 token 化）、一个品牌色、状态色只用于语义位置、无装饰渐变；图标除 design 自有库外统一 Lucide。执行口径与存量债务见 `docs/design-rules.md`。
 
 四站材质（现有设计合同覆盖的四站）：
 
 - **web**：纯色块 + 大字号 + 截图联系表；12 列、左右 24px、gutter 24px、页宽上限 1440px；无圆角、无玻璃、无装饰渐变；宣言 132 / 页脚 180 为图形字档。
 - **wiki**：深色阅读空间；`#0a0a0c` 底、`#f0f0f2` 字、发丝线、大留白；首页居中 Hero + 圆角搜索 + 最新笔记列表（最多 6 条），无目录表 / About / 页脚；文章页无全局 header/footer，三栏 280 / 680 / 240（左文章索引 / 中正文 / 右 TOC），移动端用「← 首页 + 文章索引」折叠；文章间一键直达 + 原生 200ms 纯淡入淡出跨页转场。
-- **blocks**：玻璃台面；黑 hero、强调色演示台、无边框截图墙；桌面 3 列。
+- **design**：旧版玻璃台面；黑 hero、强调色演示台、无边框截图墙；桌面 3 列。v1 重构为个人设计语言站，范围与验收见 `docs/design-v1-acceptance.md`；线上域名仍为 `blocks.meark.cn`。
 - **admin**：控制台；232px 侧栏、52px 顶栏、表格密集、无营销 hero。
 - **lab**：沿用同一份暗色 tokens 的临时占位；无图、无渐变、无卡片墙、无 JS；字号大但信息少，等实验项目落地后再补合同与视觉基线。
 
@@ -144,15 +146,15 @@ yarn dev:admin      # 后台前端 5174
 yarn db:seed:local  # 可选
 ```
 
-- 端口：admin 5174 / admin-api 8787；公开 api 8791；lab 4324；web 4321；wiki 4321（冲突时 `-- --port 4323`）；blocks 5180 / api 8790。
-- 质量闸门：`yarn typecheck:all`、`yarn build:{admin,web,wiki,blocks,api,lab}`、`yarn design:check`（30 项，仍只覆盖原有四站）、`yarn design:check:seo`、`yarn visual:check`（仍只覆盖原有四站）。
+- 端口：admin 5174 / admin-api 8787；公开 api 8791；lab 4324；web 4321；wiki 4321（冲突时 `-- --port 4323`）；design 5180 / api 8790。
+- 质量闸门：`yarn typecheck:all`、`yarn build:{admin,web,wiki,design,api,lab}`、`yarn design:check`（30 项）、`yarn design:rules`（43 项，六端 + 共享组件）、`yarn design:check:seo`、`yarn visual:check`（仍只覆盖原有四站）。
 - Wrangler：全仓统一 4.170.0（各 workspace 声明 `^4.168.0`，Yarn 解析为 4.170.0）。不要用旧路径或旧版判断版本。
 - 部署变量与顺序见 `docs/deployment.md`；本文不复述密钥与个人邮箱。
 
 ## 11. 已知偏差（不要当成 bug 擅自改）
 
-1. blocks hero 实际 40–88px，合同 `heroScale: "compact"` 上限 60px。
-2. blocks 桌面实际 3 列，合同 `gridColumns: 4`。
+1. design hero 实际 40–88px，合同 `heroScale: "compact"` 上限 60px。
+2. design 桌面实际 3 列，合同 `gridColumns: 4`。
 3. `ui-spec.md` 的角色 token 层（`--mk-color-*` / `--mk-type-*`）尚未落地，代码仍用原子 token；照抄会得到未定义变量。
 4. 公开页与 blocks API 是 5 分钟 TTL，没有主动 purge；取消发布后最多 5 分钟仍可能命中旧缓存。
 5. 媒体由 admin Worker 直出，`media.meark.cn` 未绑定；R2 未开通。
@@ -179,6 +181,6 @@ yarn db:seed:local  # 可选
 | 理解全局 | `README.md` → `docs/architecture.md` |
 | 改后端 / 数据 | `docs/data-model.md` → `docs/api.md` → `docs/auth.md` |
 | 改后台 | `docs/admin.md` → `docs/design-system.md` |
-| 改公开站 | `docs/web.md` / `docs/wiki.md` / `docs/blocks.md` |
-| 改视觉 | `docs/design-system.md` → `docs/ui-spec.md` → `docs/theme-boundary.md` |
+| 改公开站 | `docs/web.md` / `docs/wiki.md` / `docs/blocks.md`（旧版） / `docs/design-v1-acceptance.md` |
+| 改视觉 | `AGENTS.md` → `docs/design-rules.md` → `docs/design-system.md` → `docs/ui-spec.md` → `docs/theme-boundary.md` |
 | 部署排障 | `docs/deployment.md` → `docs/development.md` |

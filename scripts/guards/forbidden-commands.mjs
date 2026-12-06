@@ -12,13 +12,13 @@ const TARGETS = [
   "scripts",
   "apps/admin/scripts",
   "apps/api/scripts",
-  "apps/blocks/scripts",
+  "apps/design/scripts",
   "apps/web/scripts",
   "apps/wiki/scripts",
   "apps/lab/scripts",
   ".github/workflows",
 ];
-const FILES = ["package.json", "apps/admin/package.json", "apps/api/package.json", "apps/blocks/package.json"].map(
+const FILES = ["package.json", "apps/admin/package.json", "apps/api/package.json", "apps/design/package.json"].map(
   (file) => path.join(ROOT, file),
 );
 

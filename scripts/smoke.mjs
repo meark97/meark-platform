@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * G5 线上冒烟（首次部署后手动触发，不进 push CI）。
- * 覆盖：admin health / web 首页 / wiki 首页 / blocks API；api 与 lab 默认跳过（DNS 未解析）。
+ * 覆盖：admin health / web 首页 / wiki 首页 / blocks API；api 与 lab 默认跳过。
  * 需要纳入时：SMOKE_INCLUDE_API=1 SMOKE_INCLUDE_LAB=1 node scripts/smoke.mjs
  */
 const checks = [

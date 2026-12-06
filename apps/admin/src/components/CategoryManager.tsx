@@ -166,7 +166,7 @@ export function CategoryManager({
         {error ? <p className="ad-field__error" role="alert">{error}</p> : null}
 
         {loading ? (
-          <p className="text-sm text-[color:var(--mk-text-3)]">正在读取分类…</p>
+          <p className="ad-text-body text-[color:var(--mk-text-3)]">正在读取分类…</p>
         ) : (
           <div className="divide-y divide-[color:var(--mk-line)]">
             {items.map((item) => (
@@ -219,7 +219,7 @@ export function CategoryManager({
               </div>
             ))}
             {items.length === 0 ? (
-              <p className="py-3 text-sm text-[color:var(--mk-text-3)]">还没有分类，先新建一个。</p>
+              <p className="ad-text-body py-3 text-[color:var(--mk-text-3)]">还没有分类，先新建一个。</p>
             ) : null}
           </div>
         )}

@@ -1,7 +1,7 @@
 # API 契约
 
 > 状态：现状 · 最后核对 2026-12-04
-> 实现：`apps/admin/worker/index.ts` + `worker/routes/*`，公开积木 API 在 `apps/blocks/worker/index.ts`。
+> 实现：`apps/admin/worker/index.ts` + `worker/routes/*`，公开积木 API 在 `apps/design/worker/index.ts`。
 > `api.meark.cn` 的公开只读 `/v1/*` 不在本文，见 [public-api](public-api.md)。
 
 ## 1. 通用约定
@@ -280,7 +280,7 @@ yarn sync:blocks:remote
 
 ### GET/PATCH 已删除
 
-不存在 `GET /api/blocks` 与 `PATCH /api/blocks/:id`；公开积木 API 仍由 `apps/blocks/worker` 提供，只读 `status='published'`。
+不存在 `GET /api/blocks` 与 `PATCH /api/blocks/:id`；公开积木 API 仍由 `apps/design/worker` 提供，只读 `status='published'`。
 
 ## 8. 鉴权端点（非 `/api`）
 
@@ -294,7 +294,7 @@ yarn sync:blocks:remote
 
 ## 9. 公开积木 API
 
-`apps/blocks/worker/index.ts`，只读、无会话。
+`apps/design/worker/index.ts`，只读、无会话。
 
 | 方法 | 路径 | 返回 |
 |---|---|---|

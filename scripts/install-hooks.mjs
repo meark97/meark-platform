@@ -17,4 +17,4 @@ if (existsSync(dest)) {
 }
 copyFileSync(src, dest);
 chmodSync(dest, 0o755);
-console.log("已安装 pre-commit 钩子：提交前跑 design:check");
+console.log("已安装 pre-commit 钩子：提交前跑 design:check 与 design:rules");

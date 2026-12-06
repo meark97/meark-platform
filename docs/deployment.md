@@ -46,7 +46,7 @@ API 没有 secret、没有 Cookie，也不接受写请求。`/v1/health` 会检�
 
 ### web / wiki / blocks / lab
 
-web / wiki / blocks 只有 D1 绑定与 `ASSETS`，没有业务变量；blocks 的公开 Origin 在代码里写死为 `https://blocks.meark.cn`，换域名要改 `apps/blocks/worker/index.ts`。lab 只有 `ASSETS`，不绑 D1。
+web / wiki / blocks 只有 D1 绑定与 `ASSETS`，没有业务变量；blocks 的公开 Origin 在代码里写死为 `https://blocks.meark.cn`，换域名要改 `apps/design/worker/index.ts`。lab 只有 `ASSETS`，不绑 D1。
 
 ## 3. 首次部署（换账号 / 换机器）
 
@@ -73,7 +73,7 @@ cd ../..
 yarn deploy:admin
 yarn deploy:web
 yarn deploy:wiki
-yarn deploy:blocks
+yarn deploy:design
 yarn deploy:api
 yarn deploy:lab
 ```
@@ -91,12 +91,12 @@ yarn deploy:lab
 ```bash
 yarn typecheck:all
 yarn design:check
-yarn build:admin && yarn build:web && yarn build:wiki && yarn build:blocks && yarn build:api && yarn build:lab
+yarn build:admin && yarn build:web && yarn build:wiki && yarn build:design && yarn build:api && yarn build:lab
 
 yarn deploy:admin     # 后台 / 写 API / 媒体
 yarn deploy:web       # 主站
 yarn deploy:wiki      # 知识库
-yarn deploy:blocks    # 积木库 demo / 前端
+yarn deploy:design    # 设计语言库前端（线上 Worker 仍为 meark-blocks）
 yarn deploy:api       # 公开只读 API
 yarn deploy:lab       # 实验场占位
 
@@ -104,7 +104,7 @@ yarn deploy:lab       # 实验场占位
 yarn sync:blocks:remote
 ```
 
-- 只改一个端就只部署那一个；六端独立版本、独立回滚。积木代码与目录数据分开发布：先 `deploy:blocks`，再 `sync:blocks:remote`。
+- 只改一个端就只部署那一个；六端独立版本、独立回滚。旧版积木代码与目录数据分开发布：先 `deploy:design`，再 `sync:blocks:remote`。
 - 表结构变更：**先** `yarn db:migrate:remote`，**再**部署新代码；新代码要兼容旧数据一个版本。
 - 部署后跑 `yarn design:check:seo`；SEO 是提示项，不阻断，但要看一眼。
 - 首屏或令牌有改动：先部署并确认新界面，再 `yarn visual:update` 重建线上基线、`yarn visual:check` 复测，基线单独提交。`visual:check` 固定对比线上，不能用于未部署的本地界面。

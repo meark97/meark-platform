@@ -2,10 +2,14 @@
 
 > 版本 v1 · 生效 2026-11-22 · 裁决人：设计系统负责人
 > 适用：`meark.cn`、`wiki.meark.cn`、`blocks.meark.cn`、`admin.meark.cn`（同域名下全部站点）
+>
+> **本地命名口径**：设计语言站应用目录已改为 `apps/design`；线上 Worker `meark-blocks`、域名 `blocks.meark.cn`、D1 site key `blocks` 暂留，后文历史表继续用 blocks 作为线上站点别名。
 > 上游：`docs/ui-spec.md`（执行细则）、`docs/design-system.md`（现状描述）、`packages/design/src/tokens.css`
 > 本文档只定义边界，不定义新值。任何值都必须能在 `tokens.css` 或本文档的封闭集合里找到出处。
 
 > **2026-11-30 核对说明（先读）**
+> - **2026-12-06 追加**：7 条前端设计硬约束见仓库根 `AGENTS.md`；与本文档冲突时以 `AGENTS.md` 为准。执行口径与基线见 `docs/design-rules.md`。
+> - `apps/design` v1 重构为个人设计语言站，不套用四份旧合同的字号 / 图标口径；范围与例外见 [design-v1-acceptance](design-v1-acceptance.md)。
 > - 本文档是**规范**；`ui-spec` 里的角色 token 层尚未落地，代码仍直接用原子 token。S-01 的“全部角色 token”应按“全部原子 token + 未来角色层”理解。
 > - 四份合同的**实际值**以 §3.1 的差异表为准（contentAccent 全为 `null`；wiki/blocks 页头各 3 项；blocks 声明 4 列但实现 3 列、声明 hero 60 但实现 88px）。
 > - S-09 材质只部分落地：blocks 抽屉有 2px 玻璃模糊；web 未使用 glow，wiki 未加网点，admin 登录卡无点阵。材质表是方案，不是现状。
@@ -374,7 +378,7 @@
 | 1 | `--mk-text-3` 改值：暗色 `#74747f → #8a8a95`（5.60:1），亮色 `#85858f → #6f6f7a`（4.80:1） | `tokens.css` 第 26、140 行 | 已落地 |
 | 2 | 三条例外留痕（hero 60 / 抽屉 680 / 卡内距 16） | `ui-spec.md` §9.2 + 本文档 F-03 / F-05 / F-04 | 已复核归位为合法档位（compact / F-05 上限 / compact 16），四站 `exceptions: []`，额度 0/3 |
 | 3 | 亮色主题**已开放**，跟随系统（`prefers-color-scheme`） | 三条硬条件已逐条结清，见下表 | 已落地并部署四站 |
-| 4 | 特效 demo 画布**不再做例外**，与站点一起跟随主题 | `apps/blocks/public/effects/**` + V-10 | 20 个 demo 已转双主题（样式段 386 处：350 转 `light-dark()`、12 回落 `var()`、24 为阴影/纯黑/全透明保留），`exceptions: []` |
+| 4 | 特效 demo 画布**不再做例外**，与站点一起跟随主题 | `apps/design/public/effects/**` + V-10 | 20 个 demo 已转双主题（样式段 386 处：350 转 `light-dark()`、12 回落 `var()`、24 为阴影/纯黑/全透明保留），`exceptions: []` |
 
 **三条硬条件的结清情况**
 
@@ -418,4 +422,4 @@ admin 的解析结果还会同步根节点内联 `color-scheme` 与 `meta[name="
 | 卡点（远端） | `.github/workflows/design-check.yml` | PR / push main 触发；V-06 因依赖线上部署状态，设为提示不阻断 |
 | 视觉回归 | `scripts/visual-snapshot.mjs` + `docs/visual-baseline/`（16 张：四站 × 两断点 × 暗/亮） | `visual:check` 逐张比对、超阈值退出码 1；实测两轮差异 0 px，阈值收到 0.02%（1440 约 259 px、375 约 61 px）；探针实测注入 120×80 色块即 `FAIL 0.74%` 并落 `heatmap`。基线绑定 macOS + Chromium 131，换平台需重写而非放宽 |
 
-ratchet 有效性经两组探针验证：① 往 `apps/blocks/src/styles.css` 追加 `#ff00ff` 与 `13px` → V-03 报 `styles.css|#ff00ff（+1）`、`styles.css|13px（+1）`，退出码 1；② 仅在文件顶部加一行注释（后续全行号后移）→ 仍全绿，证明基线不依赖行号。撤回后均恢复全绿。
+ratchet 有效性经两组探针验证：① 往 `apps/design/src/styles.css` 追加 `#ff00ff` 与 `13px` → V-03 报 `styles.css|#ff00ff（+1）`、`styles.css|13px（+1）`，退出码 1；② 仅在文件顶部加一行注释（后续全行号后移）→ 仍全绿，证明基线不依赖行号。撤回后均恢复全绿。

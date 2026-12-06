@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>MeArk Design · 个人设计语言库</title>
+    <meta
+      name="description"
+      content="Components、Motion、Icons、Colors 四类资产集中在一处。统一 token、自有图标库和可复制的代码输出。"
+    />
+    <meta name="theme-color" content="#08080a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" />
+    <meta property="og:title" content="MeArk Design · 个人设计语言库" />
+    <meta property="og:description" content="把设计语言，收进一个站。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://blocks.meark.cn/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:url" content="https://blocks.meark.cn/" />
+    <link rel="canonical" href="https://blocks.meark.cn/" />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        const theme = localStorage.getItem("meark-design-site-theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // localStorage may be unavailable; fall back to the system theme.
+      }
+    </script>
+    <style>
+      html { background: #08080a; }
+      html[data-theme="light"] { background: #fbfbfc; }
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
