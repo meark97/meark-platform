@@ -1,7 +1,7 @@
 # MeArk Design v0.2 实现方案（线上身份迁移）
 
 > 状态：已执行 · 最后核对 2026-12-06
-> 执行状态：线上部署、旧域名切换、D1 迁移、admin/api 部署、最终文案与 OG 重部署、冒烟、视觉基线与文档已完成；Git commit / tag / push 待完成。
+> 执行状态：线上部署、旧域名切换、D1 迁移、admin/api 部署、最终文案与 OG 重部署、冒烟、视觉基线与文档已完成；发布 commit 已打 `meark-design-v0.2.0` annotated tag。
 > 适用：把本地 v0.1.0 部署为 `design.meark.cn`，并完成 Worker、301、公开 API 与 D1 的 `blocks` → `design` 迁移。
 > 范围与验收见 [design-v0.2-scope](design-v0.2-scope.md)；v1 功能细节见 [design-v1-implementation](design-v1-implementation.md)。
 
@@ -46,9 +46,9 @@
 - 1440 / 390 浏览器加载 200，无控制台 error；移动导航显示 `MeArk Design v0.2 · 2026`；旧深链最终落到 `https://design.meark.cn/colors?x=1`。
 - `visual:update` 重建 16 张基线（Chromium 159），`visual:check` 连续两次全部 0 px；旧 `blocks` 基线文件已删除。
 
-### 0.5 尚未完成
+### 0.5 发布
 
-- Git commit、`meark-design-v0.2.0` tag、push。
+- 三个提交：身份迁移、视觉基线、文档收口；`meark-design-v0.2.0` annotated tag 打在文档提交上。
 
 ## 1. 目标架构
 

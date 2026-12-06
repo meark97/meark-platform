@@ -1,6 +1,6 @@
 # MeArk Design v0.2 范围与验收（线上身份收口）
 
-> 状态：已验收 · 线上迁移、文档与视觉基线已完成；待 Git commit / tag / push · 最后核对 2026-12-06
+> 状态：已发布 · 线上、文档与视觉基线完成；`meark-design-v0.2.0` tagged · 最后核对 2026-12-06
 > 适用：`apps/design` 从本地 v0.1.0 切换到线上 `design.meark.cn`，并完成 `blocks` → `design` 的线上身份迁移。
 > 关联：[design-v1-acceptance](design-v1-acceptance.md)、[design-v1-implementation](design-v1-implementation.md)、[deployment](deployment.md)、[data-model](data-model.md)。
 
@@ -19,9 +19,9 @@ v0.2.0 不新增组件或动效，只把已经跑通的 v0.1.0 直接部署为 `
 | 冒烟 | `yarn smoke` 7 项全部 PASS |
 | 浏览器 | 1440 / 390 首页加载 200；旧深链最终落到新域名 `/colors?x=1`；无控制台 error；移动导航显示 `MeArk Design v0.2 · 2026` |
 | 视觉基线 | 16 张已用 Chromium 159 重建；`visual:check` 连续两次 0 px；`design` 4 张就位，旧 `blocks` 基线已删除 |
-| 待完成 | V-25 tag 未创建；Git commit 未创建 |
+| 版本 | annotated tag `meark-design-v0.2.0` 已创建，指向发布 commit |
 
-V-01 至 V-24 已通过；V-25 待打 tag。
+V-01 至 V-25 已通过。
 
 ## 1. 版本边界
 
