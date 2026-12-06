@@ -20,6 +20,7 @@ const NAV_ITEMS: NavItem[] = [
 
 function isActive(item: NavItem, route: Route): boolean {
   if (item.route === "colors") return route === "colors" || route === "colors-editor";
+  if (item.route === "components") return route === "components" || route === "component-detail";
   return item.route === route;
 }
 
@@ -132,7 +133,7 @@ export function Shell({ children }: { children: ReactNode }) {
             GitHub <Icon name="arrow-up-right" size={14} />
           </a>
           <ThemeToggle />
-          <p className="bl-mobile-nav__version">MeArk Design v0.2 · 2026</p>
+          <p className="bl-mobile-nav__version">MeArk Design v0.3 · 2026</p>
         </div>
       </dialog>
     </div>

@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 主站 | <https://meark.cn>、<https://www.meark.cn> | Astro 7 SSR | 个人主页：首屏、作品联系表、关于、联系 |
 | 知识库 | <https://wiki.meark.cn> | Astro 7 SSR | 长文笔记：首页、列表、分类、文章、RSS、404 |
-| 设计语言库 | <https://design.meark.cn> | React 19 SPA（静态） | MeArk Design：Colors / Icons / Tokens / 组件与动效（规划中）；旧 `blocks.meark.cn` 只做 301 |
+| 设计语言库 | <https://design.meark.cn> | React 19 SPA（静态） | MeArk Design：Colors / Icons / Tokens / Components（8 个基础组件）；Motion 规划中；旧 `blocks.meark.cn` 只做 301 |
 | 后台 | <https://admin.meark.cn> | React 19 SPA + Worker API | 文章、媒体、资料、设置、审计；**唯一写入口** |
 | 公开 API | <https://api.meark.cn> | Cloudflare Worker | 站群只读接口：文章、分类、主站公开资料；任何写方法 405 |
 | 实验场 | <https://lab.meark.cn> | Astro 7 SSR | 实验性项目占位页；暂不绑定 D1，不参与站群渲染 |
@@ -164,6 +164,7 @@ scripts/      design-check、design-rules-check、visual-snapshot、git hooks
 | [docs/web.md](docs/web.md) / [docs/wiki.md](docs/wiki.md) | 两个 Astro 站点的页面结构与复刻口径 |
 | [docs/design-v1-acceptance.md](docs/design-v1-acceptance.md) / [docs/design-v1-implementation.md](docs/design-v1-implementation.md) | MeArk Design 功能验收与复刻手册 |
 | [docs/design-v0.2-scope.md](docs/design-v0.2-scope.md) / [docs/design-v0.2-implementation.md](docs/design-v0.2-implementation.md) | v0.2 线上迁移范围、执行结果、验收与回滚 |
+| [docs/design-v0.3-scope.md](docs/design-v0.3-scope.md) / [docs/design-v0.3-implementation.md](docs/design-v0.3-implementation.md) | v0.3 Components v0.1：范围、组件 schema、页面模板、复刻与发布 |
 | [docs/blocks.md](docs/blocks.md) | 旧版积木库历史记录；v1 见 [docs/design-v1-acceptance.md](docs/design-v1-acceptance.md) |
 | [AGENTS.md](AGENTS.md) | 7 条前端设计硬约束与执行入口 |
 | [docs/design-rules.md](docs/design-rules.md) | 设计规则口径、检查范围、基线与迁移顺序 |
@@ -174,7 +175,7 @@ scripts/      design-check、design-rules-check、visual-snapshot、git hooks
 
 ## 现状与限制
 
-- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。
+- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件与一套详情页模板。
 - **待发布**：`wiki.meark.cn` 线上仍是 2026-11-22 构建（旧 `/knowledge/<category>/<slug>` 路由、无 `x-meark-request-id`）；本地 `main` 的 wiki 重构尚未部署，其余五端与本地构建一致。
 - **媒体**：KV 单值上限 25 MB，应用层限制 10 MB；大图/视频需要压缩，日后可切 R2（代码已兼容）。
 - **媒体域名**：目前由 admin Worker 的 `/media/*` 直出；独立 `media.meark.cn` 尚未挂。

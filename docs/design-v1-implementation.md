@@ -1,7 +1,9 @@
 # MeArk Design v1 实现与复刻手册
 
 > 状态：现状 · 最后核对 2026-12-06
-> 适用：`apps/design` 的个人设计语言站 v1（Colors / Icons 可用，Components / Motion 占位）。
+> 适用：`apps/design` 的个人设计语言站 v1 基线（Colors / Icons 可用）。
+>
+> **v0.3 更新**：Components 已从占位页升级为 8 个基础组件与一套详情页模板；本文 `/components` 占位、代码导出包含占位页等描述只描述 v1 阶段，当前实现见 [design-v0.3-implementation](design-v0.3-implementation.md)。
 > 验收标准见 [design-v1-acceptance](design-v1-acceptance.md)；旧版 20 块积木见 [blocks](blocks.md)。本文记录“现在怎么实现、怎么复刻”，不替代验收标准。
 
 ## 1. 一句话与命令

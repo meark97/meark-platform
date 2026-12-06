@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { V1App } from "./v1/V1App";
 import "./v1/styles.css";
+import "./v1/components.css";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("缺少 #root 容器");

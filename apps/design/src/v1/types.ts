@@ -100,6 +100,42 @@ export interface IconFile {
   icons: IconDefinition[];
 }
 
+export interface ComponentState {
+  name: string;
+  label: string;
+}
+
+export interface ComponentApiRow {
+  name: string;
+  type: string;
+  default: string;
+  description: string;
+}
+
+export interface ComponentDefinition {
+  slug: string;
+  name: string;
+  title: string;
+  category: string;
+  summary: string;
+  description: string;
+  status: "stable" | "beta" | "draft";
+  since: string;
+  tags: string[];
+  usage: string[];
+  avoid: string[];
+  tokens: string[];
+  states: ComponentState[];
+  a11y: string[];
+  keyboard: string[];
+  api: ComponentApiRow[];
+}
+
+export interface ComponentFile {
+  version: number;
+  components: ComponentDefinition[];
+}
+
 export interface TypographyToken {
   name: string;
   value: string;

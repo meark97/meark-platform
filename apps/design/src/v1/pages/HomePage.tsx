@@ -1,4 +1,5 @@
 import { ICON_LIBRARY } from "../data/icons";
+import { COMPONENT_COUNTS } from "../data/components";
 import { TOKEN_COUNTS } from "../data/tokens";
 import { loadPresetState } from "../lib/presets";
 import { Link } from "../router";
@@ -25,9 +26,9 @@ const LIBRARIES = [
     href: "/components",
     label: "Components",
     icon: "component",
-    description: "按设计语言拆分的组件、状态与组合方式。",
-    count: "整理中",
-    state: "即将上线",
+    description: `${COMPONENT_COUNTS.total} 个基础组件的预览、状态、API、代码与无障碍说明。`,
+    count: `${COMPONENT_COUNTS.total} components`,
+    state: "可用",
   },
   {
     href: "/motion",
@@ -58,14 +59,14 @@ export function HomePage() {
     <div className="bl-home">
       <section className="bl-home__hero">
         <div className="bl-home__hero-copy">
-          <p className="bl-kicker">MEARK DESIGN SYSTEM · V0.2</p>
+          <p className="bl-kicker">MEARK DESIGN SYSTEM · V0.3</p>
           <h1>
             把设计语言，
             <br />
             收进一个站。
           </h1>
           <p className="bl-home__lead">
-            Components、Motion、Icons、Colors 四类资产集中在一处。先用 Colors 与 Icons 把日常最常用的决定固定下来。
+            Components、Motion、Icons、Colors 四类资产集中在一处。Components 先跑通 8 个基础件，再用 Colors 与 Icons 固定日常决定。
           </p>
           <div className="bl-actions">
             <Link className="bl-button bl-button--primary" to="/colors/editor">
@@ -133,14 +134,14 @@ export function HomePage() {
           </div>
           <div>
             <span className="bl-principle-grid__index">03</span>
-            <h3>图标自己画</h3>
-            <p>24×24、线性、1.5 描边。站点自身出现的每个 UI 图标都必须先入库。</p>
+            <h3>组件先跑通</h3>
+            <p>先做 8 个基础件，每个都有真实预览、键盘路径和可复制代码，再谈数量。</p>
           </div>
         </div>
       </section>
 
       <footer className="bl-home__foot">
-        <p>MeArk Design 是个人设计语言库：Colors、Icons、Tokens 与可复制的代码输出收在一处。</p>
+        <p>MeArk Design 是个人设计语言库：Components、Colors、Icons、Tokens 与可复制的代码输出收在一处。</p>
         <Link className="bl-text-link" to="/tokens">
           查看 Tokens <Icon name="chevron-right" size={14} />
         </Link>

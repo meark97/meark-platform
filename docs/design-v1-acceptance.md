@@ -3,6 +3,8 @@
 > 状态：规范 · 最后核对 2026-12-06
 > 适用：`apps/design` 的 v1 重构。旧版 20 块积木目录见 [blocks](blocks.md)，v1 不按旧版实现。
 > **v0.2 状态**：v1 的 20 条功能验收仍是基线；线上迁移已由 [design-v0.2-scope](design-v0.2-scope.md) 完成，本文中“不部署 / 不替换 blocks”只描述 v0.1 阶段。
+>
+> **v0.3 状态**：Components 已由占位页升级为 8 个基础组件与一套详情页模板，本文第 3 节的路由表与第 4 节“Components / Motion 占位”只描述 v1 阶段；当前范围见 [design-v0.3-scope](design-v0.3-scope.md)。
 > 关联：[design-rules](design-rules.md)、[design-system](design-system.md)、[ui-spec](ui-spec.md)。
 
 ## 0. 一句话

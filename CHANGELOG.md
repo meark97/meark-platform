@@ -2,6 +2,35 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）
+
+### Added
+
+- `apps/design/content/components.json`：8 个基础组件（Button、Input、Select、Checkbox / Radio、Dialog、Tabs、Toast、Tooltip）的完整内容源，含分类、状态、用法、反例、token、无障碍、键盘与 API。
+- `/components` 目录页：关键词搜索、分类筛选、状态筛选、空结果与实时计数；`/components/:slug` 详情页模板：实时预览、Full / 390 切换、状态 chips、使用建议、API 表、React / CSS 代码、复制、无障碍、依赖 token、相关组件与上下篇。
+- `src/v1/components.css`：8 个 `.ui-*` 组件原语与 `.bl-component-*` 文档页布局；`src/v1/components/showcase/*`：8 个真实交互预览。
+- `src/v1/data/component-code.ts`：每个组件的 React 与 CSS 可复制代码；`src/v1/data/components.ts`：组件库、分类、计数与上下篇查询。
+- `scripts/design-content.mjs`：组件 schema 校验、token 存在性校验、manifest `component` 条目与 catalog Components 表。
+
+### Changed
+
+- 设计站版本改为 `0.3.0`；首页 kicker 改为 `V0.3`，Components 从占位改为 8 个可用组件；移动端版本改为 `MeArk Design v0.3 · 2026`。
+- Components 导航在目录与详情页保持 active；`PlaceholderPage` 只保留 Motion。
+- 组件目录的搜索、分类与状态筛选在移动端改为单列；详情页预览、API 表、代码块在窄屏可横向滚动。
+
+### Fixed
+
+- 原生 `<dialog>` 被全局 `* { margin: 0 }` 打掉居中；`.ui-dialog` 与代码示例补 `margin: auto`，移动端对话框恢复居中。
+- Dialog 预览按钮不再被 grid 拉满；Tabs 预览宽度限制为 `min(100%, 40rem)`；目录卡片底部箭头不再换行。
+- 代码 tab 从缺少完整 tab 语义的 `role="tablist"` 改为 `role="group"` + `aria-pressed`；Tabs 预览保留完整 `tab` / `tabpanel` 语义与方向键漫游。
+- Tooltip 增加 120ms 显示延迟并与代码示例一致；移除 Toast 区域多余的 `aria-live`，避免与 `role=status` / `role=alert` 重复播报。
+- 清理新增的 `28px` / `36px` / `44px` 文案、`390px` 与 `1px` 隐藏输入尺寸、非 4px 间距，恢复 `design:check` 与 `design:rules` 全绿。
+
+### Docs
+
+- 新增 `docs/design-v0.3-scope.md` 与 `docs/design-v0.3-implementation.md`：范围、24 条验收、数据 schema、页面模板、八个组件行为、新增组件步骤、验证与发布回滚。
+- 同步 `README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/design-v1-acceptance.md`、`docs/design-v1-implementation.md` 与自动生成的 `apps/design/docs/generated-catalog.md`。
+
 ## 2026-12-06 — MeArk Design v0.2.0
 
 ### Added

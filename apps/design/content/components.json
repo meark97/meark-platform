@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "slug": "button",
+      "name": "Button",
+      "title": "按钮",
+      "category": "Actions",
+      "summary": "触发一个明确动作。三种层级，一种尺寸节奏。",
+      "description": "按钮只负责动作，不负责导航。主按钮承载页面唯一的主要动作，次按钮承载并列动作，幽灵按钮只用于低权重的辅助操作。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["action", "form", "control"],
+      "usage": [
+        "一个区域只放一个主按钮，其余动作降为次按钮或幽灵按钮。",
+        "按钮文案用动词开头，写清楚点击后会发生什么。",
+        "加载时保留原文案，用 aria-busy 标记状态，避免布局跳动。"
+      ],
+      "avoid": [
+        "不要用 div 或 a 模拟按钮；导航用链接，动作用按钮。",
+        "不要把危险动作伪装成主按钮；危险操作需要单独的确认路径。",
+        "不要同时放两个主按钮争夺注意力。"
+      ],
+      "tokens": ["accent", "accent-strong", "bg", "text", "surface-2", "line", "line-strong", "radius-sm", "control-md", "dur-fast"],
+      "states": [
+        { "name": "default", "label": "默认" },
+        { "name": "hover", "label": "悬停" },
+        { "name": "focus", "label": "键盘聚焦" },
+        { "name": "disabled", "label": "禁用" }
+      ],
+      "a11y": [
+        "使用原生 button，保留 Enter 与 Space 激活。",
+        "键盘聚焦必须有可见轮廓；不要移除 :focus-visible。",
+        "图标按钮必须提供 aria-label，不能只靠图标表达含义。",
+        "禁用按钮不可聚焦；如果需要说明原因，把原因放在按钮外的文本里。"
+      ],
+      "keyboard": ["Tab 进入按钮", "Enter 或 Space 触发", "禁用状态不可聚焦"],
+      "api": [
+        { "name": "variant", "type": "\"primary\" | \"secondary\" | \"ghost\"", "default": "\"secondary\"", "description": "按钮层级。主按钮只用于页面主动作。" },
+        { "name": "size", "type": "\"sm\" | \"md\" | \"lg\"", "default": "\"md\"", "description": "控件高度，对应 28 / 36 / 44px。" },
+        { "name": "disabled", "type": "boolean", "default": "false", "description": "禁用交互并降低透明度。" },
+        { "name": "loading", "type": "boolean", "default": "false", "description": "显示加载指示，保留原文案并设置 aria-busy。" },
+        { "name": "children", "type": "ReactNode", "default": "—", "description": "按钮文案，建议 2–6 个字。" }
+      ]
+    },
+    {
+      "slug": "input",
+      "name": "Input",
+      "title": "输入框",
+      "category": "Forms",
+      "summary": "单行文本输入。标签、提示与错误各自有位置。",
+      "description": "输入框把标签、提示和错误放在固定位置，避免错误出现时把后续内容推走。错误文案与 aria-describedby 绑定，读屏用户能听到原因。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["form", "text", "control"],
+      "usage": [
+        "标签始终可见，不用 placeholder 代替标签。",
+        "提示写格式或范围，错误写具体怎么改。",
+        "错误出现时保留输入值，只移动焦点到第一个错误字段。"
+      ],
+      "avoid": [
+        "不要用 placeholder 承载唯一说明。",
+        "不要在输入时实时报错；失焦或提交后再校验。",
+        "不要把密码、邮箱等类型判断交给正则硬扛，优先使用原生 type。"
+      ],
+      "tokens": ["surface", "surface-2", "text", "text-2", "text-3", "line-strong", "accent", "danger", "radius-sm", "control-md"],
+      "states": [
+        { "name": "default", "label": "默认" },
+        { "name": "focus", "label": "聚焦" },
+        { "name": "invalid", "label": "错误" },
+        { "name": "disabled", "label": "禁用" }
+      ],
+      "a11y": [
+        "label 的 for 必须指向 input 的 id。",
+        "错误状态同时设置 aria-invalid=\"true\"，并用 aria-describedby 指向错误文案。",
+        "提示和错误都放在输入框下方，顺序稳定。",
+        "不要只靠边框颜色表达错误。"
+      ],
+      "keyboard": ["Tab 进入输入框", "正常使用系统文本编辑快捷键"],
+      "api": [
+        { "name": "label", "type": "string", "default": "—", "description": "可见标签，必填。" },
+        { "name": "hint", "type": "string", "default": "—", "description": "格式或范围提示。" },
+        { "name": "error", "type": "string", "default": "—", "description": "错误文案；有值时切换错误样式。" },
+        { "name": "type", "type": "InputHTMLAttributes[\"type\"]", "default": "\"text\"", "description": "原生输入类型。" },
+        { "name": "disabled", "type": "boolean", "default": "false", "description": "禁用输入。" }
+      ]
+    },
+    {
+      "slug": "select",
+      "name": "Select",
+      "title": "选择器",
+      "category": "Forms",
+      "summary": "从固定选项里选一个。优先使用原生 select。",
+      "description": "选项少于 10 个、无需搜索时，原生 select 比自绘下拉更可靠：移动端有系统选择器，键盘和读屏行为不需要重建。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["form", "select", "control"],
+      "usage": [
+        "选项固定且可枚举时使用。",
+        "默认项写清楚语义，例如“请选择”，不要留空。",
+        "选项很多或需要搜索时，改用组合框或命令面板。"
+      ],
+      "avoid": [
+        "不要自绘一个 div 下拉来替代原生 select。",
+        "不要把多选塞进单选选择器。",
+        "不要在选项里放假数据或空链接。"
+      ],
+      "tokens": ["surface", "surface-2", "text", "text-3", "line-strong", "accent", "radius-sm", "control-md"],
+      "states": [
+        { "name": "default", "label": "默认" },
+        { "name": "focus", "label": "聚焦" },
+        { "name": "disabled", "label": "禁用" }
+      ],
+      "a11y": [
+        "使用原生 select，保留系统键盘与读屏行为。",
+        "label 必须可见并与 select 关联。",
+        "占位项使用 disabled，避免用户重新选回空值。"
+      ],
+      "keyboard": ["Tab 进入", "方向键切换选项", "Enter 或 Space 打开系统选择器"],
+      "api": [
+        { "name": "label", "type": "string", "default": "—", "description": "可见标签，必填。" },
+        { "name": "options", "type": "Array<{ value: string; label: string }>", "default": "[]", "description": "选项列表。" },
+        { "name": "value", "type": "string", "default": "—", "description": "当前值。" },
+        { "name": "onChange", "type": "(value: string) => void", "default": "—", "description": "值变化回调。" },
+        { "name": "disabled", "type": "boolean", "default": "false", "description": "禁用选择。" }
+      ]
+    },
+    {
+      "slug": "checkbox-radio",
+      "name": "Checkbox / Radio",
+      "title": "勾选与单选",
+      "category": "Forms",
+      "summary": "多选与互斥选择共用一套视觉规则。",
+      "description": "Checkbox 用于可多选的独立选项，Radio 用于一组互斥选项。两者都使用原生 input，视觉层只负责绘制方框、圆点和选中态。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["form", "choice", "control"],
+      "usage": [
+        "多选使用 Checkbox，互斥选择使用 Radio。",
+        "一组 Radio 必须有相同的 name，并用 fieldset / legend 描述组名。",
+        "选项说明放在标签下方，不要塞进 input 的 title。"
+      ],
+      "avoid": [
+        "不要用 Checkbox 表达互斥选择。",
+        "不要把一组 Radio 拆成没有 legend 的孤立控件。",
+        "不要隐藏原生 input 后忘记保留焦点样式。"
+      ],
+      "tokens": ["accent", "bg", "surface", "text", "text-2", "text-3", "line-strong", "danger", "radius-xs", "control-md"],
+      "states": [
+        { "name": "unchecked", "label": "未选" },
+        { "name": "checked", "label": "已选" },
+        { "name": "disabled", "label": "禁用" }
+      ],
+      "a11y": [
+        "保留原生 input，使用 visually-hidden 隐藏而不是 display: none。",
+        "Checkbox 的标签必须可点击，点击区域包含整个标签行。",
+        "Radio 组用 fieldset 与 legend 提供组名。",
+        "错误状态同时提供文本说明，不只换颜色。"
+      ],
+      "keyboard": ["Tab 进入选项组", "Space 切换 Checkbox", "方向键在 Radio 组内移动并选中"],
+      "api": [
+        { "name": "type", "type": "\"checkbox\" | \"radio\"", "default": "\"checkbox\"", "description": "选择类型。" },
+        { "name": "label", "type": "string", "default": "—", "description": "选项名称。" },
+        { "name": "description", "type": "string", "default": "—", "description": "补充说明。" },
+        { "name": "checked", "type": "boolean", "default": "false", "description": "受控选中状态。" },
+        { "name": "disabled", "type": "boolean", "default": "false", "description": "禁用选项。" }
+      ]
+    },
+    {
+      "slug": "dialog",
+      "name": "Dialog",
+      "title": "对话框",
+      "category": "Overlays",
+      "summary": "打断当前任务，要求用户做一个决定。",
+      "description": "对话框使用原生 dialog 与 showModal：浏览器负责焦点陷阱、Esc、返回焦点和背景 inert。不要手写 focus trap，也不要把菜单和 tooltip 做成 dialog。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["overlay", "modal", "confirmation"],
+      "usage": [
+        "确认破坏性动作、填写短表单、展示必须处理的信息。",
+        "标题写清楚要决定什么，正文只保留决策所需信息。",
+        "安全动作放在默认焦点，危险动作需要明确的文案。"
+      ],
+      "avoid": [
+        "不要把菜单、tooltip、toast 做成 modal dialog。",
+        "不要用 dialog 承载长页面或复杂导航。",
+        "不要在打开时自动聚焦危险按钮。"
+      ],
+      "tokens": ["surface", "text", "text-2", "line-strong", "bg", "shadow-3", "radius-md", "space-6"],
+      "states": [
+        { "name": "closed", "label": "关闭" },
+        { "name": "open", "label": "打开" }
+      ],
+      "a11y": [
+        "使用原生 dialog.showModal()，不要添加 role=\"dialog\" 或 aria-modal。",
+        "用 aria-labelledby 指向标题。",
+        "初始焦点放在安全动作或第一个字段。",
+        "不要写代码手动返还焦点，浏览器会还给触发按钮。"
+      ],
+      "keyboard": ["Esc 关闭", "Tab 在对话框内循环", "Enter 触发当前焦点按钮"],
+      "api": [
+        { "name": "trigger", "type": "string", "default": "\"打开对话框\"", "description": "触发按钮文案。" },
+        { "name": "title", "type": "string", "default": "—", "description": "对话框标题，同时作为可访问名称。" },
+        { "name": "children", "type": "ReactNode", "default": "—", "description": "正文与操作区。" },
+        { "name": "onClose", "type": "(returnValue: string) => void", "default": "—", "description": "关闭后读取 returnValue。" }
+      ]
+    },
+    {
+      "slug": "tabs",
+      "name": "Tabs",
+      "title": "标签页",
+      "category": "Navigation",
+      "summary": "在同一上下文中切换平级内容。",
+      "description": "Tabs 只用于同一层级的内容切换，不用于页面导航。选中态跟焦点走，方向键切换，Home / End 跳到首尾。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["navigation", "tablist", "keyboard"],
+      "usage": [
+        "内容平级、用户会在几块之间来回比较时使用。",
+        "标签数量控制在 2–5 个，标签文案短而具体。",
+        "面板高度差异大时，考虑改成锚点导航或分段页面。"
+      ],
+      "avoid": [
+        "不要把站点主导航做成 tabs。",
+        "不要让标签换行；溢出时横向滚动。",
+        "不要只靠颜色表示选中，必须有下划线或形状。"
+      ],
+      "tokens": ["accent", "text", "text-2", "text-3", "line", "surface-2", "radius-xs"],
+      "states": [
+        { "name": "first", "label": "第一项" },
+        { "name": "second", "label": "第二项" },
+        { "name": "focus", "label": "键盘聚焦" }
+      ],
+      "a11y": [
+        "容器使用 role=\"tablist\"，标签使用 role=\"tab\"，面板使用 role=\"tabpanel\"。",
+        "选中标签 aria-selected=\"true\"，并只让选中标签进入 Tab 序列。",
+        "方向键切换，Home / End 跳到首尾。",
+        "面板用 aria-labelledby 指向对应标签。"
+      ],
+      "keyboard": ["Tab 进入选中标签", "左右方向键切换", "Home / End 跳到首尾"],
+      "api": [
+        { "name": "items", "type": "Array<{ id: string; label: string; content: ReactNode }>", "default": "[]", "description": "标签与面板内容。" },
+        { "name": "value", "type": "string", "default": "—", "description": "当前选中的标签 id。" },
+        { "name": "onChange", "type": "(id: string) => void", "default": "—", "description": "切换回调。" }
+      ]
+    },
+    {
+      "slug": "toast",
+      "name": "Toast",
+      "title": "轻提示",
+      "category": "Feedback",
+      "summary": "不打断任务的短反馈，自动消失但可手动关闭。",
+      "description": "Toast 用于“已经发生”的结果反馈，不用于需要用户决策的信息。它不抢焦点，读屏通过 live region 播报；危险信息使用 alert 语义。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["feedback", "status", "transient"],
+      "usage": [
+        "保存成功、复制成功、后台任务完成等短反馈。",
+        "文案只写结果，不写营销话术。",
+        "提供关闭按钮，自动消失时间不短于 5 秒。"
+      ],
+      "avoid": [
+        "不要用 Toast 承载错误详情或需要用户处理的信息。",
+        "不要同时堆叠多条 Toast。",
+        "不要让 Toast 抢焦点或阻挡页面主要操作。"
+      ],
+      "tokens": ["inverse-bg", "inverse-ink", "inverse-muted", "success", "danger", "shadow-2", "radius-sm", "z-toast"],
+      "states": [
+        { "name": "info", "label": "信息" },
+        { "name": "success", "label": "成功" },
+        { "name": "danger", "label": "错误" }
+      ],
+      "a11y": [
+        "普通反馈使用 role=\"status\" 与 aria-live=\"polite\"。",
+        "错误反馈使用 role=\"alert\"，但不要连续播报。",
+        "不要移动焦点到 Toast。",
+        "提供可见关闭按钮，并保证 5 秒内不会消失。"
+      ],
+      "keyboard": ["Tab 可到达关闭按钮", "Enter 或 Space 关闭"],
+      "api": [
+        { "name": "message", "type": "string", "default": "—", "description": "反馈文案。" },
+        { "name": "tone", "type": "\"info\" | \"success\" | \"danger\"", "default": "\"info\"", "description": "语义色调。" },
+        { "name": "duration", "type": "number", "default": "5000", "description": "自动关闭时间，单位毫秒。" },
+        { "name": "onDismiss", "type": "() => void", "default": "—", "description": "关闭回调。" }
+      ]
+    },
+    {
+      "slug": "tooltip",
+      "name": "Tooltip",
+      "title": "工具提示",
+      "category": "Overlays",
+      "summary": "补充解释一个控件，不承载必须阅读的信息。",
+      "description": "Tooltip 只补充短说明：图标按钮的含义、字段的格式提示。鼠标悬停和键盘聚焦都能触发，Esc 可关闭；内容里不放链接和按钮。",
+      "status": "stable",
+      "since": "0.3.0",
+      "tags": ["overlay", "hint", "hover"],
+      "usage": [
+        "图标按钮需要补充含义时使用。",
+        "内容控制在 1–2 行，缺了也不影响完成任务。",
+        "用 aria-describedby 把提示关联到触发元素。"
+      ],
+      "avoid": [
+        "不要把 tooltip 当作唯一标签。",
+        "不要在 tooltip 里放交互内容。",
+        "不要依赖 hover 才能完成关键操作。"
+      ],
+      "tokens": ["inverse-bg", "inverse-ink", "inverse-muted", "shadow-2", "radius-sm", "font-sans", "dur-fast"],
+      "states": [
+        { "name": "hover", "label": "悬停" },
+        { "name": "focus", "label": "聚焦" },
+        { "name": "bottom", "label": "下方" }
+      ],
+      "a11y": [
+        "触发元素必须有可访问名称；tooltip 只作为描述。",
+        "同时支持 hover 与 focus，不能只支持鼠标。",
+        "Esc 可以关闭提示，指针移入提示本身不会让它消失。",
+        "不要给 tooltip 添加 aria-haspopup。"
+      ],
+      "keyboard": ["Tab 聚焦触发元素显示", "Esc 关闭"],
+      "api": [
+        { "name": "label", "type": "string", "default": "—", "description": "提示文案。" },
+        { "name": "placement", "type": "\"top\" | \"bottom\"", "default": "\"top\"", "description": "提示位置。" },
+        { "name": "children", "type": "ReactElement", "default": "—", "description": "触发元素，必须可聚焦。" },
+        { "name": "delay", "type": "number", "default": "120", "description": "显示延迟，单位毫秒。" }
+      ]
+    }
+  ]
+}

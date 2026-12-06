@@ -2,7 +2,8 @@
   "version": 1,
   "generatedFrom": {
     "tokens": "content/tokens.json",
-    "icons": "content/icons.json"
+    "icons": "content/icons.json",
+    "components": "content/components.json"
   },
   "entries": [
     {
@@ -2242,6 +2243,298 @@
         "tokenName": "--mk-warning",
         "group": "semantic",
         "role": "foreground"
+      }
+    },
+    {
+      "type": "component",
+      "name": "button",
+      "title": "Button · 按钮",
+      "description": "触发一个明确动作。三种层级，一种尺寸节奏。",
+      "categories": [
+        "Actions"
+      ],
+      "tags": [
+        "action",
+        "form",
+        "control"
+      ],
+      "files": [
+        "components/button.tsx",
+        "components/button.css"
+      ],
+      "docs": [
+        "/components/button"
+      ],
+      "meta": {
+        "reactExportName": "Button",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "accent",
+          "accent-strong",
+          "bg",
+          "text",
+          "surface-2",
+          "line",
+          "line-strong",
+          "radius-sm",
+          "control-md",
+          "dur-fast"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "checkbox-radio",
+      "title": "Checkbox / Radio · 勾选与单选",
+      "description": "多选与互斥选择共用一套视觉规则。",
+      "categories": [
+        "Forms"
+      ],
+      "tags": [
+        "form",
+        "choice",
+        "control"
+      ],
+      "files": [
+        "components/checkbox-radio.tsx",
+        "components/checkbox-radio.css"
+      ],
+      "docs": [
+        "/components/checkbox-radio"
+      ],
+      "meta": {
+        "reactExportName": "CheckboxRadio",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "accent",
+          "bg",
+          "surface",
+          "text",
+          "text-2",
+          "text-3",
+          "line-strong",
+          "danger",
+          "radius-xs",
+          "control-md"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "dialog",
+      "title": "Dialog · 对话框",
+      "description": "打断当前任务，要求用户做一个决定。",
+      "categories": [
+        "Overlays"
+      ],
+      "tags": [
+        "overlay",
+        "modal",
+        "confirmation"
+      ],
+      "files": [
+        "components/dialog.tsx",
+        "components/dialog.css"
+      ],
+      "docs": [
+        "/components/dialog"
+      ],
+      "meta": {
+        "reactExportName": "Dialog",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "surface",
+          "text",
+          "text-2",
+          "line-strong",
+          "bg",
+          "shadow-3",
+          "radius-md",
+          "space-6"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "input",
+      "title": "Input · 输入框",
+      "description": "单行文本输入。标签、提示与错误各自有位置。",
+      "categories": [
+        "Forms"
+      ],
+      "tags": [
+        "form",
+        "text",
+        "control"
+      ],
+      "files": [
+        "components/input.tsx",
+        "components/input.css"
+      ],
+      "docs": [
+        "/components/input"
+      ],
+      "meta": {
+        "reactExportName": "Input",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "surface",
+          "surface-2",
+          "text",
+          "text-2",
+          "text-3",
+          "line-strong",
+          "accent",
+          "danger",
+          "radius-sm",
+          "control-md"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "select",
+      "title": "Select · 选择器",
+      "description": "从固定选项里选一个。优先使用原生 select。",
+      "categories": [
+        "Forms"
+      ],
+      "tags": [
+        "form",
+        "select",
+        "control"
+      ],
+      "files": [
+        "components/select.tsx",
+        "components/select.css"
+      ],
+      "docs": [
+        "/components/select"
+      ],
+      "meta": {
+        "reactExportName": "Select",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "surface",
+          "surface-2",
+          "text",
+          "text-3",
+          "line-strong",
+          "accent",
+          "radius-sm",
+          "control-md"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "tabs",
+      "title": "Tabs · 标签页",
+      "description": "在同一上下文中切换平级内容。",
+      "categories": [
+        "Navigation"
+      ],
+      "tags": [
+        "navigation",
+        "tablist",
+        "keyboard"
+      ],
+      "files": [
+        "components/tabs.tsx",
+        "components/tabs.css"
+      ],
+      "docs": [
+        "/components/tabs"
+      ],
+      "meta": {
+        "reactExportName": "Tabs",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "accent",
+          "text",
+          "text-2",
+          "text-3",
+          "line",
+          "surface-2",
+          "radius-xs"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "toast",
+      "title": "Toast · 轻提示",
+      "description": "不打断任务的短反馈，自动消失但可手动关闭。",
+      "categories": [
+        "Feedback"
+      ],
+      "tags": [
+        "feedback",
+        "status",
+        "transient"
+      ],
+      "files": [
+        "components/toast.tsx",
+        "components/toast.css"
+      ],
+      "docs": [
+        "/components/toast"
+      ],
+      "meta": {
+        "reactExportName": "Toast",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "inverse-bg",
+          "inverse-ink",
+          "inverse-muted",
+          "success",
+          "danger",
+          "shadow-2",
+          "radius-sm",
+          "z-toast"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "tooltip",
+      "title": "Tooltip · 工具提示",
+      "description": "补充解释一个控件，不承载必须阅读的信息。",
+      "categories": [
+        "Overlays"
+      ],
+      "tags": [
+        "overlay",
+        "hint",
+        "hover"
+      ],
+      "files": [
+        "components/tooltip.tsx",
+        "components/tooltip.css"
+      ],
+      "docs": [
+        "/components/tooltip"
+      ],
+      "meta": {
+        "reactExportName": "Tooltip",
+        "status": "stable",
+        "since": "0.3.0",
+        "tokens": [
+          "inverse-bg",
+          "inverse-ink",
+          "inverse-muted",
+          "shadow-2",
+          "radius-sm",
+          "font-sans",
+          "dur-fast"
+        ]
       }
     },
     {

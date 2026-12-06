@@ -547,6 +547,10 @@
     font-size: var(--bl-text-xl);
   }
 
+  .bl-empty .bl-button {
+    margin-block-start: var(--mk-space-2);
+  }
+
   .bl-empty--compact {
     padding: var(--mk-space-6);
     border: 0;

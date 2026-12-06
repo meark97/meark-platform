@@ -1,9 +1,10 @@
 # MeArk Design 目录
 
-> 自动生成，不要手改。由 `scripts/design-content.mjs` 从 `apps/design/content/tokens.json` 与 `icons.json` 生成。
+> 自动生成，不要手改。由 `scripts/design-content.mjs` 从 `apps/design/content/tokens.json`、`icons.json` 与 `components.json` 生成。
 
 - 颜色 token：78
 - 图标：42
+- 组件：8
 
 ## Colors
 
@@ -134,3 +135,16 @@
 | `type` | 字体 | 导航 | nav, type, token |
 | `undo` | 撤销 | 编辑 | history, undo |
 | `upload` | 导入 | 文件 | upload, import |
+
+## Components
+
+| Slug | 名称 | 分类 | 状态 | Token |
+| --- | --- | --- | --- | --- |
+| `button` | Button · 按钮 | Actions | stable | `--mk-accent`, `--mk-accent-strong`, `--mk-bg`, `--mk-text`, `--mk-surface-2`, `--mk-line`, `--mk-line-strong`, `--mk-radius-sm`, `--mk-control-md`, `--mk-dur-fast` |
+| `checkbox-radio` | Checkbox / Radio · 勾选与单选 | Forms | stable | `--mk-accent`, `--mk-bg`, `--mk-surface`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line-strong`, `--mk-danger`, `--mk-radius-xs`, `--mk-control-md` |
+| `dialog` | Dialog · 对话框 | Overlays | stable | `--mk-surface`, `--mk-text`, `--mk-text-2`, `--mk-line-strong`, `--mk-bg`, `--mk-shadow-3`, `--mk-radius-md`, `--mk-space-6` |
+| `input` | Input · 输入框 | Forms | stable | `--mk-surface`, `--mk-surface-2`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line-strong`, `--mk-accent`, `--mk-danger`, `--mk-radius-sm`, `--mk-control-md` |
+| `select` | Select · 选择器 | Forms | stable | `--mk-surface`, `--mk-surface-2`, `--mk-text`, `--mk-text-3`, `--mk-line-strong`, `--mk-accent`, `--mk-radius-sm`, `--mk-control-md` |
+| `tabs` | Tabs · 标签页 | Navigation | stable | `--mk-accent`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line`, `--mk-surface-2`, `--mk-radius-xs` |
+| `toast` | Toast · 轻提示 | Feedback | stable | `--mk-inverse-bg`, `--mk-inverse-ink`, `--mk-inverse-muted`, `--mk-success`, `--mk-danger`, `--mk-shadow-2`, `--mk-radius-sm`, `--mk-z-toast` |
+| `tooltip` | Tooltip · 工具提示 | Overlays | stable | `--mk-inverse-bg`, `--mk-inverse-ink`, `--mk-inverse-muted`, `--mk-shadow-2`, `--mk-radius-sm`, `--mk-font-sans`, `--mk-dur-fast` |

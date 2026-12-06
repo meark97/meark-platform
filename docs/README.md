@@ -10,7 +10,7 @@
 | 要改后台或写 API | [architecture](architecture.md) → [data-model](data-model.md) → [api](api.md) → [admin](admin.md) |
 | 要接公开 API | [public-api](public-api.md) → [architecture](architecture.md) §4.5 |
 | 要改视觉 | [AGENTS.md](../AGENTS.md) → [design-rules](design-rules.md) → [design-system](design-system.md) → [ui-spec](ui-spec.md) → [theme-boundary](theme-boundary.md) |
-| 要改主站 / 知识库 / 设计语言库 | [web](web.md) / [wiki](wiki.md) / [design-v0.2-scope](design-v0.2-scope.md) / [design-v1-acceptance](design-v1-acceptance.md)；旧版积木见 [blocks](blocks.md) |
+| 要改主站 / 知识库 / 设计语言库 | [web](web.md) / [wiki](wiki.md) / [design-v0.3-scope](design-v0.3-scope.md) / [design-v1-acceptance](design-v1-acceptance.md)；旧版积木见 [blocks](blocks.md) |
 | 要部署或排障 | [deployment](deployment.md) → [auth](auth.md) → [development](development.md) |
 | 要复刻某个页面 | 对应站点文档的“页面结构 + 视觉规格 + 验收清单”三节 |
 
@@ -40,8 +40,10 @@
 | [blocks.md](blocks.md) | 历史 | 前端 / 设计 | 旧版积木库数据、筛选、抽屉、组合与 demo 约定；v1 见 design-v1-acceptance | 2026-12-06 |
 | [design-v1-acceptance.md](design-v1-acceptance.md) | 规范 | 前端 / 设计 | MeArk Design v1 的范围、20 条验收、manifest 与 CI | 2026-12-06 |
 | [design-v1-implementation.md](design-v1-implementation.md) | 现状 | 前端 / 设计 | MeArk Design v1 的文件树、数据流、Colors/Icons 交互、导出与复刻步骤 | 2026-12-06 |
-| [design-v0.2-scope.md](design-v0.2-scope.md) | 执行中 | 前端 / 运维 | v0.2 线上身份收口的目标、边界、验收、执行状态与回滚 | 2026-12-06 |
+| [design-v0.2-scope.md](design-v0.2-scope.md) | 已执行 | 前端 / 运维 | v0.2 线上身份收口的目标、边界、验收、执行状态与回滚 | 2026-12-06 |
 | [design-v0.2-implementation.md](design-v0.2-implementation.md) | 已执行 | 前端 / 运维 | v0.2 的 Worker、301、API 410、D1 迁移、发布顺序与执行结果 | 2026-12-06 |
+| [design-v0.3-scope.md](design-v0.3-scope.md) | 规范 | 前端 / 设计 | v0.3 的 8 个组件、两个页面模板、24 条验收与完成定义 | 2026-12-06 |
+| [design-v0.3-implementation.md](design-v0.3-implementation.md) | 现状 | 前端 / 设计 | v0.3 的数据 schema、生成器、页面模板、组件行为、新增组件步骤与验证记录 | 2026-12-06 |
 | [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
 | [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |
 | [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-12-06 |

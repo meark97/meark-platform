@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 const appDir = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "design");
 const tokensPath = join(appDir, "content", "tokens.json");
 const iconsPath = join(appDir, "content", "icons.json");
+const componentsPath = join(appDir, "content", "components.json");
+const themeTokensPath = join(appDir, "..", "..", "packages", "design", "src", "tokens.css");
 const manifestDir = join(appDir, "src", "v1", "generated");
 const manifestPath = join(manifestDir, "manifest.json");
 const docsDir = join(appDir, "docs");
@@ -51,6 +53,11 @@ function escapeCell(value) {
 
 const tokens = readJson(tokensPath);
 const icons = readJson(iconsPath);
+const components = readJson(componentsPath);
+const themeCss = readFileSync(themeTokensPath, "utf8");
+const availableThemeTokens = new Set(
+  Array.from(themeCss.matchAll(/--mk-([a-z0-9-]+)\s*:/g), (match) => match[1]),
+);
 const entries = [];
 const names = new Set();
 
@@ -191,6 +198,62 @@ for (const icon of icons.icons ?? []) {
   });
 }
 
+if (!components || typeof components !== "object") fail("components.json 顶层必须是对象");
+if (!Array.isArray(components.components) || components.components.length === 0) {
+  fail("components.components 必须是非空数组");
+}
+
+const componentStatuses = new Set(["stable", "beta", "draft"]);
+const componentCategories = new Set(["Actions", "Forms", "Overlays", "Navigation", "Feedback"]);
+for (const component of components.components ?? []) {
+  const context = `component.${component.slug ?? "unknown"}`;
+  if (!isKebab(component.slug)) fail(`${context} 的 slug 不是 kebab-case：${component.slug}`);
+  if (!component.name || !component.title || !component.category) fail(`${context} 缺少 name / title / category`);
+  if (!componentCategories.has(component.category)) fail(`${context} 的 category 非法：${component.category}`);
+  if (!component.summary || !component.description) fail(`${context} 缺少 summary / description`);
+  if (!componentStatuses.has(component.status)) fail(`${context} 的 status 非法：${component.status}`);
+  if (typeof component.since !== "string" || !/^\d+\.\d+\.\d+$/.test(component.since)) {
+    fail(`${context} 的 since 必须是 semver：${component.since}`);
+  }
+  for (const key of ["tags", "usage", "avoid", "tokens", "states", "a11y", "keyboard", "api"]) {
+    if (!Array.isArray(component[key]) || component[key].length === 0) fail(`${context}.${key} 必须是非空数组`);
+  }
+  const stateNames = new Set();
+  for (const state of component.states ?? []) {
+    if (!isKebab(state.name)) fail(`${context}.states 的 name 不是 kebab-case：${state.name}`);
+    if (!state.label) fail(`${context}.states.${state.name} 缺少 label`);
+    if (stateNames.has(state.name)) fail(`${context}.states 名称重复：${state.name}`);
+    stateNames.add(state.name);
+  }
+  for (const token of component.tokens ?? []) {
+    if (!availableThemeTokens.has(token)) fail(`${context}.tokens 引用了不存在的 token：${token}`);
+  }
+  for (const [index, row] of (component.api ?? []).entries()) {
+    for (const key of ["name", "type", "default", "description"]) {
+      if (typeof row[key] !== "string" || row[key].length === 0) {
+        fail(`${context}.api 第 ${index + 1} 行缺少 ${key}`);
+      }
+    }
+  }
+  addName(component.slug, context);
+  entries.push({
+    type: "component",
+    name: component.slug,
+    title: `${component.name} · ${component.title}`,
+    description: component.summary,
+    categories: [component.category],
+    tags: component.tags,
+    files: [`components/${component.slug}.tsx`, `components/${component.slug}.css`],
+    docs: [`/components/${component.slug}`],
+    meta: {
+      reactExportName: toReactName(component.slug),
+      status: component.status,
+      since: component.since,
+      tokens: component.tokens,
+    },
+  });
+}
+
 if (icons.viewBox !== "0 0 24 24") fail(`icons.viewBox 必须是 0 0 24 24，当前 ${icons.viewBox}`);
 if (icons.strokeWidth !== 1.5) fail(`icons.strokeWidth 必须是 1.5，当前 ${icons.strokeWidth}`);
 
@@ -201,19 +264,22 @@ const manifest = {
   generatedFrom: {
     tokens: "content/tokens.json",
     icons: "content/icons.json",
+    components: "content/components.json",
   },
   entries,
 };
 
 const tokenEntries = entries.filter((entry) => entry.type === "color");
 const iconEntries = entries.filter((entry) => entry.type === "icon");
+const componentEntries = entries.filter((entry) => entry.type === "component");
 const catalog = [
   "# MeArk Design 目录",
   "",
-  "> 自动生成，不要手改。由 `scripts/design-content.mjs` 从 `apps/design/content/tokens.json` 与 `icons.json` 生成。",
+  "> 自动生成，不要手改。由 `scripts/design-content.mjs` 从 `apps/design/content/tokens.json`、`icons.json` 与 `components.json` 生成。",
   "",
   `- 颜色 token：${tokenEntries.length}`,
   `- 图标：${iconEntries.length}`,
+  `- 组件：${componentEntries.length}`,
   "",
   "## Colors",
   "",
@@ -233,6 +299,14 @@ const catalog = [
   "| --- | --- | --- | --- |",
   ...iconEntries.map((entry) =>
     `| \`${entry.name}\` | ${escapeCell(entry.title)} | ${escapeCell(entry.categories.join(" / "))} | ${escapeCell(entry.tags.join(", "))} |`,
+  ),
+  "",
+  "## Components",
+  "",
+  "| Slug | 名称 | 分类 | 状态 | Token |",
+  "| --- | --- | --- | --- | --- |",
+  ...componentEntries.map((entry) =>
+    `| \`${entry.name}\` | ${escapeCell(entry.title)} | ${escapeCell(entry.categories.join(" / "))} | ${entry.meta.status} | ${entry.meta.tokens.map((token) => `\`--mk-${token}\``).join(", ")} |`,
   ),
   "",
 ].join("\n");
@@ -255,10 +329,10 @@ if (checkMode) {
     console.error("生成文件与源数据不一致，请运行 node scripts/design-content.mjs 后提交。");
     process.exit(1);
   }
-  console.log(`design 内容校验通过：${tokenEntries.length} 个颜色 token，${iconEntries.length} 个图标。`);
+  console.log(`design 内容校验通过：${tokenEntries.length} 个颜色 token，${iconEntries.length} 个图标，${componentEntries.length} 个组件。`);
   process.exit(0);
 }
 
 writeFileSync(manifestPath, manifestText, "utf8");
 writeFileSync(catalogPath, catalog, "utf8");
-console.log(`已生成 manifest 与目录：${tokenEntries.length} 个颜色 token，${iconEntries.length} 个图标。`);
+console.log(`已生成 manifest 与目录：${tokenEntries.length} 个颜色 token，${iconEntries.length} 个图标，${componentEntries.length} 个组件。`);

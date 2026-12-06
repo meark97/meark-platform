@@ -220,6 +220,7 @@ scripts/             design-check / visual-snapshot / git hooks
 | P6 | `info` / `media` 子域收编、R2、灰度与回滚演练 | 部分（域名收编与 R2 未做） |
 | P7 | 公开 API + 实验场占位 | 完成（2026-12-04，已部署） |
 | P8 | MeArk Design v0.2：`design.meark.cn`、旧域名 301、公开 API 下线、D1 site 迁移 | 完成（2026-12-06） |
+| P9 | MeArk Design v0.3：8 个基础组件、组件目录与详情页模板 | 完成（2026-12-06） |
 
 ## 9. 已知偏差
 

@@ -14,6 +14,7 @@ export type Route =
   | "icons"
   | "tokens"
   | "components"
+  | "component-detail"
   | "motion"
   | "not-found";
 
@@ -66,8 +67,19 @@ export function routeFromPath(pathname: string): Route {
     case "/motion":
       return "motion";
     default:
+      if (pathname.startsWith("/components/") && pathname.length > "/components/".length) {
+        return "component-detail";
+      }
       return "not-found";
   }
+}
+
+export function componentSlugFromPath(pathname: string): string | null {
+  const prefix = "/components/";
+  if (!pathname.startsWith(prefix)) return null;
+  const slug = pathname.slice(prefix.length);
+  if (!slug || slug.includes("/")) return null;
+  return slug;
 }
 
 interface LinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
