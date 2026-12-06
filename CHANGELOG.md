@@ -2,27 +2,33 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
-## 2026-12-06 — MeArk Design v0.3.1（全站文档导航）
+## 2026-12-06 — MeArk Design v0.3.1（全站文档导航 + AntD 式导航 / 主题 / 首页）
 
-参考 Ant Design 文档站，把设计站从“六个平铺页面 + 组件区局部侧栏”收成“顶部一级栏目 + 搜索 + 左侧文档导航”；不新增组件，不改后端。
+参考 Ant Design 文档站，把设计站从“六个平铺页面 + 组件区局部侧栏”收成“顶部一级栏目 + 搜索 + 左侧文档导航”；同日第二轮把顶部导航改为右对齐、主题控制改为下拉菜单、首页改为 AntD 式结构；不新增组件，不改后端。
 
 ### Added
 
 - `src/v1/components/DocsShell.tsx`：全站文档壳，`design` 与 `components` 两个 section；桌面侧栏、分组折叠、移动触发条、原生 `<dialog>` 抽屉、组件详情右栏装配。
 - `src/v1/components/SearchDialog.tsx`：顶部搜索面板；索引 7 个页面与 8 个组件，支持点击、`/`、`Cmd/Ctrl + K`、上下键、Enter、Esc 与 hover 同步选中。
 - `.bl-docs-*` 样式：两栏设计页、三栏组件详情、sticky 侧栏、折叠父组、浅强调色 active pill、移动抽屉。
-- `.bl-header__search` 与 `.bl-search-dialog__*`：品牌右侧搜索触发按钮、`<kbd>/</kbd>`、原生 dialog 搜索面板与结果分组。
+- `.bl-header__search` 与 `.bl-search-dialog__*`：搜索触发按钮、`<kbd>/</kbd>`、原生 dialog 搜索面板与结果分组。
+- `src/v1/components/ThemeToggle.tsx`：单按钮 + AntD 式主题下拉菜单；3 个 `menuitemradio`、选中圆点、主题编辑器、键盘 / 外部点击 / 路由关闭。
+- `src/v1/pages/HomePage.tsx`：AntD 式居中 Hero、三张更新卡、`LIBRARIES` 资产行、主题区块与 footer；全部使用真实资产数据。
 - `ComponentAside.tsx` 保持详情右栏；`ComponentsShell.tsx` 被 `DocsShell` 取代并删除。
 
 ### Changed
 
 - 顶部一级导航从 6 项（总览 / Colors / Icons / Components / Motion / Tokens）收为 4 项（总览 / 设计 / 组件 / Motion）；`设计` 覆盖 Colors / Icons / Tokens / Colors 工作台，`组件` 覆盖组件总览与详情。
+- 导航改为右对齐：品牌单独居左，搜索、一级导航、版本 / GitHub / 主题控制组成右侧簇；`.bl-header__search` 用 `margin-inline-start: auto` 吃掉中间空白，`.bl-nav` 不再自己靠右。1440 实测导航 `[1014, 213]`、动作 `[1244, 148]`，1920 导航 `[1494, 213]`、动作 `[1724, 148]`。
+- 主题控制从三段式亮 / 暗 / 系统按钮改为单按钮下拉菜单：跟随系统 / 浅色主题 / 暗黑主题 + 主题编辑器；打开聚焦当前项，上下键循环，Home / End，Escape 回焦，Tab 关闭，点击外部关闭；header 与移动抽屉两份实例通过 `meark-design-theme-change` 与 `storage` 同步。
+- 首页从“左对齐大标题 + token 侧条 + 四个库列表 + 三原则”改为 AntD 式：居中 Hero、3 张更新卡、LIBRARIES 资产行、主题区块、简洁 footer。内容对应真实版本与路由，不伪造 AntD 的赞助商、公告或统计。
+- 首页主题色块直接读取当前主题的 `--mk-*`，不再读固定预设；暗色显示暗色 token，亮色显示亮色 token。
 - Colors / Icons / Tokens 不再直接铺页面，全部进入 `DocsShell` 两栏布局；侧栏头部“设计 v0.3.1”，`全局样式` 组含 Colors / Icons / Tokens，`工具` 组含 Colors 工作台，组可折叠，当前页 `aria-current="page"`。
 - 组件侧栏继续“总览 + 5 分类 + 8 组件”，分类改为可折叠的父组；当前项从旧版左侧 2px 线改为 `--mk-accent-soft` 背景 + `--mk-accent` 文字的 pill。
 - 组件详情仍为三栏；`>75rem` 为 15rem / 1fr / 15rem，`62–75rem` 右栏下移，`<62rem` 左树收进抽屉。设计页在 `>75rem` 为 15rem / 1fr，`62–75rem` 侧栏 12.5rem。
 - `/`、`/colors/editor`、`/motion` 不套 `DocsShell`，避免工作台与首页被文档侧栏挤压；搜索仍全局可用。
 - 左侧栏最小/最大高度对齐视口，右边框延伸到视口底部；抽屉 `id` 与侧栏列表 `id` 通过 `idPrefix` 区分，避免重复 id。
-- 全站仍不设页宽上限；header 与 `.bl-main` 满宽，只保留 `--mk-page-pad` 左右边距。
+- 页头与文档页仍不设页宽上限；`header` 与 `.bl-main` 满宽，只保留 `--mk-page-pad` 左右边距。首页例外：`.bl-home__inner` 用 `min(100%, 90rem)` 居中，14px 根字号下 1260px，复刻 AntD 首页栅格。
 - 顶部版本号、移动导航版本号统一为 v0.3.1。
 
 ### Fixed
@@ -31,15 +37,20 @@
 - 搜索框 `type="search"` 在 Chromium 下出现浏览器自带清除 X，补 `::-webkit-search-cancel-button { appearance: none }`，只保留自定义关闭按钮。
 - 搜索结果按标题精确 / 前缀 / 包含 / meta / keywords 排序，输入 `dialog` 时 Dialog 组件排在 Components 页之前，不再被关键词命中抢到第一。
 - 搜索与文档抽屉的 `id` / `aria-controls` 在桌面与抽屉两份 DOM 中重复，改为 `docs-sidebar-*` 与 `docs-drawer-nav-*` 前缀。
+- 移动抽屉主题菜单原先继承右侧对齐，390px 下 `x=-123` 向左溢出；改为向下、左对齐后 `x=20, y=396, w=175, h=167`。
+- 首页 Hero 副标题在 1440 断在“直 / 接拿走”，移动端断在“代 / 码”；改为两句 span，`<=44rem` 两句各占一行，字号 `--bl-text-lg`。
+- 首页主题色块在亮色主题下仍显示暗色预设；改为 CSS 变量后亮色显示亮色 token。
 
 ### Validation
 
-- `typecheck`、`build:design`（63 modules，CSS 74.29 kB，JS 435.14 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
+- `typecheck`、`build:design`（63 modules，CSS 77.26 kB，JS 437.79 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
 - Playwright：一级导航 active、设计侧栏 4 个链接与两组折叠、组件侧栏 8 个组件与 5 个分类、`aria-current`、搜索 `/` 与 `Cmd+K`、输入框聚焦、Button / Dialog 排序、Enter 跳转、点击结果、Esc 关闭、移动抽屉点击导航/Esc 焦点返回/遮罩关闭、1440 / 1024 / 390 无横向溢出、console / page error 0 均通过。
+- 第二轮 Playwright：1440 / 1920 导航右对齐；主题菜单 4 项，当前项自动聚焦，ArrowDown 到浅色、Enter 切换、Escape 回焦、外部点击关闭、刷新保留；390 抽屉主题菜单 `x=20, y=396, w=175, h=167`，选择浅色后 header 图标同步；首页 1440 三卡同高、副标题单行，390 三卡单列、色块 4 列且末行居中；320–1920 横向溢出 0。
+- 本地生产 preview：9 条路由 200；console / page error 0。`visual:check` 仍指向线上 v0.3.0，本轮未部署，故未刷新视觉基线。
 
 ### Docs
 
-- 更新 `docs/design-v0.3-scope.md`（C-29–C-36 全站导航与搜索验收）、`docs/design-v0.3-implementation.md`（DocsShell、SearchDialog、折叠组、断点、文件与验证）、`docs/design-v1-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`。
+- 更新 `docs/design-v0.3-scope.md`（C-29–C-40 全站导航、搜索、右对齐、主题下拉与首页验收）、`docs/design-v0.3-implementation.md`（DocsShell、SearchDialog、ThemeToggle、首页、折叠组、断点、文件与验证）、`docs/design-v1-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`。
 - 设计站对外版本仍为 v0.3.1；线上仍是 v0.3.0。视觉基线仍是 v0.3.0 状态，`visual:check`、生产 smoke、SEO 检查、部署与 tag 均留到发布阶段执行。
 
 ## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）

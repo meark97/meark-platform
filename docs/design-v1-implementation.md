@@ -3,7 +3,7 @@
 > 状态：现状 · 最后核对 2026-12-06
 > 适用：`apps/design` 的个人设计语言站 v1 基线（Colors / Icons 可用）。
 >
-> **v0.3 更新**：Components 已从占位页升级为 8 个基础组件；v0.3.1 再把顶部导航收为 4 项并加入搜索，Colors / Icons / Tokens / Components 共用 `DocsShell` 左侧分组导航。本文中 `/components` 占位、顶部六项导航等描述只描述 v1 阶段，当前实现见 [design-v0.3-implementation](design-v0.3-implementation.md)。
+> **v0.3 更新**：Components 已从占位页升级为 8 个基础组件；v0.3.1 再把顶部导航收为 4 项并加入搜索，Colors / Icons / Tokens / Components 共用 `DocsShell` 左侧分组导航。v0.3.1 同日第二轮又把导航改为右对齐、主题三态按钮改为下拉菜单、首页改为 AntD 式；本文中 `/components` 占位、顶部六项导航、三段式主题按钮等描述只描述 v1 阶段，当前实现见 [design-v0.3-implementation](design-v0.3-implementation.md)。
 > 验收标准见 [design-v1-acceptance](design-v1-acceptance.md)；旧版 20 块积木见 [blocks](blocks.md)。本文记录“现在怎么实现、怎么复刻”，不替代验收标准。
 
 ## 1. 一句话与命令
@@ -195,11 +195,11 @@ type / name / title / description / categories / tags / files / docs / meta
 v1 是“全局顶部导航 + 文档页左侧栏”。首页、Colors 工作台与 Motion 不套侧栏；Colors / Icons / Tokens / Components 使用 `DocsShell`，组件详情多一列右侧信息栏。工作台内部的左侧 token 面板是任务面板，不是站点导航。
 
 - 桌面：sticky header 高 `4rem`（根字号 14px 下约 56px，加 1px 下边线）；header 内层与主内容都满宽（`width: 100%`），不设页宽上限，左右 padding 为 `--mk-page-pad`。
-- 左侧品牌；品牌右侧是“搜索文档...”按钮（显示 `/` 快捷键），可点击、按 `/` 或 `Cmd/Ctrl + K` 打开原生 `<dialog>` 搜索面板；中间主导航：总览、设计、组件、Motion；右侧版本号、GitHub、三态主题（系统 / 亮 / 暗）。
+- 左侧品牌；搜索、主导航（总览 / 设计 / 组件 / Motion）、版本号 / GitHub / 主题控制组成右侧簇；搜索在导航左侧，显示 `/` 快捷键，可点击、按 `/` 或 `Cmd/Ctrl + K` 打开原生 `<dialog>` 搜索面板。主题控制已从三态按钮改为单按钮下拉菜单。
 - `设计` 覆盖 `/colors`、`/colors/editor`、`/icons`、`/tokens`；`组件` 覆盖 `/components` 与 `/components/:slug`。导航项是文字 tab，选中态用 2px `--mk-accent` 下边线与强调色文字，不做整块填充。
 - Colors / Icons / Tokens / Components 使用 `DocsShell` 左侧栏：设计页为“设计 + 全局样式（Colors / Icons / Tokens）+ 工具（Colors 工作台）”，组件页为“组件 + 总览 + 5 个分类”；分类可折叠，当前项用浅强调色 pill 与 `aria-current="page"`。
 - 桌面不显示汉堡；`<= 62rem`（992px）隐藏主导航和 GitHub 入口，保留品牌、搜索、主题、汉堡。移动导航是全屏原生 `<dialog>`，底部提供 GitHub、主题和版本号；文档页左侧栏同时收进“当前页 / 当前组件”触发的原生 `<dialog>` 抽屉。
-- 不再有面包屑；每个页面由 `PageHeader` 自己说明当前路由。主题 key 为 `meark-design-site-theme`，`index.html` 在 React 前写入 `data-theme`，避免闪白。
+- 不再有面包屑；每个页面由 `PageHeader` 自己说明当前路由。主题 key 为 `meark-design-site-theme`，`index.html` 在 React 前写入 `data-theme`，避免闪白。主题菜单的选项、键盘与移动端细节见 v0.3 实现手册。
 - 断点：
   - `> 62rem`（992px）：显示桌面顶部导航。
   - `<= 62rem`（992px）：汉堡 + 全屏移动导航。
@@ -414,7 +414,7 @@ ZIP 用自写 store-only writer（`lib/zip.ts`），不依赖 JSZip；下载用 
 |---|---|---|
 | 内容校验 | `node scripts/design-content.mjs --check` | 通过：78 颜色 + 42 图标 |
 | 类型 | `yarn workspace @meark/design-app typecheck` | 通过（app + worker 两份 tsconfig） |
-| 构建 | `yarn build:design` | 通过；63 modules，CSS 74.29 kB，JS 435.14 kB |
+| 构建 | `yarn build:design` | 通过；63 modules，CSS 77.26 kB，JS 437.79 kB（v0.3.1 当前） |
 | 设计检查 | `node scripts/design-check.mjs` | 30 项红 0 |
 | 规则检查 | `node scripts/design-rules-check.mjs` | 43 项红 0、黄 0；design R-01 13 种字号声明（12 个字号 token + 1 个 clamp 组合）全部 token 化 |
 | 顶部导航 | 桌面 / 992px / 390px | 桌面 4 项主导航、搜索与 active 下划线；桌面无汉堡；992px 以下切全屏抽屉 |

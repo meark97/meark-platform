@@ -9,6 +9,9 @@
 v0.3 把设计站的 Components 从占位页变成一套可复用的组件文档模板；v0.3.1 再把全站文档导航收成 Ant Design 式的“顶部一级栏目 + 左侧分组导航 + 顶部搜索”：
 
 - 顶部一级导航：总览 / 设计 / 组件 / Motion；`设计` 覆盖 Colors、Icons、Tokens 与 Colors 工作台，`组件` 覆盖组件总览与 8 个详情。Motion 仍是占位页，保留一级入口。
+- 顶部导航右对齐：品牌居左；搜索、一级导航、版本 / GitHub / 主题控制组成右侧簇。搜索不再紧贴品牌。
+- 主题控制：单按钮 + Ant Design 式下拉菜单，选项为跟随系统 / 浅色主题 / 暗黑主题，分隔线后是主题编辑器；支持键盘、外部点击关闭与跨实例同步。
+- 首页：Ant Design 式居中 Hero、三张更新卡、资产行、主题区块与简洁 footer；内容使用真实 Colors / Icons / Components / Motion 数据，不伪造 AntD 的赞助商或统计数字。
 - 顶部搜索：`SearchDialog` 使用原生 `<dialog>`，支持点击、`/`、`Cmd/Ctrl + K`、上下键与 Enter。
 - Colors / Icons / Tokens：共用 `DocsShell` 的两栏布局；侧栏分 `全局样式` 与 `工具` 两组，支持折叠与当前页 pill。
 - `/components`：同一 `DocsShell` 的组件总览视图，8 个组件、5 个分类、25 个状态、25 个唯一依赖 token，保留搜索与筛选。
@@ -16,7 +19,7 @@ v0.3 把设计站的 Components 从占位页变成一套可复用的组件文档
 - 左侧组件树：总览入口 + 5 个可折叠分类下的 8 个组件；移动端收进原生 `<dialog>` 抽屉。
 - 右侧信息栏：详情视图的本页锚点、依赖 token、键盘、相关组件。
 - `/`、`/colors/editor`、`/motion` 不套文档壳，保持单页布局。
-- 页面不设最大宽度，`header` 与主内容吃满视口，只保留 `--mk-page-pad` 左右边距；1440px 下主内容可用宽度为 1344px（48px 边距）。
+- 页头与文档页不设最大宽度，`header` / `.bl-main` / `DocsShell` 吃满视口，只保留 `--mk-page-pad` 左右边距；1440px 下主内容可用宽度为 1344px（48px 边距）。首页是唯一例外：`.bl-home__inner` 用 `width: min(100%, 90rem)` 居中，14px 根字号下最大 1260px，以复刻 Ant Design 首页的 1280 内容栅格；首页内容变窄，页头与文档页仍满宽。
 - 组件内容源：`apps/design/content/components.json`。
 - 组件预览：`src/v1/components/showcase/*.tsx`，每个组件一个文件。
 - 组件代码片段：`src/v1/data/component-code.ts`，按 slug 提供 React 与 CSS 两段字符串。
@@ -162,9 +165,53 @@ yarn design:content:check  # 只校验，不写文件
 
 `DocsShell` 自己调用 `componentSlugFromPath` 与 `componentBySlug`，保证侧栏、移动触发条和 aside 使用同一个 slug 来源，不在页面组件里重复解析路径。
 
-顶部 Shell 从左到右为：品牌、搜索按钮、一级导航、右侧版本 / GitHub / 主题控制。搜索与导航紧邻，导航不再居中，视觉上更接近 Ant Design 文档站；`>75rem` 时搜索占 14rem，`<=75rem` 收为 36px 图标，`<=22rem` 隐藏品牌文字只留 M 标记。一级导航由 `Shell.tsx` 的 `NAV_ITEMS` 驱动，每一项可关联多条路由，active 只由当前 pathname 匹配结果决定。
+顶部 Shell 的顺序固定为：品牌、搜索按钮、一级导航、右侧动作（版本 / GitHub / 主题控制 / 移动汉堡）。桌面端的排布不是“品牌 + 搜索靠左、导航靠右”，而是品牌单独居左，搜索、一级导航与右侧动作组成一个右对齐簇：
 
-### 6.2 全站文档壳
+- `.bl-header__search` 设置 `margin-inline-start: auto`，把剩余空间全部推到品牌与搜索之间；`.bl-nav` 不再设置 `margin-inline-start: auto`，紧跟搜索。
+- `.bl-header__actions` 默认 `margin-inline-start: 0`，跟随导航；`<=62rem` 主导航隐藏后，再改为 `margin-inline-start: auto`，保证主题 / 汉堡仍靠右。
+- `>75rem`：搜索占 14rem，导航紧跟搜索，右侧动作贴右；1440px 实测品牌 `[48, 91]`、搜索 `[802, 196]`、导航 `[1014, 213]`、右侧动作 `[1244, 148]`，水平溢出 0。
+- `<=75rem`：搜索收为 36px 图标，`margin-inline-start` 归零；`.bl-nav` 改为 `margin-inline-start: auto`，导航仍靠右。
+- `<=62rem`：主导航与 GitHub 入口隐藏，汉堡出现；`.bl-header__actions` 用 `margin-inline-start: auto` 保持右对齐。
+- `<=22rem`：隐藏品牌文字，只保留 M 标记。
+- 一级导航由 `Shell.tsx` 的 `NAV_ITEMS` 驱动，每一项可关联多条路由，active 只由当前 pathname 匹配结果决定。
+
+主题控制由 `src/v1/components/ThemeToggle.tsx` 承担，header 与移动抽屉各渲染一份。两份 DOM 共享 `site-theme` 状态，不共享 id：
+
+- 触发按钮是小尺寸图标按钮，显示当前主题图标（system=`monitor`、light=`sun`、dark=`moon`）；`aria-label` / `title` 为“主题：跟随系统”这类完整文案。
+- 触发按钮带 `aria-haspopup="menu"`、`aria-expanded`、`aria-controls`；菜单 id 和触发器 id 都由 `useId` 生成，避免 header 与抽屉两份 DOM 重复。
+- 菜单 `role="menu"`，内部 `role="group" aria-label="主题"`；三个主题项是 `role="menuitemradio"` + `aria-checked`，选中项显示 accent 圆点；分隔线后是 `role="menuitem"` 的“主题编辑器”，链接到 `/colors/editor`，右侧带 external 图标。
+- 打开后自动聚焦当前选中项；`ArrowDown` / `ArrowUp` 循环，`Home` / `End` 跳到首尾，`Escape` 关闭并回到触发器，`Tab` 关闭后按正常顺序离开；`ArrowDown` / `ArrowUp` 在触发器上也能直接打开。
+- 点击 root 外部关闭；root 的 `onBlur` 在焦点离开时关闭；路由变化自动关闭；再次点击触发器关闭。
+- 菜单视觉：绝对定位在触发器下方 8px，右侧对齐，`min-width: 12.5rem`，`padding: 4px`，`gap: 4px`，1px 边框，`--mk-radius-md` 圆角，`--mk-shadow-3` 阴影；菜单项最小高度 2.5rem，hover 用 `--mk-surface-2`，focus-visible 用 2px accent 内描边。
+- 移动抽屉里的菜单改为向下打开并左对齐：`inset-block-start: calc(100% + 8px)`、`inset-inline-start: 0`，390px 下实测 `x=20, y=396, w=175, h=167`，不再向左溢出视口。
+- 主题状态 key 仍是 `meark-design-site-theme`。`site-theme.ts` 在写入后派发 `meark-design-theme-change` 自定义事件，并监听 `storage`，让 header 与抽屉两个实例同步；`index.html` 在 React 前读取 localStorage 写入 `data-theme`，避免闪白。
+
+### 6.2 首页（v0.3.1 Ant Design 式）
+
+`src/v1/pages/HomePage.tsx` 由五个 section 组成，顺序固定：
+
+1. **Hero**：`h1` 为 `MeArk Design`；副标题两句话，第一句“一套属于 MeArk 的设计语言。”，第二句“颜色、图标、组件和代码，都能直接拿走。”；主按钮“开始使用” → `/components`，次按钮“设计语言” → `/colors`。
+2. **最新更新**：三张卡片，整卡是 `<Link>`：
+   - `全站文档导航`，NEW，v0.3.1，→ `/components`；
+   - `Colors 工作台`，v0.3.0，→ `/colors/editor`；
+   - `42 个线性图标`，v0.1.0，→ `/icons`。
+   卡片是 4 行 grid：meta（tag + version）、标题、描述、action；`1fr` 描述行保证三张卡底部对齐；1440px 下 `min-height: 13rem`。
+3. **LIBRARIES 资产行**：居中标签 + 四个链接；Colors `${TOKEN_COUNTS.total} tokens`、Icons `${ICON_LIBRARY.length} icons`、Components `${COMPONENT_COUNTS.total} components`、Motion “规划中”；上下各有 1px 分隔线。
+4. **主题区块**：居中标题“定制主题，随心所欲”、说明“颜色、字号、间距都挂在 token 上。改一处，整站跟着变。”、两个 CTA（`打开主题编辑器` → `/colors/editor`，`查看 Tokens` → `/tokens`）；下方 7 个大色块，key 顺序为 `--mk-bg`、`--mk-surface-2`、`--mk-text-2`、`--mk-accent`、`--mk-success`、`--mk-warning`、`--mk-danger`。
+5. **Footer**：左“MeArk Design · 个人设计语言库”；右 Tokens / GitHub / v0.3.1。
+
+视觉与栅格：
+
+- `.bl-home__inner { width: min(100%, 90rem); margin-inline: auto; }`；14px 根字号下最大 1260px。Hero、更新、资产、主题内容与 footer 共用这一个内层；页头和文档页不吃这个上限。
+- Hero 垂直 padding 为 `--mk-space-24` / `--mk-space-16`；`h1` 为 `clamp(--bl-text-5xl, 8vw, --bl-text-7xl)`，`letter-spacing: -0.06em`，`line-height: 0.95`；副标题 `max-width: 50rem`、`--bl-text-xl`、1.55 行高。
+- `<=44rem`：副标题改成两个 block span，字号降到 `--bl-text-lg`，避免在“代码 / 直接拿走”之间断词；主题说明同样两个 block span，字号 `--bl-text-lg`。
+- 更新卡：桌面 3 列；`<=62rem` 2 列；`<=44rem` 1 列。媒体查询里的 rem 按浏览器初始 16px 计算，因此 62rem≈992px、44rem≈704px。
+- 资产行：`display: flex; flex-wrap: wrap; justify-content: center; gap: --mk-space-8`；390px 下自然换成两行。
+- 主题区块：`margin-inline: calc(var(--mk-page-pad) * -1)` + `padding-inline: var(--mk-page-pad)`，让背景铺到视口边缘；内容仍由内部 `.bl-home__inner` 居中。桌面 7 列 grid；`<=62rem` 改成 flex wrap，每项 `flex: 0 1 calc(25% - var(--mk-space-3))`，最后一行 3 个自动居中。
+- 色块背景直接写 `style={{ background: var(--mk-*) }}`（运行时由 React 拼成 CSS 变量），不读取固定预设。这样亮色主题下 `bg` / `surface-2` / `text-2` 会显示亮色值，暗色主题下显示暗色值；如果读预设，会把“当前预设”与“当前主题”混在一起。
+- 首页内容使用真实资产计数，不写 AntD 的赞助商、发布公告或虚假统计；三张更新卡对应仓库真实版本与路由。
+
+### 6.3 全站文档壳
 
 `src/v1/components/DocsShell.tsx` 是唯一的文档壳，`section` 只接受 `design` 或 `components`：
 
@@ -202,7 +249,7 @@ yarn design:content:check  # 只校验，不写文件
 
 顶部搜索在 `src/v1/components/SearchDialog.tsx`，不放在 `DocsShell` 内，因此首页、工作台和 Motion 也可用：
 
-- 触发按钮在品牌右侧，文案“搜索文档...”，带 `<kbd>/</kbd>`。
+- 触发按钮在顶部右侧簇内、一级导航左侧，文案“搜索文档...”，带 `<kbd>/</kbd>`；桌面端与导航同属右侧簇。
 - `/` 只在非输入框、非 textarea、非 select、非 contenteditable 时打开；`Cmd/Ctrl + K` 始终打开。
 - 搜索面板是原生 `<dialog>`；输入框 `role="combobox"`，结果列表 `role="listbox"`，每项 `role="option"` 与 `aria-selected`。
 - 结果来自 `PAGE_ENTRIES` 7 条页面 + `COMPONENT_LIBRARY` 8 条组件；匹配 title、meta、keywords。
@@ -210,7 +257,7 @@ yarn design:content:check  # 只校验，不写文件
 - 上下键移动 `activeIndex`，Enter 导航，Esc 关闭；鼠标 hover 同步选中，点击结果导航并关闭。
 - search input 使用 `type="search"`，通过 `::-webkit-search-cancel-button { appearance: none }` 隐藏浏览器自带清除按钮，只保留自定义关闭按钮。
 
-### 6.3 总览视图
+### 6.4 总览视图
 
 `src/v1/pages/ComponentsPage.tsx`：
 
@@ -227,7 +274,7 @@ yarn design:content:check  # 只校验，不写文件
 
 筛选是页面本地 state；从总览切到详情再回来会重置。这是 v0.3.1 的已知限制，不是数据丢失。
 
-### 6.4 详情视图
+### 6.5 详情视图
 
 `src/v1/pages/ComponentDetailPage.tsx` 拆成两层：
 
@@ -255,9 +302,9 @@ v0.3.1 起，详情页不再自己渲染 `.bl-component-layout` 与 `<aside>`；
 - 键盘：`keyboard` 列表。
 - 相关组件：同分类的其他组件；没有时显示“这个分类目前只有 X”。
 
-### 6.5 宽度与断点
+### 6.6 宽度与断点
 
-站点根字号 14px，但媒体查询的 rem 按浏览器初始 16px 计算。页面不设最大宽度：`.bl-main` 与 header 内层都是 `width: 100%`，只用 `--mk-page-pad` 控制左右边距。
+站点根字号 14px，但媒体查询的 rem 按浏览器初始 16px 计算。页头与文档页不设最大宽度：`.bl-main` 与 header 内层都是 `width: 100%`，只用 `--mk-page-pad` 控制左右边距。首页例外：`.bl-home__inner` 是 `width: min(100%, 90rem)`，14px 根字号下最大 1260px，居中。
 
 | 条件 | 行为 |
 | --- | --- |
@@ -268,7 +315,7 @@ v0.3.1 起，详情页不再自己渲染 `.bl-component-layout` 与 `<aside>`；
 
 左侧栏在宽屏使用 `position: sticky`，起始位置在顶部导航下方；最小与最大高度都为 `100svh - topbar - space-6`，内部可滚动，右边框一直延伸到视口底部。移动端触发条 sticky 在顶部导航下方，详情 section 增加 `scroll-margin-block-start`，锚点跳转不会被双层 sticky 遮住。
 
-全宽实测：1440 下 `.bl-main` 1440、shell 1344、设计侧栏约 210、组件内容约 860；1920 下 main 1920、shell 1824；390 下 main 390、shell 350；均无横向溢出。
+全宽实测：1440 下 `.bl-main` 1440、shell 1344、设计侧栏约 210、组件内容约 860，首页 `.bl-home__inner` 1260；1920 下 main 1920、shell 1824，首页 inner 1260（x330）；390 下 main 390、shell 350，首页 inner 350；均无横向溢出。
 
 ## 7. 样式与原语
 
@@ -398,6 +445,9 @@ Tooltip 细节：用 `aria-describedby`，不用 `aria-labelledby`；提示内�
 - `apps/design/src/v1/router.tsx`
 - `apps/design/src/v1/V1App.tsx`
 - `apps/design/src/v1/components/Shell.tsx`
+- `apps/design/src/v1/components/ThemeToggle.tsx`
+- `apps/design/src/v1/lib/site-theme.ts`
+- `apps/design/src/v1/styles.css`
 - `apps/design/src/v1/pages/HomePage.tsx`
 - `apps/design/src/v1/pages/PlaceholderPage.tsx`
 - `apps/design/src/main.tsx`
@@ -412,11 +462,12 @@ Tooltip 细节：用 `aria-describedby`，不用 `aria-labelledby`；提示内�
 | 命令 | 结果 |
 | --- | --- |
 | `yarn workspace @meark/design-app typecheck` | 通过 |
-| `yarn build:design` | 通过，63 modules；CSS 74.29 kB，JS 435.14 kB |
+| `yarn build:design` | 通过，63 modules；CSS 77.26 kB，JS 437.79 kB |
 | `yarn design:content:check` | 8 组件、5 分类、25 状态、25 token，全部通过 |
 | `yarn design:check` | 30 项，红 0 |
 | `yarn design:rules` | 43 项，红 0，黄 0 |
 | `vite preview` 生产构建 | 9 条路由 200；DocsShell 挂载与排除路由正确；搜索 dialog 可用；console / page error 0 |
+| Playwright 导航 / 主题 / 首页 | 1440 品牌 `[48,91]`、搜索 `[802,196]`、导航 `[1014,213]`、动作 `[1244,148]`；1920 搜索 `[1282,196]`、导航 `[1494,213]`、动作 `[1724,148]`；主题菜单 4 项、选中聚焦、ArrowDown 到浅色、Enter 切换并回焦；Escape 关闭回焦；外部点击关闭；刷新保留浅色；390 抽屉菜单 `x=20, y=396, w=175, h=167`；320–1920 横向溢出 0；console / page error 0 |
 
 Playwright 功能验证（v0.3.0 已覆盖 + v0.3.1 新增）：
 
@@ -429,6 +480,12 @@ Playwright 功能验证（v0.3.0 已覆盖 + v0.3.1 新增）：
 - v0.3.1 中宽：1024px 下组件详情右栏移到内容下方，左树仍在，水平溢出 0。
 - v0.3.1 移动：390px 下左树隐藏、触发条显示“Button · 按钮”或“Colors”；打开抽屉后总览、5 个分类与 8 个组件可见，当前项高亮；点击 Toast 后跳到 `/components/toast`、抽屉关闭、`aria-expanded=false`；再打开按 Esc，焦点回到 `.bl-docs-mobile-trigger`；点击遮罩同样关闭并复位；水平溢出 0。
 - v0.3.1 详情回归：aside 锚点点 API 后 `#api` 顶部约 80px；复制 React 得到完整代码；Dialog 打开/ Esc 关闭；Tooltip 悬停出现；Tabs 点击 API 后 `aria-selected=true`；浏览器后退/前进在工具提示与 Tabs 之间正常。
+- v0.3.1 导航：桌面搜索、一级导航与右侧动作组成右侧簇，1440 导航 `[1014, 213]`、动作 `[1244, 148]`；1200 搜索收为 36px 图标且导航仍靠右；390 隐藏主导航，主题 / 汉堡靠右。
+- v0.3.1 主题菜单：打开后当前项聚焦；ArrowDown / ArrowUp 循环，Home / End 到首尾，Escape 关闭并回焦，Tab 关闭；点击外部关闭；选择浅色后 `data-theme=light`、`localStorage=meark-design-site-theme=light`，刷新与跳转 `/colors` 仍为浅色。
+- v0.3.1 首页：1440 三张更新卡同高、Hero 副标题单行；390 三卡单列、副标题按两句话断行；主题区块背景全宽；390 色块 4 列、最后一行 3 个居中；320–1920 横向溢出 0。
+- v0.3.1 移动主题菜单：390 抽屉内向下打开、左对齐，`x=20, y=396, w=175, h=167`；选择浅色后关闭抽屉，header 主题图标同步为 sun。
+
+> 视觉基线说明：`visual:check` 指向线上 `design.meark.cn`（当前 v0.3.0），本轮导航 / 主题 / 首页改动尚未部署，因此没有用本地截图覆盖基线；部署后再执行 `yarn visual:update` 与 `yarn visual:check`。本地生产 preview 的 9 条路由均返回 200，console / page error 0。
 
 ## 13. 发布与回滚
 
