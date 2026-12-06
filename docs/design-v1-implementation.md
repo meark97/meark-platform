@@ -193,7 +193,7 @@ type / name / title / description / categories / tags / files / docs / meta
 
 v1 只有一条全局顶部导航，不使用跨页面侧栏。工作台内部的左侧 token 面板是任务面板，不是站点导航。
 
-- 桌面：sticky header 高 `4rem`（根字号 14px 下约 56px，加 1px 下边线）；内容宽度与页面一致，`min(86rem, 100%)`，左右 padding 为 `--mk-page-pad`。
+- 桌面：sticky header 高 `4rem`（根字号 14px 下约 56px，加 1px 下边线）；header 内层与主内容都满宽（`width: 100%`），不设页宽上限，左右 padding 为 `--mk-page-pad`。
 - 左侧品牌；中间主导航：总览、Colors、Icons、Components、Motion、Tokens；右侧 GitHub、三态主题（系统 / 亮 / 暗）。
 - 导航项是文字 tab，选中态用 2px `--mk-accent` 下边线，不做整块填充；Colors 在 `/colors` 与 `/colors/editor` 都保持选中。
 - 桌面不显示汉堡；`<= 62rem`（992px）隐藏主导航和 GitHub 入口，只保留品牌、主题、汉堡。移动导航是全屏原生 `<dialog>`，底部提供 GitHub、主题和版本号。
@@ -332,8 +332,8 @@ allPairsPass → 保存 / 导出 / 复制 CSS 的门禁
 
 ### 9.1 骨架
 
-- 根字号 14px；页面内容最大 `86rem`，工作台最大 `112rem`；页面左右 padding 为 `--mk-page-pad`（`clamp(20px, 4vw, 48px)`）。
-- 顶部导航 `4rem`；导航和页面内容一起使用 `--bl-page-max`，不占用横向内容宽度。
+- 根字号 14px；页面与工作台都满宽，不设 `--bl-page-max` / `--bl-editor-max`；页面左右 padding 为 `--mk-page-pad`（`clamp(20px, 4vw, 48px)`）。
+- 顶部导航 `4rem`；header 内层与 `.bl-main` 都使用 `width: 100%`，共用同一组页面 padding，不占用横向内容宽度。
 - 所有面板是 1px `--mk-line` 边框；没有静态阴影；浮层（Toast / Drawer / Dialog）才允许阴影。
 - 圆角只用 `--mk-radius-xs`（4px）/ `sm`（6px）/ `md`（8px）/ `lg`（12px）。
 

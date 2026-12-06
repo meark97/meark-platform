@@ -87,7 +87,7 @@ apps/*/styles 站点特色层：wb- / wk- / bl- / ad- 前缀，只消费令牌
 | 缓动 | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | 时长 | 120ms（快） / 200ms（默认） / 400ms（慢） |
 | 控件 | 28 / 36 / 44px |
-| 布局 | 页宽 1200px；页边距 `clamp(20px,4vw,48px)`；页头 56px；侧栏 244px（令牌）；章节轨 176px；时间线年份 132px |
+| 布局 | 不设页宽上限（满宽）；页边距 `clamp(20px,4vw,48px)`；页头 56px；侧栏 244px（令牌）；章节轨 176px；时间线年份 132px |
 | 层级 | sticky 10 / overlay 40 / toast 60 |
 | 反馈 | 站内 Toast 固定底部 80px；`role="status"`、`aria-live="polite"`；成功 1.5–2.2s 自动消失；不抢焦点 |
 

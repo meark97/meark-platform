@@ -12,6 +12,7 @@ v0.3 把设计站的 Components 从占位页变成一套可复用的组件文档
 - `/components/:slug`：同一壳内的详情视图，实时 React 预览、状态 chips、使用建议、API 表、React / CSS 代码、无障碍与键盘说明、依赖 token、相关组件、上下篇。
 - 左侧组件树：总览入口 + 5 个分类下的 8 个组件；移动端收进原生 `<dialog>` 抽屉。
 - 右侧信息栏：详情视图的本页锚点、依赖 token、键盘、相关组件。
+- 页面不设最大宽度，`header` 与主内容吃满视口，只保留 `--mk-page-pad` 左右边距；1440px 下组件壳可用宽度为 1344px（48px 边距）。
 - 组件内容源：`apps/design/content/components.json`。
 - 组件预览：`src/v1/components/showcase/*.tsx`，每个组件一个文件。
 - 组件代码片段：`src/v1/data/component-code.ts`，按 slug 提供 React 与 CSS 两段字符串。
@@ -239,14 +240,14 @@ v0.3.1 起，详情页不再自己渲染 `.bl-component-layout` 与 `<aside>`；
 
 ### 6.5 宽度与断点
 
-根字号 14px，断点按 rem 计算：
+站点根字号 14px，但媒体查询的 rem 按浏览器初始 16px 计算。页面不设最大宽度：`.bl-main` 与 header 内层都是 `width: 100%`，只用 `--mk-page-pad` 控制左右边距。
 
 | 条件 | 行为 |
 | --- | --- |
-| `>75rem`（>1050px） | 详情为 `12.5rem / minmax(0,1fr) / 15rem` 三列；总览为 `13rem / minmax(0,1fr)` |
-| `62–75rem`（868–1050px） | 右栏移到内容下方，占内容列，内部两列 |
-| `<62rem`（<868px） | 左树隐藏，显示移动触发条；壳变单列 |
-| `<44rem`（<616px） | 右栏内部变单列；工具条、卡片、两列内容全部单列 |
+| `>75rem`（>1200px） | 详情为 `12.5rem / minmax(0,1fr) / 15rem` 三列；总览为 `13rem / minmax(0,1fr)` |
+| `62–75rem`（992–1200px） | 右栏移到内容下方，占内容列，内部两列 |
+| `<62rem`（<992px） | 左树隐藏，显示移动触发条；壳变单列 |
+| `<44rem`（<704px） | 右栏内部变单列；工具条、卡片、两列内容全部单列 |
 
 左侧树与右栏在宽屏使用 `position: sticky`，起始位置在顶部导航下方；左树最大高度为视口减顶部导航，内部可滚动。移动端触发条 sticky 在顶部导航下方，详情 section 增加 `scroll-margin-block-start`，锚点跳转不会被双层 sticky 遮住。
 
@@ -385,7 +386,7 @@ Tooltip 细节：用 `aria-describedby`，不用 `aria-labelledby`；提示内�
 | 命令 | 结果 |
 | --- | --- |
 | `yarn workspace @meark/design-app typecheck` | 通过 |
-| `yarn build:design` | 通过，62 modules；CSS 70.76 kB，JS 429.17 kB |
+| `yarn build:design` | 通过，62 modules；CSS 70.59 kB，JS 429.13 kB |
 | `yarn design:content:check` | 8 组件、5 分类、25 状态、25 token，全部通过 |
 | `yarn design:check` | 30 项，红 0 |
 | `yarn design:rules` | 43 项，红 0，黄 0 |
@@ -394,6 +395,7 @@ Playwright 功能验证（v0.3.0 已覆盖 + v0.3.1 新增）：
 
 - v0.3.0：目录 8 张卡；搜索 `dialog` 剩 1；Forms 分类 3；8 个详情页标题、预览、代码存在；CSS tab 可切换；复制 CSS 出现 toast；390 预览切换；Tabs 方向键；Dialog Esc 焦点返回；Toast `role=status`；Tooltip 聚焦出现、Esc 关闭；非法 slug 404；console / page error 0。
 - v0.3.1 桌面：总览左树 8 个组件、5 个分类、总览 `aria-current=page`；点击 Input 进入 `/components/input`，侧栏 Input `aria-current=page`，右栏可见；点总览返回 `/components`，8 张卡；水平溢出 0。
+- 全宽：1440 下 `.bl-main` 1440、组件壳 1344（左右各 48）；1920 下 main 1920、组件壳 1824；390 下 main 390、壳 350；均无横向溢出。断点实测 1201 为三栏、1200 右栏下移、993 左树仍在、992 左树隐藏并显示触发条。
 - v0.3.1 中宽：1024px 下右栏移到内容下方，左树仍在，水平溢出 0。
 - v0.3.1 移动：390px 下左树隐藏、触发条显示“Button · 按钮”；打开抽屉后 8 个组件与 5 个分类可见，当前项高亮；点击 Toast 后跳到 `/components/toast`、抽屉关闭、`aria-expanded=false`；再打开按 Esc，焦点回到 `.bl-components-mobile-trigger`；点击遮罩同样关闭并复位；水平溢出 0。
 - v0.3.1 详情回归：aside 锚点点 API 后 `#api` 顶部约 80px；复制 React 得到完整代码；Dialog 打开/ Esc 关闭；Tooltip 悬停出现；Tabs 点击 API 后 `aria-selected=true`；浏览器后退/前进在工具提示与 Tabs 之间正常。

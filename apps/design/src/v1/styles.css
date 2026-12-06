@@ -4,8 +4,6 @@
 @layer bl {
   :root {
     --bl-topbar: 4rem;
-    --bl-page-max: 86rem;
-    --bl-editor-max: 112rem;
     --bl-text-7xl: 5.5rem;
     --bl-text-6xl: 4rem;
     --bl-text-5xl: 3rem;
@@ -118,9 +116,8 @@
     display: flex;
     align-items: center;
     gap: var(--mk-space-6);
-    width: min(var(--bl-page-max), 100%);
+    width: 100%;
     height: var(--bl-topbar);
-    margin: 0 auto;
     padding-inline: var(--mk-page-pad);
   }
 
@@ -284,13 +281,8 @@
   }
 
   .bl-main {
-    width: min(var(--bl-page-max), 100%);
-    margin: 0 auto;
+    width: 100%;
     padding: var(--mk-space-10) var(--mk-page-pad) var(--mk-space-16);
-  }
-
-  .bl-main--wide {
-    width: min(var(--bl-editor-max), 100%);
   }
 
   .bl-page {

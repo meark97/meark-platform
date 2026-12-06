@@ -101,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className={route === "colors-editor" ? "bl-main bl-main--wide" : "bl-main"} tabIndex={-1}>
+      <main id="main" className="bl-main" tabIndex={-1}>
         {children}
       </main>
 

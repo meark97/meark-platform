@@ -18,12 +18,13 @@
 - `/components/:slug` 在同一壳内渲染；详情页不再自己渲染 layout 与 aside，只输出中间列内容。
 - 侧栏当前项使用 `aria-current="page"` 与左侧强调线；移动触发条带 `aria-expanded` / `aria-controls` / `aria-haspopup="dialog"`；点击导航、Esc、遮罩都会关闭抽屉，Esc 后焦点回到触发按钮。
 - 断点：`>75rem` 三栏；`62–75rem` 右栏移到内容下方；`<62rem` 左树收进抽屉；`<44rem` 右栏单列。
+- 取消 `--bl-page-max`（86rem）与 `--bl-editor-max`（112rem），header 内层与 `.bl-main` 改为满宽，只保留页面左右 padding；1440 下组件壳可用宽度 1344px。
 - 设计站版本改为 `0.3.1`。
 
 ### Validation
 
-- `typecheck`、`build:design`（62 modules，CSS 70.76 kB，JS 429.17 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
-- Playwright：桌面侧栏切换、`aria-current`、总览返回、1024 右栏下落、390 抽屉打开/点击导航关闭/Esc 焦点返回/遮罩关闭、详情锚点、复制 React、Dialog、Tabs、Tooltip、浏览器前进后退均通过；水平溢出 0，console / page error 0。
+- `typecheck`、`build:design`（62 modules，CSS 70.59 kB，JS 429.13 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
+- Playwright：桌面侧栏切换、`aria-current`、总览返回、1024 右栏下落、390 抽屉打开/点击导航关闭/Esc 焦点返回/遮罩关闭、详情锚点、复制 React、Dialog、Tabs、Tooltip、浏览器前进后退均通过；1440 / 1920 / 390 均无横向溢出，console / page error 0。
 
 ### Docs
 
