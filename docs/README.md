@@ -42,8 +42,8 @@
 | [design-v1-implementation.md](design-v1-implementation.md) | 现状 | 前端 / 设计 | MeArk Design v1 的文件树、数据流、Colors/Icons 交互、导出与复刻步骤 | 2026-12-06 |
 | [design-v0.2-scope.md](design-v0.2-scope.md) | 已执行 | 前端 / 运维 | v0.2 线上身份收口的目标、边界、验收、执行状态与回滚 | 2026-12-06 |
 | [design-v0.2-implementation.md](design-v0.2-implementation.md) | 已执行 | 前端 / 运维 | v0.2 的 Worker、301、API 410、D1 迁移、发布顺序与执行结果 | 2026-12-06 |
-| [design-v0.3-scope.md](design-v0.3-scope.md) | 规范 | 前端 / 设计 | v0.3 的 8 个组件、两个页面模板、24 条验收与完成定义 | 2026-12-06 |
-| [design-v0.3-implementation.md](design-v0.3-implementation.md) | 现状 | 前端 / 设计 | v0.3 的数据 schema、生成器、页面模板、组件行为、新增组件步骤与验证记录 | 2026-12-06 |
+| [design-v0.3-scope.md](design-v0.3-scope.md) | 规范 | 前端 / 设计 | v0.3 的 8 个组件、三栏文档壳、28 条验收与完成定义 | 2026-12-06 |
+| [design-v0.3-implementation.md](design-v0.3-implementation.md) | 现状 | 前端 / 设计 | v0.3 的数据 schema、生成器、三栏文档壳、组件行为、新增组件步骤与验证记录 | 2026-12-06 |
 | [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
 | [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |
 | [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-12-06 |

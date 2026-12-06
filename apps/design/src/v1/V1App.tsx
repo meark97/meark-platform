@@ -1,4 +1,6 @@
+import { ComponentsShell } from "./components/ComponentsShell";
 import { Shell } from "./components/Shell";
+import { componentBySlug } from "./data/components";
 import { ColorsCatalogPage } from "./pages/ColorsCatalogPage";
 import { ColorsEditorPage } from "./pages/ColorsEditorPage";
 import { ComponentDetailPage } from "./pages/ComponentDetailPage";
@@ -13,6 +15,7 @@ export function V1App() {
   const pathname = usePathname();
   const route = routeFromPath(pathname);
   const componentSlug = componentSlugFromPath(pathname);
+  const detailComponent = componentSlug ? componentBySlug(componentSlug) : undefined;
 
   return (
     <Shell>
@@ -21,11 +24,19 @@ export function V1App() {
       {route === "colors-editor" && <ColorsEditorPage />}
       {route === "icons" && <IconsPage />}
       {route === "tokens" && <TokensPage />}
-      {route === "components" && <ComponentsPage />}
-      {route === "component-detail" && componentSlug && <ComponentDetailPage slug={componentSlug} />}
+      {route === "components" && (
+        <ComponentsShell>
+          <ComponentsPage />
+        </ComponentsShell>
+      )}
+      {route === "component-detail" && componentSlug && detailComponent && (
+        <ComponentsShell>
+          <ComponentDetailPage slug={componentSlug} />
+        </ComponentsShell>
+      )}
       {route === "motion" && <PlaceholderPage kind="motion" />}
       {route === "not-found" && <NotFoundPage />}
-      {route === "component-detail" && !componentSlug && <NotFoundPage />}
+      {route === "component-detail" && !detailComponent && <NotFoundPage />}
     </Shell>
   );
 }

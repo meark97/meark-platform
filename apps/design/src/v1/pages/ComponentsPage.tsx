@@ -58,20 +58,8 @@ export function ComponentsPage() {
   return (
     <div className="bl-page">
       <PageHeader
-        title="Components"
-        lead={`${COMPONENT_COUNTS.total} 个基础组件，先跑通一条组件生产管线：预览、状态、API、代码与无障碍说明都在同一页。`}
-        actions={
-          <>
-            <Link className="bl-button" to="/tokens">
-              查看 Tokens
-              <Icon name="arrow-up-right" size={16} />
-            </Link>
-            <Link className="bl-button bl-button--primary" to="/components/button">
-              从 Button 开始
-              <Icon name="chevron-right" size={16} />
-            </Link>
-          </>
-        }
+        title="组件总览"
+        lead={`${COMPONENT_COUNTS.total} 个基础组件，按分类浏览。每个组件都有实时预览、状态、API、代码与无障碍说明。`}
         meta={
           <div className="bl-stats">
             <div>

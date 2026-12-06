@@ -1,19 +1,21 @@
 # MeArk Design v0.3 实现与复刻手册（Components v0.1）
 
-> 对应版本：`@meark/design-app@0.3.0` · 最后核对 2026-12-06
+> 对应版本：`@meark/design-app@0.3.1` · 最后核对 2026-12-06
 >
-> 范围与验收标准见 [design-v0.3-scope](design-v0.3-scope.md)。本文记录实现结构、数据 schema、页面模板和新增组件流程，目标是让另一个人不看代码也能复刻同样的页面与交互。
+> 范围与验收标准见 [design-v0.3-scope](design-v0.3-scope.md)。本文记录实现结构、数据 schema、三栏文档壳、详情内容和新增组件流程，目标是让另一个人不看代码也能复刻同样的页面与交互。
 
 ## 1. 结果摘要
 
-v0.3 把设计站的 Components 从占位页变成一套可复用的组件文档模板：
+v0.3 把设计站的 Components 从占位页变成一套可复用的组件文档模板；v0.3.1 再把“目录页 + 独立详情页”收进一个三栏文档壳：
 
-- 组件目录 `/components`：8 个组件、5 个分类、25 个状态、25 个唯一依赖 token。
-- 组件详情 `/components/:slug`：实时 React 预览、状态 chips、使用建议、API 表、React / CSS 代码、无障碍与键盘说明、依赖 token、相关组件、上下篇。
+- `/components`：壳内的总览视图，8 个组件、5 个分类、25 个状态、25 个唯一依赖 token，保留搜索与筛选。
+- `/components/:slug`：同一壳内的详情视图，实时 React 预览、状态 chips、使用建议、API 表、React / CSS 代码、无障碍与键盘说明、依赖 token、相关组件、上下篇。
+- 左侧组件树：总览入口 + 5 个分类下的 8 个组件；移动端收进原生 `<dialog>` 抽屉。
+- 右侧信息栏：详情视图的本页锚点、依赖 token、键盘、相关组件。
 - 组件内容源：`apps/design/content/components.json`。
 - 组件预览：`src/v1/components/showcase/*.tsx`，每个组件一个文件。
 - 组件代码片段：`src/v1/data/component-code.ts`，按 slug 提供 React 与 CSS 两段字符串。
-- 样式：`src/v1/components.css`，包含 8 个组件的 `.ui-*` 原语与组件页 `.bl-component-*` 布局。
+- 样式：`src/v1/components.css`，包含 8 个组件的 `.ui-*` 原语、组件内容 `.bl-component-*` 与文档壳 `.bl-components-*`。
 - 数据校验：`scripts/design-content.mjs`，校验后再生成 manifest 与 catalog。
 
 生成统计：
@@ -37,7 +39,8 @@ apps/design/content/
 
 components.json
   └─→ src/v1/data/components.ts
-        ├─→ ComponentsPage.tsx      （目录、筛选、计数）
+        ├─→ ComponentsShell.tsx     （左树、总览入口、右栏、移动抽屉）
+        ├─→ ComponentsPage.tsx      （总览、筛选、计数）
         ├─→ ComponentDetailPage.tsx （详情、API、tokens）
         └─→ HomePage.tsx            （组件数量与状态）
 
@@ -137,72 +140,123 @@ yarn design:content:check  # 只校验，不写文件
 
 ### 6.1 路由
 
-`src/v1/router.tsx` 增加：
+`src/v1/router.tsx` 提供：
 
 - `component-detail`：匹配 `/components/:slug`。
-- `componentSlugFromPath(pathname)`：从路径中取 slug，取不到返回 `undefined`。
+- `componentSlugFromPath(pathname)`：从路径中取 slug，取不到返回 `null`。
 
 `src/v1/V1App.tsx` 的渲染顺序：
 
-1. 路径为 `/components`：渲染 `ComponentsPage`。
-2. 路径匹配 `/components/:slug` 且 slug 存在：渲染 `ComponentDetailPage`。
-3. slug 不存在：渲染 404 页面。
+1. 路径为 `/components`：渲染 `<ComponentsShell view="overview"><ComponentsPage /></ComponentsShell>`。
+2. 路径匹配 `/components/:slug` 且 slug 存在：渲染 `<ComponentsShell view="detail" slug={slug}><ComponentDetailPage /></ComponentsShell>`。
+3. slug 不存在：直接渲染 404，不进入文档壳。
 4. 其他路径按原路由处理。
 
-### 6.2 目录页
+`ComponentsShell` 自己再调用 `componentSlugFromPath` 与 `componentBySlug`，保证侧栏、面包屑、移动触发条和 aside 使用同一个 slug 来源，不在页面组件里重复解析路径。
+
+### 6.2 组件文档壳
+
+`src/v1/components/ComponentsShell.tsx` 的结构：
+
+```tsx
+<div className="bl-components-shell" data-view={view}>
+  <div className="bl-components-mobile-bar">
+    <button aria-expanded={drawerOpen} aria-controls="components-drawer" aria-haspopup="dialog">
+      当前组件 · 中文名
+    </button>
+  </div>
+  <aside className="bl-components-nav">…桌面组件树…</aside>
+  <div className="bl-components-content">{children}</div>
+  {view === "detail" && <ComponentAside />}
+  <dialog id="components-drawer" className="bl-components-drawer">…移动组件树…</dialog>
+</div>
+```
+
+左侧树由三部分组成：
+
+- 头部：`组件目录` 与 `COMPONENT_COUNTS.total` 个组件，不写死 8。
+- `总览`：链接到 `/components`，带 book 图标与组件数。
+- 分类组：按 `COMPONENT_CATEGORIES` 顺序，每组一个等宽字体标签和组件链接；链接显示英文名与中文名两行。
+
+当前项判断：
+
+- 总览视图：`总览` 链接带 `aria-current="page"`。
+- 详情视图：对应 slug 的组件链接带 `aria-current="page"`。
+- 两种当前项都使用左侧 2px 强调线和 `--mk-surface-2` 背景；hover 只改背景与文字，不改强调线。
+
+移动端：
+
+- 触发条在 `<62rem` 显示，sticky 在顶部导航下方；文案是 `当前组件 · 中文名`，总览视图显示 `组件总览`。
+- 抽屉是原生 `<dialog>`，`showModal()` 打开；宽度 `min(20rem, 86vw)`，高度 `100dvh`，从左侧贴边。
+- 抽屉头和桌面树共用同一个 `ComponentsNav` 渲染函数，避免两套列表漂移。
+- 点击导航链接、按 Esc、点击 `::backdrop` 都会关闭；Esc 与遮罩由原生 dialog 处理，`onClose` 把 `aria-expanded` 改回 `false`，焦点自动回到触发按钮。
+- 路由变化时用 `useEffect` 关闭抽屉，处理浏览器前进/后退或外部导航。
+
+### 6.3 总览视图
 
 `src/v1/pages/ComponentsPage.tsx`：
 
-- 顶部 hero：`Components` 标题、范围说明、统计（8 components / 5 categories / 25 states）。
+- 标题改为 `组件总览`，说明 8 个基础组件与“实时预览、状态、API、代码、无障碍”的能力。
+- 统计：8 组件 / 5 分类 / 25 状态 / 25 依赖 token，来自 `COMPONENT_COUNTS`。
 - 工具条：
   - 搜索框，匹配 `name`、`title`、`summary`、`tags`。
-  - 分类按钮组，包含“全部”和五个分类；按钮使用 `aria-pressed`。
-  - 状态下拉，当前只有 `stable`，但保留筛选能力。
-- 卡片网格：
-  - 序号 `01`–`08`。
-  - 英文名 + 中文名。
-  - 分类、`stable` 状态。
-  - 摘要。
-  - `tokens` 数量、`states` 数量。
-  - 底部“查看组件”箭头。
-- 空结果：搜索无结果时显示说明与清除按钮，不报错。
-- 计数来自 `COMPONENT_COUNTS`，不手写。
+  - 状态下拉，当前只有 `stable`，保留筛选能力。
+- 分类按钮组：`全部` + 五个分类，按钮使用 `aria-pressed`。
+- 结果行：显示当前数量、分类、状态与关键词。
+- 卡片网格：序号、英文名 + 中文名、分类、状态、摘要、token / state 数量、打开箭头。
+- 空结果：说明与“清空筛选”按钮，清空后回到 8 个组件。
+- 页头不再保留“浏览组件 / 看组件规范”两个 CTA；总览本身就是壳的第一个视图，左侧树已经承担导航。
 
-响应式：44rem 以下工具条改为单列 grid，分类与状态控件占满宽度；卡片单列。
+筛选是页面本地 state；从总览切到详情再回来会重置。这是 v0.3.1 的已知限制，不是数据丢失。
 
-### 6.3 详情页
+### 6.4 详情视图
 
 `src/v1/pages/ComponentDetailPage.tsx` 拆成两层：
 
 - 外层 `ComponentDetailPage`：只做 slug 存在性判断，找不到就交给 404。
 - 内层 `ComponentDetailContent`：所有 hooks 与渲染逻辑放在这里，满足 Hooks 规则且避免条件调用。
 
-详情页结构：
+v0.3.1 起，详情页不再自己渲染 `.bl-component-layout` 与 `<aside>`；它只输出中间列的内容：
 
 1. 面包屑：`Components / <Category> / <slug>`。
 2. 标题：英文大标题 + 中文名。
 3. 摘要、`status` chip、`since`、分类、路径。
 4. 操作：复制 React、返回目录。
-5. 预览区：
-   - 标题“预览”，右侧说明“实时 React 渲染，跟随站点的亮暗主题”。
-   - 预览框架标题栏：状态点、`LIVE PREVIEW`、`Full` / `390` 切换。
-   - 画布：`data-width="390"` 时宽度切到 `--bl-demo-mobile: 24.375rem`。
+5. 预览区：标题、`LIVE PREVIEW`、`Full` / `390` 切换、真实 React 预览。
 6. 状态 chips：来自 `states`，只做展示，不强制切换预览。
-7. “怎么用”：两列，适合 / 避免。
+7. “怎么用”：适合 / 避免两列。
 8. API：四列表格，窄屏横向滚动。
-9. 代码：`React` / `CSS` 两个按钮，按钮组使用 `role="group"` + `aria-pressed`；代码块 `pre` 可横向滚动；复制按钮调用 `navigator.clipboard.writeText`，成功后显示 toast。
+9. 代码：`React` / `CSS` 两步按钮，`role="group"` + `aria-pressed`；复制调用 `navigator.clipboard.writeText`，成功后 toast。
 10. 无障碍：`a11y` 列表。
-11. 侧栏：本页锚点、依赖 token、键盘、相关组件。
-12. 上下篇：按 `COMPONENT_LIBRARY` 顺序，首尾隐藏对应方向。
+11. 上下篇：按 `COMPONENT_LIBRARY` 顺序，首尾隐藏对应方向。
 
-侧栏 sticky 只在宽屏生效；窄屏回到正文下方。
+右侧栏移到 `src/v1/components/ComponentAside.tsx`，由壳在 `view="detail"` 时渲染：
+
+- 本页：预览 / 怎么用 / API / 代码 / 无障碍锚点。
+- 依赖 token：`--mk-*` chips。
+- 键盘：`keyboard` 列表。
+- 相关组件：同分类的其他组件；没有时显示“这个分类目前只有 X”。
+
+### 6.5 宽度与断点
+
+根字号 14px，断点按 rem 计算：
+
+| 条件 | 行为 |
+| --- | --- |
+| `>75rem`（>1050px） | 详情为 `12.5rem / minmax(0,1fr) / 15rem` 三列；总览为 `13rem / minmax(0,1fr)` |
+| `62–75rem`（868–1050px） | 右栏移到内容下方，占内容列，内部两列 |
+| `<62rem`（<868px） | 左树隐藏，显示移动触发条；壳变单列 |
+| `<44rem`（<616px） | 右栏内部变单列；工具条、卡片、两列内容全部单列 |
+
+左侧树与右栏在宽屏使用 `position: sticky`，起始位置在顶部导航下方；左树最大高度为视口减顶部导航，内部可滚动。移动端触发条 sticky 在顶部导航下方，详情 section 增加 `scroll-margin-block-start`，锚点跳转不会被双层 sticky 遮住。
 
 ## 7. 样式与原语
 
 `src/v1/components.css` 分两层职责：
 
 1. `.ui-*`：可复制的组件原语，页面预览与代码片段保持一致。
-2. `.bl-component-*`：组件文档页布局，只服务于设计站，不进入代码片段。
+2. `.bl-components-*`：文档壳布局（左树、移动触发条、抽屉、三栏网格），只服务于设计站。
+3. `.bl-component-*`：组件总览与详情内容布局，只服务于设计站，不进入代码片段。
 
 关键变量：
 
@@ -228,6 +282,7 @@ yarn design:content:check  # 只校验，不写文件
 | Tabs | `.ui-tabs`、`.ui-tablist`、`.ui-tab`、`.ui-tabpanel` |
 | Toast | `.ui-toast`、`.ui-toast--success`、`.ui-toast--danger`、`.ui-toast__dot`、`.ui-toast__close` |
 | Tooltip | `.ui-tooltip`、`.ui-tooltip__bubble`、`.ui-tooltip__bubble--top`、`.ui-tooltip__bubble--bottom` |
+| 文档壳 | `.bl-components-shell`、`.bl-components-nav`、`.bl-components-mobile-bar`、`.bl-components-drawer` |
 
 状态规则：
 
@@ -280,11 +335,12 @@ Tooltip 细节：用 `aria-describedby`，不用 `aria-labelledby`；提示内�
 4. 在 `showcase/index.ts` 注册 `switch: SwitchDemo`。
 5. 在 `src/v1/data/component-code.ts` 增加 `switch` 的 `react` 与 `css` 字符串。
 6. 在 `src/v1/components.css` 增加 `.ui-switch` 原语；页面布局类不需要新增。
-7. 跑 `yarn design:content` 重生成 manifest 与 catalog。
-8. 跑 `yarn workspace @meark/design-app typecheck`、`yarn design:check`、`yarn design:rules`。
-9. 用 Playwright 打开 `/components/switch`，验证预览、键盘、复制、390 宽度与亮色主题。
+7. 可选：在 `ComponentsPage.tsx` 的 `COMPONENT_ICONS` 中给 `switch` 指定图标；不指定会回退到通用组件图标。
+8. 跑 `yarn design:content` 重生成 manifest 与 catalog。
+9. 跑 `yarn workspace @meark/design-app typecheck`、`yarn design:check`、`yarn design:rules`。
+10. 用 Playwright 打开 `/components/switch`，验证预览、键盘、复制、侧栏新条目、390 抽屉与亮色主题。
 
-不需要改 `ComponentsPage`、`ComponentDetailPage`、路由或计数；它们都从数据层读取。
+不需要改 `ComponentsShell`、`ComponentDetailPage`、路由或计数；左侧树、总览卡片、上下篇都从数据层读取。`ComponentsPage` 只在需要专属图标时改一行。
 
 ## 11. 文件清单
 
@@ -305,6 +361,8 @@ Tooltip 细节：用 `aria-describedby`，不用 `aria-labelledby`；提示内�
 - `.../showcase/index.ts`
 - `apps/design/src/v1/pages/ComponentsPage.tsx`
 - `apps/design/src/v1/pages/ComponentDetailPage.tsx`
+- `apps/design/src/v1/components/ComponentsShell.tsx`（v0.3.1）
+- `apps/design/src/v1/components/ComponentAside.tsx`（v0.3.1）
 
 修改：
 
@@ -322,27 +380,23 @@ Tooltip 细节：用 `aria-describedby`，不用 `aria-labelledby`；提示内�
 
 ## 12. 验证记录
 
-本地 2026-12-06：
+本地 2026-12-06（v0.3.1）：
 
 | 命令 | 结果 |
 | --- | --- |
 | `yarn workspace @meark/design-app typecheck` | 通过 |
-| `yarn build:design` | 通过，60 modules；CSS 66.60 kB，JS 426.73 kB |
+| `yarn build:design` | 通过，62 modules；CSS 70.76 kB，JS 429.17 kB |
 | `yarn design:content:check` | 8 组件、5 分类、25 状态、25 token，全部通过 |
 | `yarn design:check` | 30 项，红 0 |
 | `yarn design:rules` | 43 项，红 0，黄 0 |
 
-Playwright 功能验证：
+Playwright 功能验证（v0.3.0 已覆盖 + v0.3.1 新增）：
 
-- 目录 8 张卡；搜索 `dialog` 剩 1；Forms 分类 3。
-- 8 个详情页标题、预览、代码均存在。
-- 代码 CSS tab 可切换；复制 CSS 出现“已复制 CSS 代码。”toast。
-- 390 预览切换成功。
-- Tabs 点击 API 后 `aria-selected=true`，ArrowRight 移到“无障碍”。
-- Dialog 打开后焦点在“保留”，Esc 关闭后焦点回到“打开对话框”。
-- Toast 成功态 `role=status`。
-- Tooltip 聚焦出现 1 个，Esc 后 0。
-- 非法 slug 显示 404；移动端版本 `MeArk Design v0.3 · 2026`；水平溢出 0；console / page error 0。
+- v0.3.0：目录 8 张卡；搜索 `dialog` 剩 1；Forms 分类 3；8 个详情页标题、预览、代码存在；CSS tab 可切换；复制 CSS 出现 toast；390 预览切换；Tabs 方向键；Dialog Esc 焦点返回；Toast `role=status`；Tooltip 聚焦出现、Esc 关闭；非法 slug 404；console / page error 0。
+- v0.3.1 桌面：总览左树 8 个组件、5 个分类、总览 `aria-current=page`；点击 Input 进入 `/components/input`，侧栏 Input `aria-current=page`，右栏可见；点总览返回 `/components`，8 张卡；水平溢出 0。
+- v0.3.1 中宽：1024px 下右栏移到内容下方，左树仍在，水平溢出 0。
+- v0.3.1 移动：390px 下左树隐藏、触发条显示“Button · 按钮”；打开抽屉后 8 个组件与 5 个分类可见，当前项高亮；点击 Toast 后跳到 `/components/toast`、抽屉关闭、`aria-expanded=false`；再打开按 Esc，焦点回到 `.bl-components-mobile-trigger`；点击遮罩同样关闭并复位；水平溢出 0。
+- v0.3.1 详情回归：aside 锚点点 API 后 `#api` 顶部约 80px；复制 React 得到完整代码；Dialog 打开/ Esc 关闭；Tooltip 悬停出现；Tabs 点击 API 后 `aria-selected=true`；浏览器后退/前进在工具提示与 Tabs 之间正常。
 
 ## 13. 发布与回滚
 
@@ -372,6 +426,9 @@ yarn visual:check
 
 - 代码片段是文档字符串，尚未纳入 CI；本轮已把 8 段 React 代码抽成临时 `.tsx` 用 `tsc --strict` 编译通过，并用 PostCSS 解析全部 CSS。新增或修改后仍需重复这一步。
 - 详情页状态是“多状态同屏展示 + 可交互预览”，没有强制 hover / focus 的状态切换器。
+- 总览筛选是本地 state，切到详情再返回会重置；暂不写入 URL。
+- 右栏“本页”没有滚动监听高亮，只提供锚点跳转。
+- `62–75rem` 时右栏落到详情内容之后，长页面需要滚到底才能看到 token 与键盘信息；这是避免中等宽度内容列过窄的取舍。
 - 组件数量固定为 8；Switch、Slider、Menu 等留给后续版本。
 - Motion 仍是占位页。
 - 设计站仍是静态 SPA，不读 D1；组件内容需要改仓库并重新部署。

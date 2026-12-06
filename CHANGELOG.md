@@ -2,6 +2,33 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-06 — MeArk Design v0.3.1（组件文档壳）
+
+组件区从“目录页 + 独立详情页”改为一个共用文档壳；不新增组件，不改后端。
+
+### Added
+
+- `src/v1/components/ComponentsShell.tsx`：左侧组件树（总览 + 5 个分类下 8 个组件）、移动端触发条与原生 `<dialog>` 抽屉、详情右栏装配。
+- `src/v1/components/ComponentAside.tsx`：详情右侧的本页锚点、依赖 token、键盘与相关组件。
+- `.bl-components-*` 样式：三栏网格、sticky 左树、移动触发条、左侧全高抽屉；详情宽屏 12.5rem / 1fr / 15rem，总览 13rem / 1fr。
+
+### Changed
+
+- `/components` 变成壳内的“组件总览”，保留搜索、分类、状态筛选、空结果与 8 张卡；移除页头两个 CTA。
+- `/components/:slug` 在同一壳内渲染；详情页不再自己渲染 layout 与 aside，只输出中间列内容。
+- 侧栏当前项使用 `aria-current="page"` 与左侧强调线；移动触发条带 `aria-expanded` / `aria-controls` / `aria-haspopup="dialog"`；点击导航、Esc、遮罩都会关闭抽屉，Esc 后焦点回到触发按钮。
+- 断点：`>75rem` 三栏；`62–75rem` 右栏移到内容下方；`<62rem` 左树收进抽屉；`<44rem` 右栏单列。
+- 设计站版本改为 `0.3.1`。
+
+### Validation
+
+- `typecheck`、`build:design`（62 modules，CSS 70.76 kB，JS 429.17 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
+- Playwright：桌面侧栏切换、`aria-current`、总览返回、1024 右栏下落、390 抽屉打开/点击导航关闭/Esc 焦点返回/遮罩关闭、详情锚点、复制 React、Dialog、Tabs、Tooltip、浏览器前进后退均通过；水平溢出 0，console / page error 0。
+
+### Docs
+
+- 更新 `docs/design-v0.3-scope.md`、`docs/design-v0.3-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`：记录三栏壳、移动抽屉、断点、验证与已知限制。
+
 ## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）
 
 已部署 `design.meark.cn`，Worker 版本 `fc4973b6-b6b3-4763-b530-0fc64291a7da`。
