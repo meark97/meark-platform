@@ -1,6 +1,6 @@
 # MeArk Design v0.3 范围与验收（Components v0.1）
 
-> 状态：v0.3.0 已发布 `design.meark.cn`；v0.3.1 全站文档导航、右对齐导航、主题下拉、AntD 式首页与组件文档壳已实现，待发布 · 最后核对 2026-12-06
+> 状态：v0.3.0 与 v0.3.1 均已发布 `design.meark.cn`；v0.3.1 完成全站文档导航、右对齐导航、主题下拉、AntD 式首页与组件文档壳 · 最后核对 2026-12-06
 >
 > 本文定义 v0.3 做什么、不做什么、按什么标准验收。v0.3.1 改全站文档导航、导航外观、主题控制与首页，不新增组件。实现细节与复刻步骤见 [design-v0.3-implementation](design-v0.3-implementation.md)。
 
@@ -127,7 +127,7 @@ Checkbox 与 Radio 合并为一个条目，保持 8 个组件的范围。两者�
 | C-20 | 设计边界 | `yarn design:check` | 30 项红 0 |
 | C-21 | 构建 | `yarn build:design` | typecheck + Vite build 通过 |
 | C-22 | 控制台 | 浏览器打开目录与详情 | 无 console error |
-| C-23 | 视觉 | 部署后 `yarn visual:update` + `yarn visual:check` | 16 张基线在阈值内（本地阶段不覆盖线上 v0.3.0 基线） |
+| C-23 | 视觉 | `yarn visual:update` + `yarn visual:check` | 16 张基线 0.00% |
 | C-24 | 文案 | 全站搜索旧版本号 | 设计站对外版本统一为 v0.3.1 |
 | C-25 | 组件侧栏 | 桌面打开 `/components` 与任一详情 | 侧栏含“总览”和 5 个分类下的 8 个组件 |
 | C-26 | 当前项 | 在 `/components/:slug` 看侧栏 | 对应组件带 `aria-current="page"` 与强调 pill |

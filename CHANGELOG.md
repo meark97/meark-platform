@@ -6,6 +6,8 @@
 
 参考 Ant Design 文档站，把设计站从“六个平铺页面 + 组件区局部侧栏”收成“顶部一级栏目 + 搜索 + 左侧文档导航”；同日第二轮把顶部导航改为右对齐、主题控制改为下拉菜单、首页改为 AntD 式结构；不新增组件，不改后端。
 
+已部署 `design.meark.cn`，Worker 版本 `54f298ac-d88a-4fa8-b837-ddef65decd48`；上一可回滚版本为 v0.3.0 的 `fc4973b6-b6b3-4763-b530-0fc64291a7da`。
+
 ### Added
 
 - `src/v1/components/DocsShell.tsx`：全站文档壳，`design` 与 `components` 两个 section；桌面侧栏、分组折叠、移动触发条、原生 `<dialog>` 抽屉、组件详情右栏装配。
@@ -46,12 +48,13 @@
 - `typecheck`、`build:design`（63 modules，CSS 77.26 kB，JS 437.79 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
 - Playwright：一级导航 active、设计侧栏 4 个链接与两组折叠、组件侧栏 8 个组件与 5 个分类、`aria-current`、搜索 `/` 与 `Cmd+K`、输入框聚焦、Button / Dialog 排序、Enter 跳转、点击结果、Esc 关闭、移动抽屉点击导航/Esc 焦点返回/遮罩关闭、1440 / 1024 / 390 无横向溢出、console / page error 0 均通过。
 - 第二轮 Playwright：1440 / 1920 导航右对齐；主题菜单 4 项，当前项自动聚焦，ArrowDown 到浅色、Enter 切换、Escape 回焦、外部点击关闭、刷新保留；390 抽屉主题菜单 `x=20, y=396, w=175, h=167`，选择浅色后 header 图标同步；首页 1440 三卡同高、副标题单行，390 三卡单列、色块 4 列且末行居中；320–1920 横向溢出 0。
-- 本地生产 preview：9 条路由 200；console / page error 0。`visual:check` 仍指向线上 v0.3.0，本轮未部署，故未刷新视觉基线。
+- 本地生产 preview：9 条路由 200；console / page error 0。
+- 线上发布后 `yarn smoke` 7 项通过；`yarn design:check:seo` 34 项红 0；生产 Playwright 首页 200、3 张更新卡、4 项主题菜单、导航 `[1014,213]`、console / page error 0；`yarn visual:update` + `yarn visual:check` 16 张基线 0.00%。
 
 ### Docs
 
 - 更新 `docs/design-v0.3-scope.md`（C-29–C-40 全站导航、搜索、右对齐、主题下拉与首页验收）、`docs/design-v0.3-implementation.md`（DocsShell、SearchDialog、ThemeToggle、首页、折叠组、断点、文件与验证）、`docs/design-v1-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`。
-- 设计站对外版本仍为 v0.3.1；线上仍是 v0.3.0。视觉基线仍是 v0.3.0 状态，`visual:check`、生产 smoke、SEO 检查、部署与 tag 均留到发布阶段执行。
+- 设计站对外版本为 v0.3.1；`design.meark.cn` 已部署，生产 smoke、SEO 检查与 16 张视觉基线均已通过。`meark-design-v0.3.1` tag 尚未创建。
 
 ## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）
 

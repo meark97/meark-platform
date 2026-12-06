@@ -485,7 +485,7 @@ Playwright 功能验证（v0.3.0 已覆盖 + v0.3.1 新增）：
 - v0.3.1 首页：1440 三张更新卡同高、Hero 副标题单行；390 三卡单列、副标题按两句话断行；主题区块背景全宽；390 色块 4 列、最后一行 3 个居中；320–1920 横向溢出 0。
 - v0.3.1 移动主题菜单：390 抽屉内向下打开、左对齐，`x=20, y=396, w=175, h=167`；选择浅色后关闭抽屉，header 主题图标同步为 sun。
 
-> 视觉基线说明：`visual:check` 指向线上 `design.meark.cn`（当前 v0.3.0），本轮导航 / 主题 / 首页改动尚未部署，因此没有用本地截图覆盖基线；部署后再执行 `yarn visual:update` 与 `yarn visual:check`。本地生产 preview 的 9 条路由均返回 200，console / page error 0。
+> 视觉基线说明：v0.3.1 已部署到 `design.meark.cn`，发布后执行 `yarn visual:update` 与 `yarn visual:check`，16 张基线全部 0.00%。本地生产 preview 的 9 条路由均返回 200，console / page error 0。
 
 ## 13. 发布与回滚
 
@@ -499,6 +499,16 @@ yarn smoke
 yarn visual:update
 yarn visual:check
 ```
+
+v0.3.1 部署记录（2026-12-06）：
+
+- 代码提交：`9de0521 feat(design): 参考 Ant Design 补齐导航、主题下拉与首页`。
+- `meark-design` Worker 新版本 ID：`54f298ac-d88a-4fa8-b837-ddef65decd48`。
+- 上一可回滚版本 ID：`fc4973b6-b6b3-4763-b530-0fc64291a7da`（v0.3.0）。
+- `yarn smoke`：7 项通过；`design.meark.cn` 首页 200，`/api/blocks` 410，旧域名跳转正常。
+- `yarn design:check:seo`：34 项红 0。
+- 生产 Playwright：首页 200、H1 `MeArk Design`、3 张更新卡、主题菜单 4 项；1440 导航 `[1014,213]`、动作 `[1244,148]`；console / page error 0。
+- `yarn visual:update` + `yarn visual:check`：16 张基线 0.00%。
 
 v0.3.0 部署记录（2026-12-06）：
 
