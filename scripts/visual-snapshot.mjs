@@ -32,7 +32,7 @@ const DIFF_DIR = path.join(ROOT, ".visual-diff");
 const SITES = [
   { id: "web", url: "https://meark.cn/" },
   { id: "wiki", url: "https://wiki.meark.cn/" },
-  { id: "blocks", url: "https://blocks.meark.cn/" },
+  { id: "design", url: "https://design.meark.cn/" },
   { id: "admin", url: "https://admin.meark.cn/" },
 ];
 
@@ -60,6 +60,9 @@ function findChromium() {
     for (const entry of readdirSync(dir)) {
       if (!entry.startsWith("chromium-")) continue;
       candidates.push(path.join(dir, entry, "chrome-mac", "Chromium.app", "Contents", "MacOS", "Chromium"));
+      candidates.push(
+        path.join(dir, entry, "chrome-mac-arm64", "Google Chrome for Testing.app", "Contents", "MacOS", "Google Chrome for Testing"),
+      );
       candidates.push(path.join(dir, entry, "chrome-linux", "chrome"));
     }
   }
@@ -90,7 +93,9 @@ async function capture(browser, site, viewport, scheme) {
   });
   const page = await context.newPage();
   await page.goto(site.url, { waitUntil: "commit", timeout: 45_000 });
-  // 页面可能有长连接或轮询，load / networkidle 都可能不触发；commit 后等 DOM、样式表与字体即可
+  // commit 只保证响应开始；等到 load 再截，避免把 JS 尚未挂载的空壳写进基线
+  await page.waitForLoadState("load", { timeout: 20_000 }).catch(() => {});
+  // load 有超时兜底；随后再等 DOM、样式表与字体，避免长连接页面把整套快照卡死
   await page
     .waitForFunction(
       () => document.readyState !== "loading" && document.styleSheets.length > 0,
