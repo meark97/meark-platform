@@ -7,7 +7,7 @@ const COPY = {
     title: "Motion",
     icon: "motion",
     lead: "动效库还在整理。曲线、时长和交互节奏会跟组件一起定，不先造孤立的效果。",
-    note: "Components 已经在 v0.3 上线。Motion 保留入口，等组件稳定后再定动效规范。",
+    note: "Components 已经在 v0.3.1 上线。Motion 保留入口，等组件稳定后再定动效规范。",
   },
 } as const;
 

@@ -59,7 +59,7 @@ export function HomePage() {
     <div className="bl-home">
       <section className="bl-home__hero">
         <div className="bl-home__hero-copy">
-          <p className="bl-kicker">MEARK DESIGN SYSTEM · V0.3</p>
+          <p className="bl-kicker">MEARK DESIGN SYSTEM · V0.3.1</p>
           <h1>
             把设计语言，
             <br />

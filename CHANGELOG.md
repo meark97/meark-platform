@@ -2,33 +2,45 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
-## 2026-12-06 — MeArk Design v0.3.1（组件文档壳）
+## 2026-12-06 — MeArk Design v0.3.1（全站文档导航）
 
-组件区从“目录页 + 独立详情页”改为一个共用文档壳；不新增组件，不改后端。
+参考 Ant Design 文档站，把设计站从“六个平铺页面 + 组件区局部侧栏”收成“顶部一级栏目 + 搜索 + 左侧文档导航”；不新增组件，不改后端。
 
 ### Added
 
-- `src/v1/components/ComponentsShell.tsx`：左侧组件树（总览 + 5 个分类下 8 个组件）、移动端触发条与原生 `<dialog>` 抽屉、详情右栏装配。
-- `src/v1/components/ComponentAside.tsx`：详情右侧的本页锚点、依赖 token、键盘与相关组件。
-- `.bl-components-*` 样式：三栏网格、sticky 左树、移动触发条、左侧全高抽屉；详情宽屏 12.5rem / 1fr / 15rem，总览 13rem / 1fr。
+- `src/v1/components/DocsShell.tsx`：全站文档壳，`design` 与 `components` 两个 section；桌面侧栏、分组折叠、移动触发条、原生 `<dialog>` 抽屉、组件详情右栏装配。
+- `src/v1/components/SearchDialog.tsx`：顶部搜索面板；索引 7 个页面与 8 个组件，支持点击、`/`、`Cmd/Ctrl + K`、上下键、Enter、Esc 与 hover 同步选中。
+- `.bl-docs-*` 样式：两栏设计页、三栏组件详情、sticky 侧栏、折叠父组、浅强调色 active pill、移动抽屉。
+- `.bl-header__search` 与 `.bl-search-dialog__*`：品牌右侧搜索触发按钮、`<kbd>/</kbd>`、原生 dialog 搜索面板与结果分组。
+- `ComponentAside.tsx` 保持详情右栏；`ComponentsShell.tsx` 被 `DocsShell` 取代并删除。
 
 ### Changed
 
-- `/components` 变成壳内的“组件总览”，保留搜索、分类、状态筛选、空结果与 8 张卡；移除页头两个 CTA。
-- `/components/:slug` 在同一壳内渲染；详情页不再自己渲染 layout 与 aside，只输出中间列内容。
-- 侧栏当前项使用 `aria-current="page"` 与左侧强调线；移动触发条带 `aria-expanded` / `aria-controls` / `aria-haspopup="dialog"`；点击导航、Esc、遮罩都会关闭抽屉，Esc 后焦点回到触发按钮。
-- 断点：`>75rem` 三栏；`62–75rem` 右栏移到内容下方；`<62rem` 左树收进抽屉；`<44rem` 右栏单列。
-- 取消 `--bl-page-max`（86rem）与 `--bl-editor-max`（112rem），header 内层与 `.bl-main` 改为满宽，只保留页面左右 padding；1440 下组件壳可用宽度 1344px。
-- 设计站版本改为 `0.3.1`。
+- 顶部一级导航从 6 项（总览 / Colors / Icons / Components / Motion / Tokens）收为 4 项（总览 / 设计 / 组件 / Motion）；`设计` 覆盖 Colors / Icons / Tokens / Colors 工作台，`组件` 覆盖组件总览与详情。
+- Colors / Icons / Tokens 不再直接铺页面，全部进入 `DocsShell` 两栏布局；侧栏头部“设计 v0.3.1”，`全局样式` 组含 Colors / Icons / Tokens，`工具` 组含 Colors 工作台，组可折叠，当前页 `aria-current="page"`。
+- 组件侧栏继续“总览 + 5 分类 + 8 组件”，分类改为可折叠的父组；当前项从旧版左侧 2px 线改为 `--mk-accent-soft` 背景 + `--mk-accent` 文字的 pill。
+- 组件详情仍为三栏；`>75rem` 为 15rem / 1fr / 15rem，`62–75rem` 右栏下移，`<62rem` 左树收进抽屉。设计页在 `>75rem` 为 15rem / 1fr，`62–75rem` 侧栏 12.5rem。
+- `/`、`/colors/editor`、`/motion` 不套 `DocsShell`，避免工作台与首页被文档侧栏挤压；搜索仍全局可用。
+- 左侧栏最小/最大高度对齐视口，右边框延伸到视口底部；抽屉 `id` 与侧栏列表 `id` 通过 `idPrefix` 区分，避免重复 id。
+- 全站仍不设页宽上限；header 与 `.bl-main` 满宽，只保留 `--mk-page-pad` 左右边距。
+- 顶部版本号、移动导航版本号统一为 v0.3.1。
+
+### Fixed
+
+- 侧栏折叠列表的 `hidden` 被 `display: grid` 覆盖，补 `.bl-docs-nav__list[hidden] { display: none; }`，折叠后列表真正隐藏。
+- 搜索框 `type="search"` 在 Chromium 下出现浏览器自带清除 X，补 `::-webkit-search-cancel-button { appearance: none }`，只保留自定义关闭按钮。
+- 搜索结果按标题精确 / 前缀 / 包含 / meta / keywords 排序，输入 `dialog` 时 Dialog 组件排在 Components 页之前，不再被关键词命中抢到第一。
+- 搜索与文档抽屉的 `id` / `aria-controls` 在桌面与抽屉两份 DOM 中重复，改为 `docs-sidebar-*` 与 `docs-drawer-nav-*` 前缀。
 
 ### Validation
 
-- `typecheck`、`build:design`（62 modules，CSS 70.59 kB，JS 429.13 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
-- Playwright：桌面侧栏切换、`aria-current`、总览返回、1024 右栏下落、390 抽屉打开/点击导航关闭/Esc 焦点返回/遮罩关闭、详情锚点、复制 React、Dialog、Tabs、Tooltip、浏览器前进后退均通过；1440 / 1920 / 390 均无横向溢出，console / page error 0。
+- `typecheck`、`build:design`（63 modules，CSS 74.29 kB，JS 435.14 kB）、`design:content:check`、`design:check`（30 项红 0）、`design:rules`（43 项红 0 黄 0）通过。
+- Playwright：一级导航 active、设计侧栏 4 个链接与两组折叠、组件侧栏 8 个组件与 5 个分类、`aria-current`、搜索 `/` 与 `Cmd+K`、输入框聚焦、Button / Dialog 排序、Enter 跳转、点击结果、Esc 关闭、移动抽屉点击导航/Esc 焦点返回/遮罩关闭、1440 / 1024 / 390 无横向溢出、console / page error 0 均通过。
 
 ### Docs
 
-- 更新 `docs/design-v0.3-scope.md`、`docs/design-v0.3-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`：记录三栏壳、移动抽屉、断点、验证与已知限制。
+- 更新 `docs/design-v0.3-scope.md`（C-29–C-36 全站导航与搜索验收）、`docs/design-v0.3-implementation.md`（DocsShell、SearchDialog、折叠组、断点、文件与验证）、`docs/design-v1-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`。
+- 设计站对外版本仍为 v0.3.1；线上仍是 v0.3.0。视觉基线仍是 v0.3.0 状态，`visual:check`、生产 smoke、SEO 检查、部署与 tag 均留到发布阶段执行。
 
 ## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）
 

@@ -1,4 +1,4 @@
-import { ComponentsShell } from "./components/ComponentsShell";
+import { DocsShell } from "./components/DocsShell";
 import { Shell } from "./components/Shell";
 import { componentBySlug } from "./data/components";
 import { ColorsCatalogPage } from "./pages/ColorsCatalogPage";
@@ -20,19 +20,31 @@ export function V1App() {
   return (
     <Shell>
       {route === "home" && <HomePage />}
-      {route === "colors" && <ColorsCatalogPage />}
+      {route === "colors" && (
+        <DocsShell section="design">
+          <ColorsCatalogPage />
+        </DocsShell>
+      )}
       {route === "colors-editor" && <ColorsEditorPage />}
-      {route === "icons" && <IconsPage />}
-      {route === "tokens" && <TokensPage />}
+      {route === "icons" && (
+        <DocsShell section="design">
+          <IconsPage />
+        </DocsShell>
+      )}
+      {route === "tokens" && (
+        <DocsShell section="design">
+          <TokensPage />
+        </DocsShell>
+      )}
       {route === "components" && (
-        <ComponentsShell>
+        <DocsShell section="components">
           <ComponentsPage />
-        </ComponentsShell>
+        </DocsShell>
       )}
       {route === "component-detail" && componentSlug && detailComponent && (
-        <ComponentsShell>
+        <DocsShell section="components">
           <ComponentDetailPage slug={componentSlug} />
-        </ComponentsShell>
+        </DocsShell>
       )}
       {route === "motion" && <PlaceholderPage kind="motion" />}
       {route === "not-found" && <NotFoundPage />}

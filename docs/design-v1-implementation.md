@@ -3,7 +3,7 @@
 > 状态：现状 · 最后核对 2026-12-06
 > 适用：`apps/design` 的个人设计语言站 v1 基线（Colors / Icons 可用）。
 >
-> **v0.3 更新**：Components 已从占位页升级为 8 个基础组件与一套详情页模板；本文 `/components` 占位、代码导出包含占位页等描述只描述 v1 阶段，当前实现见 [design-v0.3-implementation](design-v0.3-implementation.md)。
+> **v0.3 更新**：Components 已从占位页升级为 8 个基础组件；v0.3.1 再把顶部导航收为 4 项并加入搜索，Colors / Icons / Tokens / Components 共用 `DocsShell` 左侧分组导航。本文中 `/components` 占位、顶部六项导航等描述只描述 v1 阶段，当前实现见 [design-v0.3-implementation](design-v0.3-implementation.md)。
 > 验收标准见 [design-v1-acceptance](design-v1-acceptance.md)；旧版 20 块积木见 [blocks](blocks.md)。本文记录“现在怎么实现、怎么复刻”，不替代验收标准。
 
 ## 1. 一句话与命令
@@ -183,20 +183,22 @@ type / name / title / description / categories / tags / files / docs / meta
 | `/colors/editor` | Colors 工作台 |
 | `/icons` | Icons 列表 + Drawer |
 | `/tokens` | 字号 / 间距 / 颜色入口 / manifest |
-| `/components` | 占位页 |
-| `/motion` | 占位页 |
+| `/components` | 组件总览（`DocsShell` 组件 section） |
+| `/components/:slug` | 组件详情（`DocsShell` 三栏，右栏为本页锚点 / token / 键盘） |
+| `/motion` | 占位页（不套 `DocsShell`） |
 | 其他 | 404 |
 
 `wrangler.toml` 的 `[assets] not_found_handling = "single-page-application"` 负责静态资源回退，直接访问 `/colors`、`/icons` 等路径由 `index.html` 接手。
 
 ### 4.2 顶部导航
 
-v1 只有一条全局顶部导航，不使用跨页面侧栏。工作台内部的左侧 token 面板是任务面板，不是站点导航。
+v1 是“全局顶部导航 + 文档页左侧栏”。首页、Colors 工作台与 Motion 不套侧栏；Colors / Icons / Tokens / Components 使用 `DocsShell`，组件详情多一列右侧信息栏。工作台内部的左侧 token 面板是任务面板，不是站点导航。
 
 - 桌面：sticky header 高 `4rem`（根字号 14px 下约 56px，加 1px 下边线）；header 内层与主内容都满宽（`width: 100%`），不设页宽上限，左右 padding 为 `--mk-page-pad`。
-- 左侧品牌；中间主导航：总览、Colors、Icons、Components、Motion、Tokens；右侧 GitHub、三态主题（系统 / 亮 / 暗）。
-- 导航项是文字 tab，选中态用 2px `--mk-accent` 下边线，不做整块填充；Colors 在 `/colors` 与 `/colors/editor` 都保持选中。
-- 桌面不显示汉堡；`<= 62rem`（992px）隐藏主导航和 GitHub 入口，只保留品牌、主题、汉堡。移动导航是全屏原生 `<dialog>`，底部提供 GitHub、主题和版本号。
+- 左侧品牌；品牌右侧是“搜索文档...”按钮（显示 `/` 快捷键），可点击、按 `/` 或 `Cmd/Ctrl + K` 打开原生 `<dialog>` 搜索面板；中间主导航：总览、设计、组件、Motion；右侧版本号、GitHub、三态主题（系统 / 亮 / 暗）。
+- `设计` 覆盖 `/colors`、`/colors/editor`、`/icons`、`/tokens`；`组件` 覆盖 `/components` 与 `/components/:slug`。导航项是文字 tab，选中态用 2px `--mk-accent` 下边线与强调色文字，不做整块填充。
+- Colors / Icons / Tokens / Components 使用 `DocsShell` 左侧栏：设计页为“设计 + 全局样式（Colors / Icons / Tokens）+ 工具（Colors 工作台）”，组件页为“组件 + 总览 + 5 个分类”；分类可折叠，当前项用浅强调色 pill 与 `aria-current="page"`。
+- 桌面不显示汉堡；`<= 62rem`（992px）隐藏主导航和 GitHub 入口，保留品牌、搜索、主题、汉堡。移动导航是全屏原生 `<dialog>`，底部提供 GitHub、主题和版本号；文档页左侧栏同时收进“当前页 / 当前组件”触发的原生 `<dialog>` 抽屉。
 - 不再有面包屑；每个页面由 `PageHeader` 自己说明当前路由。主题 key 为 `meark-design-site-theme`，`index.html` 在 React 前写入 `data-theme`，避免闪白。
 - 断点：
   - `> 62rem`（992px）：显示桌面顶部导航。
@@ -412,12 +414,12 @@ ZIP 用自写 store-only writer（`lib/zip.ts`），不依赖 JSZip；下载用 
 |---|---|---|
 | 内容校验 | `node scripts/design-content.mjs --check` | 通过：78 颜色 + 42 图标 |
 | 类型 | `yarn workspace @meark/design-app typecheck` | 通过（app + worker 两份 tsconfig） |
-| 构建 | `yarn workspace @meark/design-app build` | 通过；45 modules，构建产物正常 |
+| 构建 | `yarn build:design` | 通过；63 modules，CSS 74.29 kB，JS 435.14 kB |
 | 设计检查 | `node scripts/design-check.mjs` | 30 项红 0 |
 | 规则检查 | `node scripts/design-rules-check.mjs` | 43 项红 0、黄 0；design R-01 13 种字号声明（12 个字号 token + 1 个 clamp 组合）全部 token 化 |
-| 顶部导航 | 桌面 / 992px / 390px | 桌面 6 项主导航与 active 下划线；桌面无汉堡；992px 以下切全屏抽屉 |
+| 顶部导航 | 桌面 / 992px / 390px | 桌面 4 项主导航、搜索与 active 下划线；桌面无汉堡；992px 以下切全屏抽屉 |
 | 浏览器 smoke | `/`、`/colors`、`/icons`、`/colors/editor`、`/tokens` | 无 console/page error |
-| 移动端 | 390px 全部 8 条路由 | 无页面横向溢出；Colors 色阶改为容器内横向滚动；汉堡 / 移动导航可用 |
+| 移动端 | 390px 全部路由 | 无页面横向溢出；Colors 色阶改为容器内横向滚动；汉堡 / 移动导航、文档抽屉、搜索图标可用 |
 | Drawer | 打开 → Esc / backdrop → 焦点；下载 SVG | 打开、两种关闭方式、焦点回 `.bl-icon-card`；下载 `home.svg` 成功 |
 | 对比度锁 | accent 改成 `#08080a` | 保存、导出 JSON、代码复制/下载、四类导出全部禁用；撤销恢复 |
 | 预设 | 新建 / 重命名 / 删除 / 切换 | CRUD 与切换均成功；未保存切换会确认 |

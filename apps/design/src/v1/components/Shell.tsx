@@ -1,27 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, routeFromPath, usePathname, type Route } from "../router";
 import { Icon } from "./Icon";
+import { SearchDialog } from "./SearchDialog";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface NavItem {
-  route: Exclude<Route, "not-found" | "colors-editor">;
+  routes: Route[];
   href: string;
   label: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { route: "home", href: "/", label: "总览" },
-  { route: "colors", href: "/colors", label: "Colors" },
-  { route: "icons", href: "/icons", label: "Icons" },
-  { route: "components", href: "/components", label: "Components" },
-  { route: "motion", href: "/motion", label: "Motion" },
-  { route: "tokens", href: "/tokens", label: "Tokens" },
+  { routes: ["home"], href: "/", label: "总览" },
+  { routes: ["colors", "colors-editor", "icons", "tokens"], href: "/colors", label: "设计" },
+  { routes: ["components", "component-detail"], href: "/components", label: "组件" },
+  { routes: ["motion"], href: "/motion", label: "Motion" },
 ];
 
 function isActive(item: NavItem, route: Route): boolean {
-  if (item.route === "colors") return route === "colors" || route === "colors-editor";
-  if (item.route === "components") return route === "components" || route === "component-detail";
-  return item.route === route;
+  return item.routes.includes(route);
 }
 
 function NavList({ route, onNavigate }: { route: Route; onNavigate?: () => void }) {
@@ -31,7 +28,7 @@ function NavList({ route, onNavigate }: { route: Route; onNavigate?: () => void 
         const active = isActive(item, route);
         return (
           <Link
-            key={item.route}
+            key={item.href}
             to={item.href}
             className={active ? "bl-nav__item is-active" : "bl-nav__item"}
             aria-current={active ? "page" : undefined}
@@ -57,7 +54,8 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const openMobile = () => {
-    dialogRef.current?.showModal();
+    if (!dialogRef.current || dialogRef.current.open) return;
+    dialogRef.current.showModal();
     setMobileOpen(true);
   };
 
@@ -81,8 +79,10 @@ export function Shell({ children }: { children: ReactNode }) {
               <small>DESIGN</small>
             </span>
           </Link>
+          <SearchDialog />
           <NavList route={route} />
           <div className="bl-header__actions">
+            <span className="bl-header__version">v0.3.1</span>
             <a className="bl-header__link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
@@ -133,7 +133,7 @@ export function Shell({ children }: { children: ReactNode }) {
             GitHub <Icon name="arrow-up-right" size={14} />
           </a>
           <ThemeToggle />
-          <p className="bl-mobile-nav__version">MeArk Design v0.3 · 2026</p>
+          <p className="bl-mobile-nav__version">MeArk Design v0.3.1 · 2026</p>
         </div>
       </dialog>
     </div>

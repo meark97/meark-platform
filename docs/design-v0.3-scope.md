@@ -1,8 +1,8 @@
 # MeArk Design v0.3 范围与验收（Components v0.1）
 
-> 状态：v0.3.0 已发布 `design.meark.cn`；v0.3.1 组件文档壳已实现，待发布 · 最后核对 2026-12-06
+> 状态：v0.3.0 已发布 `design.meark.cn`；v0.3.1 全站文档导航与组件文档壳已实现，待发布 · 最后核对 2026-12-06
 >
-> 本文定义 v0.3 做什么、不做什么、按什么标准验收。v0.3.1 只改组件区的信息架构，不新增组件。实现细节与复刻步骤见 [design-v0.3-implementation](design-v0.3-implementation.md)。
+> 本文定义 v0.3 做什么、不做什么、按什么标准验收。v0.3.1 改全站文档导航与组件区的信息架构，不新增组件。实现细节与复刻步骤见 [design-v0.3-implementation](design-v0.3-implementation.md)。
 
 ## 1. 这一版解决什么
 
@@ -33,19 +33,35 @@ v0.3 的目标不是把组件数量堆到 30 个，而是先跑通一条可重�
 
 Checkbox 与 Radio 合并为一个条目，保持 8 个组件的范围。两者共享视觉规则，但在文档里分别说明多选与互斥语义。
 
-### 2.2 组件文档壳（v0.3.1）
+### 2.2 全站文档导航（v0.3.1）
 
-`/components` 与 `/components/:slug` 不再分成“目录页 + 独立详情页”，而是同一个文档壳的两个视图：
+这一版把参考 Ant Design 文档站的信息架构落到设计站，而不是只改组件页：
 
-- 左侧栏：固定“组件目录”标题与组件总数；“总览”入口；按 Actions / Forms / Overlays / Navigation / Feedback 分组的 8 个组件。当前项使用 `aria-current="page"` 与左侧强调线。
+- **顶部一级导航**：总览 / 设计 / 组件 / Motion。`设计` 覆盖 Colors、Icons、Tokens 与 Colors 工作台，`组件` 覆盖组件总览与 8 个详情。Motion 当前仍是占位页，保留一级入口；Ant Design 把动效拆到独立的 Ant Motion 站点，MeArk 后续可同样拆出，当前不假装已有完整规范。
+- **顶部搜索**：品牌右侧是“搜索文档...”触发按钮，显示 `/` 快捷键。点击、按 `/`（不在输入框内）或 `Cmd/Ctrl + K` 打开原生 `<dialog>` 搜索面板。
+- **设计侧栏**：Colors / Icons / Tokens 共用 `DocsShell` 的两栏布局。侧栏头部显示“设计 v0.3.1”；`全局样式` 折叠组下是 Colors、Icons、Tokens；`工具` 折叠组下是 Colors 工作台。当前页使用 `aria-current="page"` 与浅强调色 pill。
+- **组件侧栏**：`/components` 与 `/components/:slug` 共用三栏布局。侧栏头部显示“组件”和组件总数；`总览` 入口在分组之上；5 个分类是可折叠父组，组内是 8 个组件，组件项显示英文名与中文名。
+- **详情右栏**：只在组件详情出现，承载本页锚点、依赖 token、键盘与相关组件。
+- **不套壳的页面**：`/`、`/colors/editor`、`/motion` 保持单页布局；工作台与首页不被文档侧栏挤压。
+- **移动端**：左侧栏收进原生 `<dialog>` 抽屉，由“当前页 / 当前组件 · 中文名”触发条打开；搜索保留为头部图标入口。点击导航、Esc、点击遮罩都会关闭抽屉，Esc 后焦点回到触发按钮。
+- **宽度规则**：全站不设页宽上限；`>75rem` 组件详情为三栏，`62–75rem` 右栏移到内容下方，`<62rem` 左树收进抽屉；设计页在 `>62rem` 为“侧栏 + 内容”两栏，`<62rem` 同样使用抽屉。
+
+搜索面板的索引来自两份数据，不手写重复清单：
+
+- 页面：首页、Colors、Colors 工作台、Icons、Tokens、Components、Motion。
+- 组件：`COMPONENT_LIBRARY` 的 8 个组件，标题、分类、摘要、tags 与 slug 都参与匹配。
+- 结果先按标题精确匹配、标题前缀、标题包含、meta、keywords 排序，再保持原顺序；输入 `dialog` 时 Dialog 组件排在第一位。
+
+### 2.3 组件文档壳（v0.3.1）
+
+组件区是 `DocsShell` 的一个 section，仍然是三栏：
+
+- 左侧栏：`组件` 标题与总数；`总览` 入口；按 Actions / Forms / Overlays / Navigation / Feedback 分组的 8 个组件。
 - 中间列：`/components` 渲染总览（搜索、分类筛选、状态筛选、空结果、8 张组件卡）；`/components/:slug` 渲染详情内容。
 - 右侧栏：只在详情视图出现，承载本页锚点、依赖 token、键盘与相关组件。
-- 移动端：左侧栏收进原生 `<dialog>` 抽屉，由顶部“当前组件 · 中文名”触发条打开；点击导航、Esc、点击遮罩都会关闭，Esc 后焦点回到触发按钮。
 - 非法 slug 仍直接渲染 404，不进入文档壳。
 
-宽度规则：全站不设页宽上限，`header` 与主内容满宽；`>75rem` 为左树 / 内容 / 右栏三列；`62–75rem` 右栏移到内容下方；`<62rem` 隐藏左树，启用抽屉。
-
-### 2.3 组件详情内容模板
+### 2.4 组件详情内容模板
 
 详情页在壳的中间列固定以下顺序，新增组件不改变骨架：
 
@@ -60,7 +76,7 @@ Checkbox 与 Radio 合并为一个条目，保持 8 个组件的范围。两者�
 9. 右侧栏由壳提供：本页锚点、依赖 token、键盘、相关组件。
 10. 上一个 / 下一个组件。
 
-### 2.4 数据与校验
+### 2.5 数据与校验
 
 - 内容源：`apps/design/content/components.json`。
 - 生成物：`apps/design/src/v1/generated/manifest.json`、`apps/design/docs/generated-catalog.md`。
@@ -69,7 +85,7 @@ Checkbox 与 Radio 合并为一个条目，保持 8 个组件的范围。两者�
 
 ## 3. 明确不做
 
-- 不做 Motion 规范和演示；Motion 仍保留占位页，建议 v0.4。
+- 不做 Motion 规范和演示；Motion 仍保留占位页，建议后续拆成独立站点或独立子域，不在这一版造完整动效规范。
 - 不做 30+ 组件，不追求数量。
 - 不发 npm 包，不提供安装命令；代码以 React + CSS 片段交付。
 - 不做后台 CMS 编辑组件；组件内容仍走仓库 JSON + TSX。
@@ -104,21 +120,31 @@ Checkbox 与 Radio 合并为一个条目，保持 8 个组件的范围。两者�
 | C-21 | 构建 | `yarn build:design` | typecheck + Vite build 通过 |
 | C-22 | 控制台 | 浏览器打开目录与详情 | 无 console error |
 | C-23 | 视觉 | `yarn visual:check` | 16 张基线全部在阈值内 |
-| C-24 | 文案 | 全站搜索 v0.2 版本号 | 设计站对外版本统一为 v0.3 |
-| C-25 | 侧栏树 | 桌面打开 `/components` 与任一详情 | 侧栏含“总览”和 5 个分类下的 8 个组件 |
-| C-26 | 当前项 | 在 `/components/:slug` 看侧栏 | 对应组件带 `aria-current="page"` 与强调线 |
+| C-24 | 文案 | 全站搜索旧版本号 | 设计站对外版本统一为 v0.3.1 |
+| C-25 | 组件侧栏 | 桌面打开 `/components` 与任一详情 | 侧栏含“总览”和 5 个分类下的 8 个组件 |
+| C-26 | 当前项 | 在 `/components/:slug` 看侧栏 | 对应组件带 `aria-current="page"` 与强调 pill |
 | C-27 | 移动抽屉 | 390 打开详情，点触发条 | 抽屉显示总览与 8 个组件；点击组件后导航并关闭 |
 | C-28 | 抽屉焦点 | 抽屉内按 Esc | 抽屉关闭，焦点回到触发按钮 |
+| C-29 | 一级导航 | 桌面看 `/colors`、`/icons`、`/tokens` | 顶部只有总览 / 设计 / 组件 / Motion，`设计` 保持 active |
+| C-30 | 设计侧栏 | 桌面打开 `/colors`、`/icons`、`/tokens` | 侧栏含“设计”、`全局样式` 组（Colors / Icons / Tokens）与 `工具` 组（Colors 工作台）；当前页高亮 |
+| C-31 | 侧栏折叠 | 点击 `全局样式` 父组 | `aria-expanded` 切到 false，列表真正隐藏；再次点击恢复 |
+| C-32 | 搜索打开 | 按 `/` 或 `Cmd/Ctrl + K` | 搜索 dialog 打开，输入框获得焦点；输入框内按 `/` 不重复打开 |
+| C-33 | 搜索排序 | 输入 `dialog` | Dialog 组件排在 Components 页之前；Enter 打开 `/components/dialog` |
+| C-34 | 搜索结果 | 点击 Colors 结果 | dialog 关闭并导航到 `/colors` |
+| C-35 | 移动文档导航 | 390 打开 `/colors`、`/components/button` | 头部搜索为图标；触发条显示当前页或当前组件；抽屉可开关，Esc 焦点返回 |
+| C-36 | 全宽与断点 | 1440 / 1200 / 992 / 390 | 无横向溢出；组件详情按三栏 → 右栏下移 → 抽屉切换 |
 
 ## 5. 完成定义
 
 同时满足以下条件才算 v0.3.1 完成：
 
 - `/components` 是文档壳内的总览，不再是独立目录页。
+- Colors / Icons / Tokens 与 Components 共用同一套 `DocsShell` 文档导航；顶部一级导航收为总览 / 设计 / 组件 / Motion。
+- 顶部搜索可用，支持 `/`、`Cmd/Ctrl + K`、键盘上下与 Enter。
 - 8 个组件都有真实内容、真实预览、可复制代码，并能在左侧树中直接切换。
 - 每个组件都能用键盘完成主要操作，焦点可见。
 - Dialog 与 Tabs 有基本焦点管理。
 - 亮/暗主题、1440 / 390 宽度正常。
 - `design:content:check`、`design:check`、`design:rules`、`build:design`、`visual:check` 全绿。
-- 文档记录了数据 schema、三栏文档壳、详情模板、代码片段策略与新增组件步骤。
+- 文档记录了数据 schema、全站文档导航、三栏组件壳、详情模板、搜索索引、代码片段策略与新增组件步骤。
 - Git 提交与 `meark-design-v0.3.1` tag 完成（发布阶段）。
