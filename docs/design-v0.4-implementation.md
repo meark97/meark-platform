@@ -1,6 +1,6 @@
 # MeArk Design v0.4 实现与复刻手册（Motion v0.1）
 
-> 状态：已实现，待 v0.4.0 发布 · 最后核对 2026-12-07
+> 状态：已发布 `design.meark.cn` · 最后核对 2026-12-07
 >
 > 本文记录 v0.4.0 的实际代码、交互状态、CSS 结构、验收证据与复刻步骤。范围与验收口径见 [design-v0.4-scope](design-v0.4-scope.md)。代码优先于本文；发现不一致时先核对 `apps/design/src/v1/pages/MotionPage.tsx`、`data/motion.ts` 与 `motion.css`。
 
@@ -327,10 +327,11 @@ CSS：
 
 补充实测：
 
-- 生产 preview 9 条路由（`/`、`/colors`、`/colors/editor`、`/icons`、`/tokens`、`/components`、`/components/button`、`/motion`、未知路由）均返回 200；404 页面正常渲染。
+- 线上 9 条路由（`/`、`/colors`、`/colors/editor`、`/icons`、`/tokens`、`/components`、`/components/button`、`/motion`、未知路由）均返回 200；404 页面正常渲染。
 - 首页第一张卡 `href="/motion"`，点击后路径 `/motion`、导航 active、h1 `Motion`。
 - 搜索输入 `motion` 第一项为 Motion，meta 为“动效 token、反馈与进出场”；Enter / 点击进入 `/motion` 并关闭搜索。
 - 对话框遮罩点击关闭、焦点返回；系统 reduce 下打开仍为最终可见状态。
+- 线上 `https://design.meark.cn/motion` 1440 / 390 截图通过；9 条前端路由 200；console / page error 0。
 - 构建：66 modules，CSS `88.98 kB`，JS `450.07 kB`（v0.4.0 最终本地构建）。
 
 ## 9. 复刻步骤
@@ -366,3 +367,14 @@ v0.4.0 本地结果：
 3. 系统 reduce 下开关禁用，只提供状态说明，不能在页面内强制恢复动画；这与“系统偏好优先”一致。
 4. 顺序出现的 60ms 间隔写在 CSS，不在 UI 暴露为可调参数；v0.4 不造动效编辑器。
 5. 本次不新增组件，Components 仍是 8 个；Motion 页面不计入组件目录。
+
+## 12. 发布记录（2026-12-07）
+
+- 线上：`https://design.meark.cn`
+- Worker：`meark-design`
+- 当前版本：`bd85ee38-f4b1-4edf-98f1-c8bb4f719127`
+- 上一可回滚版本：`54f298ac-d88a-4fa8-b837-ddef65decd48`（v0.3.1）
+- 部署命令：`yarn deploy:design`（构建 + `wrangler deploy`）；本次上传 3 个新静态资产。
+- 生产验证：smoke 7 项通过；`design:check:seo` 34 项红 0；Playwright 9 条路由 200、Motion 交互、reduced-motion、dialog 焦点与 console 0。
+- 视觉基线：`yarn visual:update` 后 16 张 0.00%；design 4 张因首页 v0.4.0 更新卡变化；wiki 375 两张一并刷新，抽查无版式差异；其余 10 张未变。
+- Tag：`meark-design-v0.4.0`（annotated，随发布记录提交）。

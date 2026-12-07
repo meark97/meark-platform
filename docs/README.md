@@ -44,7 +44,7 @@
 | [design-v0.2-implementation.md](design-v0.2-implementation.md) | 已执行 | 前端 / 运维 | v0.2 的 Worker、301、API 410、D1 迁移、发布顺序与执行结果 | 2026-12-06 |
 | [design-v0.3-scope.md](design-v0.3-scope.md) | 规范 | 前端 / 设计 | v0.3 的 8 个组件、全站文档导航、右对齐导航、主题下拉、AntD 式首页、三栏组件壳、40 条验收与完成定义 | 2026-12-06 |
 | [design-v0.3-implementation.md](design-v0.3-implementation.md) | 现状 | 前端 / 设计 | v0.3 的数据 schema、生成器、全站文档导航、右对齐导航、主题下拉、AntD 式首页、三栏组件壳、组件行为、新增组件步骤与验证记录 | 2026-12-06 |
-| [design-v0.4-scope.md](design-v0.4-scope.md) | 已实现 | 前端 / 设计 | v0.4 Motion v0.1 的 token、三类场景、reduced-motion、响应式与 M-01–M-14 验收 | 2026-12-07 |
+| [design-v0.4-scope.md](design-v0.4-scope.md) | 已发布 | 前端 / 设计 | v0.4 Motion v0.1 的 token、三类场景、reduced-motion、响应式与 M-01–M-14 验收 | 2026-12-07 |
 | [design-v0.4-implementation.md](design-v0.4-implementation.md) | 现状 | 前端 / 设计 | Motion 页面的文件地图、状态机、dialog / 顺序动画 / reduced-motion 实现、复刻步骤与验证记录 | 2026-12-07 |
 | [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
 | [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |

@@ -1,6 +1,6 @@
 # MeArk Design v0.4 范围与验收（Motion v0.1）
 
-> 状态：已实现，待 v0.4.0 发布 · 最后核对 2026-12-07
+> 状态：已发布 `design.meark.cn` · 最后核对 2026-12-07
 >
 > 本文定义 v0.4 做什么、不做什么、按什么标准验收。v0.4 只做 Motion v0.1，不新增组件、不改后端、不把 Motion 拆成独立站点。实现细节与复刻步骤见 [design-v0.4-implementation](design-v0.4-implementation.md)。
 
@@ -94,7 +94,7 @@ v0.4 只补这一层：
 
 ## 5. 实现状态
 
-本地实现已完成，代码与复刻细节见 [design-v0.4-implementation](design-v0.4-implementation.md)。M-01–M-14 已在本地 Playwright 与生产 preview 通过；`typecheck`、`design:rules`（43 项红 0）、`design:check`（30 项红 0）、`build:design` 均通过。尚未部署、未创建 `meark-design-v0.4.0` tag。
+实现已完成并部署 `design.meark.cn`，Worker 版本 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`；代码与复刻细节见 [design-v0.4-implementation](design-v0.4-implementation.md)。M-01–M-14 已在本地 Playwright、生产 preview 与线上通过；`typecheck`、`design:rules`（43 项红 0）、`design:check`（30 项红 0）、`build:design` 均通过；线上 smoke 7 项、SEO 34 项红 0、视觉基线 16 张 0.00%。已创建并推送 `meark-design-v0.4.0` tag。
 
 ## 6. 完成定义
 

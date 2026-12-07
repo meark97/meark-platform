@@ -6,6 +6,8 @@
 
 把 `/motion` 从占位页换成完整动效文档页：沿用三档时长与一条缓动曲线，补上反馈、进入 / 退出、顺序出现三个真实场景，并把系统 `prefers-reduced-motion` 与页面内开关接到同一个最终状态。不新增组件、不改后端、不拆独立站点。
 
+已部署 `design.meark.cn`，Worker 版本 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`；上一可回滚版本为 v0.3.1 的 `54f298ac-d88a-4fa8-b837-ddef65decd48`。
+
 ### Added
 
 - `apps/design/src/v1/data/motion.ts`：`MOTION_DURATIONS`（120 / 200 / 400ms）、`MOTION_EASE`（`cubic-bezier(0.22, 1, 0.36, 1)`）、`MOTION_PATTERNS`（feedback / overlay / sequence）、`MOTION_RULES`、`MOTION_CODE` 与计数；数组使用 `as const satisfies readonly ...`，在 `noUncheckedIndexedAccess` 下保持索引确定。
@@ -26,12 +28,14 @@
 - `typecheck`、`build:design` 通过；66 modules，CSS 88.98 kB，JS 450.07 kB。
 - `design:rules` 43 项红 0 黄 0；`design:check` 30 项红 0（design V-03 字面量 3 处仍在基线内）。
 - 生产 preview 9 条路由 200；首页第一张卡进入 `/motion`、导航 active；搜索 motion 第一项 meta 正确并跳转。
-- Playwright：400ms 档 `animation-duration: 0.4s`；顺序延迟 0.08 / 0.14 / 0.2 / 0.26s；dialog 打开后 `opacity=1`、`transform=none`、焦点关闭按钮；Esc / 遮罩关闭后焦点回触发按钮；系统 reduce 与页面开关均直接显示最终态；1440 / 1024 / 768 / 390 / 320 横向溢出 0；console / page error 0。
+- Playwright：400ms 档 `animation-duration: 0.4s`；顺序延迟 0.08 / 0.14 / 0.2 / 0.26s；dialog 打开后 `opacity=1`、`transform=none`、焦点关闭按钮；Tab 在 dialog 内循环；Esc / 遮罩关闭后焦点回触发按钮；系统 reduce 与页面开关均直接显示最终态；1440 / 1024 / 768 / 390 / 320 横向溢出 0；console / page error 0。
+- 线上：9 条前端路由 200；smoke 7 项通过；`design:check:seo` 34 项红 0；视觉基线 16 张 0.00%。
 
 ### Docs
 
 - 新增 `docs/design-v0.4-scope.md`（M-01–M-14）与 `docs/design-v0.4-implementation.md`（文件地图、状态机、dialog / 顺序动画 / reduced-motion、复刻与验收）。
 - 同步 `README.md`、`AI_CONTEXT.md`、`docs/README.md`；v0.3.1 的发布记录保持为历史，不改写。
+- 已创建并推送 annotated tag `meark-design-v0.4.0`。
 
 ## 2026-12-06 — MeArk Design v0.3.1（全站文档导航 + AntD 式导航 / 主题 / 首页）
 

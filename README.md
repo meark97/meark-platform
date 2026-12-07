@@ -176,8 +176,8 @@ scripts/      design-check、design-rules-check、visual-snapshot、git hooks
 
 ## 现状与限制
 
-- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件；v0.3.1 再把全站导航收为顶部一级栏目 + 搜索 + 左侧文档导航，导航右对齐、主题控制改为下拉、首页改为 AntD 式，组件目录与详情共用三栏文档壳；v0.3.1 已部署到线上；v0.4.0 把 Motion 从占位页改为可交互文档页，本地已验收，待发布。
-- **待发布**：`wiki.meark.cn` 线上仍是 2026-11-22 构建（旧 `/knowledge/<category>/<slug>` 路由、无 `x-meark-request-id`）；本地 `main` 的 wiki 重构尚未部署。设计站 v0.4.0 已完成本地构建与验收，待部署；其余站点与本地构建一致。
+- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件；v0.3.1 再把全站导航收为顶部一级栏目 + 搜索 + 左侧文档导航，导航右对齐、主题控制改为下拉、首页改为 AntD 式，组件目录与详情共用三栏文档壳；v0.3.1 已部署到线上；v0.4.0 把 Motion 从占位页改为可交互文档页，已于 2026-12-07 部署。
+- **待发布**：`wiki.meark.cn` 线上仍是 2026-11-22 构建（旧 `/knowledge/<category>/<slug>` 路由、无 `x-meark-request-id`）；本地 `main` 的 wiki 重构尚未部署。其余站点与本地构建一致。
 - **媒体**：KV 单值上限 25 MB，应用层限制 10 MB；大图/视频需要压缩，日后可切 R2（代码已兼容）。
 - **媒体域名**：目前由 admin Worker 的 `/media/*` 直出；独立 `media.meark.cn` 尚未挂。
 - **缓存**：文章与公开 API 5 分钟 TTL，无主动失效；设计站重部署后由静态层生效；旧域名 301 可能被浏览器缓存 1 小时。
