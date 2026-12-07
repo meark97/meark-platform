@@ -50,6 +50,7 @@
 | [design-v0.5-implementation.md](design-v0.5-implementation.md) | 已发布 | 前端 / 设计 | 四个新组件的数据、状态机、CSS、可复制代码、响应式修正、复刻步骤与本地验收记录 | 2026-12-07 |
 | [design-v0.5.1-fixes.md](design-v0.5.1-fixes.md) | 已发布 | 前端 / 设计 | v0.5.0 线上发现的 Switch 白点偏移与 Dropdown 菜单位置错误的根因、修复、几何验收与发布记录 | 2026-12-07 |
 | [design-v0.5.2-qa.md](design-v0.5.2-qa.md) | 已发布 | 前端 / 设计 | v0.5.2 的 UI 几何 / 动效门禁、组件级视觉基线、窄屏 Tooltip 修复与验证边界 | 2026-12-07 |
+| [design-v0.6-components.md](design-v0.6-components.md) | 已发布 | 前端 / 设计 | v0.6 Components v0.3 的 Badge / Avatar / Alert / Progress、16 组件统计、窄屏 API 表与 600 项 UI / 54 张基线验收 | 2026-12-07 |
 | [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
 | [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |
 | [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-12-06 |

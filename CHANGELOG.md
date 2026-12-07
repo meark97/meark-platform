@@ -2,6 +2,48 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-07 — MeArk Design v0.6.0（Components v0.3）
+
+把组件库从 12 个扩到 16 个，新增 Badge、Avatar、Alert、Progress，补上数据展示与反馈层的常用原语。版本升到 `0.6.0`，首页更新卡改为 Components v0.3；同时修复窄屏组件 API 表的断字与横向裁切。
+
+### Added
+
+- `apps/design/content/components.json`：新增 `badge`、`avatar`、`alert`、`progress`，`since: "0.6.0"`；组件统计变为 16 个组件、6 个分类、53 个状态、40 个唯一依赖 token。
+- `apps/design/src/v1/components/showcase/`：四个组件的实时预览；Badge 的 dot-only 使用 `role="img"` 与 `aria-label`，Avatar 图片失败回退首字母，Alert 关闭后焦点回到恢复按钮，Progress 用原生 `<progress>` 并在完成时用 `role="status"` 文本播报。
+- `apps/design/src/v1/components.css`：Badge / Avatar / Alert / Progress 样式；Alert 使用 2px 语义色左边框且无静止阴影，Progress 不对宽度做过渡。
+- `apps/design/src/v1/data/component-code.ts`：四组 React + CSS 可复制代码。
+- `apps/design/public/avatar-demo.svg`：头像示例图片，避免 demo 源码出现色值字面量。
+- `scripts/design-ui-check.mjs`：新增 Badge、Alert、Progress 的交互与无障碍断言；`yarn design:ui:check` 从 444 项扩到 600 项。
+- `docs/ui-baseline/components/`：从 42 张扩到 54 张，覆盖 16 个组件 × 3 档视口，Dropdown / Tooltip 各加打开态。
+- `docs/design-v0.6-components.md`：范围、组件合同、文件地图、验收与复刻步骤。
+
+### Changed
+
+- `scripts/design-content.mjs`：允许分类加入 `Data Display`。
+- 图标 `alert` 改名为 `warning-triangle`，解决与组件 slug 的全局名称冲突；图标总数仍为 42。
+- 组件详情页 API 表在 30rem 以下改为按行堆叠，表头视觉隐藏但保留读屏语义；属性 / 类型 / 默认三列禁止单词中间断行。
+- 站点版本同步 `0.6.0`：`apps/design/package.json`、桌面 header、移动抽屉、DocsShell、Motion 页头、首页 footer；首页第一张卡改为 Components v0.3。
+
+### Verified
+
+- `yarn typecheck` 通过；`yarn design:content:check`：78 个颜色 token、42 个图标、16 个组件。
+- `yarn build:design`：74 modules；CSS 100.27 kB（gzip 14.96 kB）；JS 504.40 kB（gzip 140.55 kB）；仍有 500 kB chunk 警告。
+- `yarn design:qa`：43 项规则 + 30 项设计检查 + 600 项 UI 合同 + 54 张组件基线全部通过。
+- 线上 `design.meark.cn`：600 项 UI 合同通过；54 张组件基线一致；1440 / 390 / 320 无 console / pageerror 与页面横向溢出。
+- `yarn smoke`：7 项 PASS；`yarn design:check:seo`：34 项红 0；`yarn visual:check`：16 张通过（design 4 张按 v0.6 首页更新重写）。
+
+### Known limits
+
+- JS 单 chunk 504.40 kB，超过 Vite 500 kB 警告线，本版未做代码分割。
+- Progress 主要覆盖 WebKit 外观，其余浏览器回退原生进度条。
+- Alert 不提供堆叠、自动超时或全局通知队列；Avatar 不提供上传与裁剪。
+
+### Release
+
+- 功能提交：`471e5d2`；窄屏修正：`b7234ae`。
+- Worker：`86e24fa4-7720-4cd0-a4ee-41e38039857e`；上一可回滚 `2282123a-2fd3-4fc8-915e-82688f77203f`（v0.5.2）。
+- Tag：`meark-design-v0.6.0`，annotated。
+
 ## 2026-12-07 — MeArk Design v0.5.2（UI 门禁 / Tooltip 修复）
 
 补上能自动检查 UI 事实的验收层：组件几何、动效合同、全组件页面审计与组件级视觉基线；同时修复门禁在 390 / 320 宽度抓到的 Tooltip 裁切。站点版本升到 `0.5.2`，滚动更新卡仍保留 Components v0.5.0。

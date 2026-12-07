@@ -225,6 +225,7 @@ scripts/             design-check / visual-snapshot / git hooks
 | P11 | MeArk Design v0.5：Components v0.2，新增 Switch / Slider / Dropdown / Pagination，扩到 12 个组件 | 完成（2026-12-07） |
 | P12 | MeArk Design v0.5.1：修复 Switch 白点偏移与 Dropdown 菜单定位 | 完成（2026-12-07） |
 | P13 | MeArk Design v0.5.2：UI 几何 / 动效门禁与窄屏 Tooltip 修复 | 完成（2026-12-07） |
+| P14 | MeArk Design v0.6：Components v0.3，新增 Badge / Avatar / Alert / Progress，扩到 16 个组件 | 完成（2026-12-07） |
 
 ## 9. 已知偏差
 

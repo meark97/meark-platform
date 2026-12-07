@@ -40,7 +40,7 @@
 |---|---|---|---|
 | `apps/web` | `meark.cn`、`www.meark.cn` | Astro 7 SSR | 个人主页：首屏、作品联系表、宣言、关于、联系 |
 | `apps/wiki` | `wiki.meark.cn` | Astro 7 SSR | 数字花园：首页、文章 `/posts/[slug]/`、归档 `/knowledge`、RSS、404 |
-| `apps/design` | `design.meark.cn` | React 19 SPA（静态） | MeArk Design 设计语言库：Colors / Icons / Tokens / Components（12 个基础组件 + 右对齐全站导航 + 顶部搜索 + 主题下拉 + 三栏组件壳，v0.5.0）；AntD 式首页；Motion v0.1（动效 token + 反馈 / 进出场 / 顺序出现）；旧 `blocks.meark.cn` 301 |
+| `apps/design` | `design.meark.cn` | React 19 SPA（静态） | MeArk Design 设计语言库：Colors / Icons / Tokens / Components（16 个基础组件 + 右对齐全站导航 + 顶部搜索 + 主题下拉 + 三栏组件壳，v0.6.0）；AntD 式首页；Motion v0.1（动效 token + 反馈 / 进出场 / 顺序出现）；旧 `blocks.meark.cn` 301 |
 | `apps/admin` | `admin.meark.cn` | React 19 SPA + Worker API | 文章、媒体、资料、设置、审计；**唯一写入口** |
 | `apps/api` | `api.meark.cn` | Cloudflare Worker | 公开只读 API：文章、分类、主站公开资料 |
 | `apps/lab` | `lab.meark.cn` | Astro 7 SSR | 实验场占位；不绑 D1，不参与站群渲染 |
@@ -133,7 +133,7 @@
 
 - **web**：纯色块 + 大字号 + 截图联系表；12 列、左右 24px、gutter 24px、页宽上限 1440px；无圆角、无玻璃、无装饰渐变；宣言 132 / 页脚 180 为图形字档。
 - **wiki**：深色阅读空间；`#0a0a0c` 底、`#f0f0f2` 字、发丝线、大留白；首页居中 Hero + 圆角搜索 + 最新笔记列表（最多 6 条），无目录表 / About / 页脚；文章页无全局 header/footer，三栏 280 / 680 / 240（左文章索引 / 中正文 / 右 TOC），移动端用「← 首页 + 文章索引」折叠；文章间一键直达 + 原生 200ms 纯淡入淡出跨页转场。
-- **design**：近黑工作台 + 单一强调色；AntD 式首页（居中 Hero、3 张更新卡、资产行、主题色块、footer）；顶部四项导航（总览 / 设计 / 组件 / Motion）右对齐，搜索在导航左侧；主题控制是单按钮下拉（系统 / 浅色 / 暗黑 / 编辑器），移动端原生 `<dialog>` 全屏菜单。Colors / Icons / Tokens 与 Components 共用 `DocsShell` 左侧分组导航（设计为两栏，组件详情为三栏，移动端抽屉），搜索支持 `/` 与 `Cmd/Ctrl + K`。Components 为 12 个基础组件（v0.5.0 已上线；v0.5.1 修复 Switch / Dropdown 视觉问题；v0.5.2 增加几何 / 动效门禁并修复窄屏 Tooltip 裁切，已上线（Worker `2282123a-2fd3-4fc8-915e-82688f77203f`）），Motion v0.1 为可交互文档页；旧 `blocks.meark.cn` 301。
+- **design**：近黑工作台 + 单一强调色；AntD 式首页（居中 Hero、3 张更新卡、资产行、主题色块、footer）；顶部四项导航（总览 / 设计 / 组件 / Motion）右对齐，搜索在导航左侧；主题控制是单按钮下拉（系统 / 浅色 / 暗黑 / 编辑器），移动端原生 `<dialog>` 全屏菜单。Colors / Icons / Tokens 与 Components 共用 `DocsShell` 左侧分组导航（设计为两栏，组件详情为三栏，移动端抽屉），搜索支持 `/` 与 `Cmd/Ctrl + K`。Components 为 16 个基础组件（v0.6.0 已上线；新增 Badge / Avatar / Alert / Progress，保留 v0.5.x 的几何 / 动效门禁与窄屏修复（Worker `86e24fa4-7720-4cd0-a4ee-41e38039857e`）），Motion v0.1 为可交互文档页；旧 `blocks.meark.cn` 301。
 - **admin**：控制台；232px 侧栏、52px 顶栏、表格密集、无营销 hero。
 - **lab**：沿用同一份暗色 tokens 的临时占位；无图、无渐变、无卡片墙、无 JS；字号大但信息少，等实验项目落地后再补合同与视觉基线。
 
@@ -150,7 +150,7 @@ yarn db:seed:local  # 可选
 ```
 
 - 端口：admin 5174 / admin-api 8787；公开 api 8791；lab 4324；web 4321；wiki 4321（冲突时 `-- --port 4323`）；design 5180 / api 8790。
-- 质量闸门：`yarn typecheck:all`、`yarn build:{admin,web,wiki,design,api,lab}`、`yarn design:check`（30 项）、`yarn design:rules`（43 项，六端 + 共享组件）、`yarn design:ui:check`（组件几何 / 12 页审计 / 动效合同）、`yarn design:visual:components:check`（42 张组件级基线）、`yarn design:check:seo`、`yarn visual:check`（4 站 × 2 断点 × 2 主题 = 16 张，含 design）。
+- 质量闸门：`yarn typecheck:all`、`yarn build:{admin,web,wiki,design,api,lab}`、`yarn design:check`（30 项）、`yarn design:rules`（43 项，六端 + 共享组件）、`yarn design:ui:check`（组件几何 / 16 页审计 / 动效合同）、`yarn design:visual:components:check`（54 张组件级基线）、`yarn design:check:seo`、`yarn visual:check`（4 站 × 2 断点 × 2 主题 = 16 张，含 design）。
 - Wrangler：全仓统一 4.170.0（各 workspace 声明 `^4.168.0`，Yarn 解析为 4.170.0）。不要用旧路径或旧版判断版本。
 - 部署变量与顺序见 `docs/deployment.md`；本文不复述密钥与个人邮箱。
 
