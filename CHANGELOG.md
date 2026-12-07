@@ -54,7 +54,7 @@
 ### Docs
 
 - 更新 `docs/design-v0.3-scope.md`（C-29–C-40 全站导航、搜索、右对齐、主题下拉与首页验收）、`docs/design-v0.3-implementation.md`（DocsShell、SearchDialog、ThemeToggle、首页、折叠组、断点、文件与验证）、`docs/design-v1-implementation.md`、`README.md`、`AI_CONTEXT.md`、`docs/README.md`、`docs/architecture.md`。
-- 设计站对外版本为 v0.3.1；`design.meark.cn` 已部署，生产 smoke、SEO 检查与 16 张视觉基线均已通过。`meark-design-v0.3.1` tag 尚未创建。
+- 设计站对外版本为 v0.3.1；`design.meark.cn` 已部署，生产 smoke、SEO 检查与 16 张视觉基线均已通过。已创建 `meark-design-v0.3.1` tag。
 
 ## 2026-12-06 — MeArk Design v0.3.0（Components v0.1）
 

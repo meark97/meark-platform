@@ -509,6 +509,7 @@ v0.3.1 部署记录（2026-12-06）：
 - `yarn design:check:seo`：34 项红 0。
 - 生产 Playwright：首页 200、H1 `MeArk Design`、3 张更新卡、主题菜单 4 项；1440 导航 `[1014,213]`、动作 `[1244,148]`；console / page error 0。
 - `yarn visual:update` + `yarn visual:check`：16 张基线 0.00%。
+- Tag：`meark-design-v0.3.1`，随发布记录提交推送。
 
 v0.3.0 部署记录（2026-12-06）：
 
