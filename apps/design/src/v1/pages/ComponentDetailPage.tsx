@@ -176,10 +176,10 @@ function ComponentDetailContent({
               <tbody>
                 {component.api.map((row) => (
                   <tr key={row.name}>
-                    <td><code>{row.name}</code></td>
-                    <td><code>{row.type}</code></td>
-                    <td><code>{row.default}</code></td>
-                    <td>{row.description}</td>
+                    <td data-label="属性"><code>{row.name}</code></td>
+                    <td data-label="类型"><code>{row.type}</code></td>
+                    <td data-label="默认"><code>{row.default}</code></td>
+                    <td data-label="说明">{row.description}</td>
                   </tr>
                 ))}
               </tbody>

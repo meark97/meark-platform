@@ -1155,6 +1155,69 @@
     overflow-wrap: anywhere;
   }
 
+  .bl-api-table td:nth-child(-n + 3) code {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 30rem) {
+    .bl-table-scroll {
+      overflow: visible;
+      border: 0;
+    }
+
+    .bl-api-table {
+      display: block;
+      min-width: 0;
+    }
+
+    .bl-api-table thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .bl-api-table tbody {
+      display: grid;
+      gap: var(--mk-space-2);
+    }
+
+    .bl-api-table tr {
+      display: block;
+      overflow: hidden;
+      border: 1px solid var(--mk-line);
+      border-radius: var(--mk-radius-sm);
+      background: var(--mk-surface);
+    }
+
+    .bl-api-table td {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: var(--mk-space-3);
+      padding: var(--mk-space-2) var(--mk-space-3);
+    }
+
+    .bl-api-table td:last-child {
+      min-width: 0;
+      border-block-end: 0;
+    }
+
+    .bl-api-table td::before {
+      content: attr(data-label);
+      color: var(--mk-text-3);
+      font-family: var(--mk-font-mono);
+      font-size: var(--bl-text-xs);
+      letter-spacing: var(--mk-tracking-label);
+      text-transform: uppercase;
+    }
+
+    .bl-api-table td:nth-child(-n + 3) code {
+      white-space: normal;
+    }
+  }
+
   .bl-api-table td:last-child {
     color: var(--mk-text-2);
     min-width: 14rem;
