@@ -1,6 +1,6 @@
 # MeArk Design v0.5 范围与验收（Components v0.2）
 
-> 状态：已发布 v0.5.0（2026-12-07）· Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`
+> 状态：v0.5.0 已发布（2026-12-07）；v0.5.1 修复已上线 · Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`
 >
 > 本文定义 v0.5 做什么、不做什么、按什么标准验收。v0.5 只做 Components v0.2：Switch / Slider / Dropdown / Pagination，不新增依赖、不改后端、不拆分站点。实现细节与复刻步骤见 [design-v0.5-implementation](design-v0.5-implementation.md)。
 
@@ -110,7 +110,8 @@ v0.5 只补这四种基础交互：
 - `design:rules` 43 项红 0 黄 0；`design:check` 30 项红 0。
 - Playwright 已验证 C-03–C-15、C-18、C-20；四个新组件与总览在 1920 / 1440 / 1024 / 768 / 390 / 320 横向溢出 0，console / page error 0。
 - 线上 smoke 7 项通过；`design:check:seo` 34 项红 0；视觉基线 16 张全部 0.00%；四个详情页线上交互复验通过，console / page error 0。
-- Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`；上一可回滚 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`（v0.4.0）。
+- v0.5.1 修复后当前 Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`；上一可回滚 `f1d01154-efa9-4e31-8f8e-85e8096d8788`（v0.5.0）。
+- v0.5.1 只修 Switch 白点与 Dropdown 定位，构建 CSS 94.67 kB / JS 478.96 kB；smoke 7 项、SEO 34 项、视觉基线 16 张均通过。
 
 ## 6. 完成定义
 

@@ -1,6 +1,6 @@
 # MeArk Design v0.5 实现与复刻手册（Components v0.2）
 
-> 状态：已发布 v0.5.0（2026-12-07）· Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`
+> 状态：v0.5.0 已发布（2026-12-07）；v0.5.1 修复已上线 · Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`
 >
 > 本文记录 v0.5.0 的实际代码、交互状态、CSS 结构、验收证据与复刻步骤；v0.5.1 的两个视觉修复见 [design-v0.5.1-fixes](design-v0.5.1-fixes.md)。范围与验收口径见 [design-v0.5-scope](design-v0.5-scope.md)。代码优先于本文；发现不一致时先核对 `apps/design/content/components.json`、`apps/design/src/v1/components/showcase/*`、`apps/design/src/v1/components.css` 与 `apps/design/src/v1/data/component-code.ts`。
 
@@ -370,3 +370,8 @@ Search: 输入 switch，第一项“Switch · 开关”，meta 为 Forms 与摘�
 - `yarn visual:check`：16 张 0.00%；仅刷新 design 的 4 张首页基线与 `meta.json`。
 - 线上 Playwright：Switch true → false → true；Slider 16 → 20（output / aria 均 `20px`）；Dropdown 3 项、首项聚焦、ArrowDown / End、Esc 回焦、Tab / 外点关闭；Pagination 3 → 4 → 8（下一页禁用）→ 7 → 1（上一页禁用）；四个详情页在 1440 / 390 横向溢出 0；总览 12 卡、390 横向溢出 0；console / page error 0。
 - Tag：`meark-design-v0.5.0`，annotated，指向本次发布提交（tag 推送后以远端为准）。
+
+
+### v0.5.1（2026-12-07）
+
+修复 Switch 白点偏移与 Dropdown 菜单定位；只改样式、可复制代码与版本号，不新增组件或接口。当前 Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`，上一可回滚 `f1d01154-efa9-4e31-8f8e-85e8096d8788`。根因、几何验收与发布证据见 [design-v0.5.1-fixes](design-v0.5.1-fixes.md)。

@@ -1,6 +1,6 @@
 # MeArk Design v0.5.1 修复记录（Switch / Dropdown）
 
-> 状态：实现完成，待发布 `design.meark.cn` · 最后核对 2026-12-07
+> 状态：已发布 v0.5.1（2026-12-07）· Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`
 >
 > 本文只记录 v0.5.0 上线后发现的两个视觉缺陷、根因、修复方式与验收证据。功能范围仍见 [design-v0.5-scope](design-v0.5-scope.md)，整体实现见 [design-v0.5-implementation](design-v0.5-implementation.md)。
 
@@ -99,4 +99,13 @@ Dropdown 修复后：
 
 ## 7. 发布记录
 
-待部署 `design.meark.cn` 后补：Worker 版本、上一可回滚版本、smoke / SEO / 视觉基线结果、提交与 tag。
+已发布 `design.meark.cn`（2026-12-07）：
+
+- 修复提交：`6b54bad` `fix(design): 修正 Switch 滑块偏移与 Dropdown 菜单定位`。
+- Worker：`meark-design`，当前版本 `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`；上一可回滚 `f1d01154-efa9-4e31-8f8e-85e8096d8788`（v0.5.0）。
+- 构建：70 modules；CSS 94.67 kB（gzip 14.18 kB）；JS 478.96 kB（gzip 133.93 kB）；上传 3 个新静态资产。
+- `yarn smoke`：7 项全部 PASS。
+- `yarn design:check:seo`：34 项，红 0。
+- `yarn visual:check`：16 张全部通过；design 1440 仅 38px 差异（0.00%，低于阈值），不重写基线。
+- 线上 Playwright 复验：三档视口 Switch 边距一致；Dropdown 菜单左边缘与触发器差 0；1440 余量 9.8px，390 / 320 余量 51.8px；交互与 console / page error 均通过。
+- Tag：`meark-design-v0.5.1`，annotated，指向本次发布提交（tag 推送后以远端为准）。

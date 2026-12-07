@@ -6,7 +6,7 @@
 
 修复 v0.5.0 上线后发现的两个视觉问题：Switch 开启态白点边距不对称、Dropdown 菜单未附着在触发器下方。只改组件样式与版本号，不新增组件、不改 Worker / D1、不改交互合同。
 
-实现完成，待部署 `design.meark.cn`；发布后补 Worker 版本与回滚版本。
+已部署 `design.meark.cn`，Worker 版本 `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`；上一可回滚版本为 v0.5.0 的 `f1d01154-efa9-4e31-8f8e-85e8096d8788`。
 
 ### Fixed
 
@@ -23,7 +23,10 @@
 
 ### Release
 
-待部署后补 Worker 版本、上一可回滚版本、smoke / SEO / 视觉基线与 tag。
+- 部署 Worker `meark-design`，版本 `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`；上一可回滚 `f1d01154-efa9-4e31-8f8e-85e8096d8788`。
+- `yarn smoke` 7 项通过；`yarn design:check:seo` 34 项红 0；`yarn visual:check` 16 张通过（design 1440 仅 38px 差异，低于阈值，不重写基线）。
+- 线上复验三档视口几何与交互；console / page error 0。
+- 创建并推送 annotated tag `meark-design-v0.5.1`。
 
 ## 2026-12-07 — MeArk Design v0.5.0（Components v0.2）
 
