@@ -224,6 +224,7 @@ scripts/             design-check / visual-snapshot / git hooks
 | P10 | MeArk Design v0.4：Motion v0.1、三档动效 token、三类场景、reduced-motion 与代码区 | 完成（2026-12-07） |
 | P11 | MeArk Design v0.5：Components v0.2，新增 Switch / Slider / Dropdown / Pagination，扩到 12 个组件 | 完成（2026-12-07） |
 | P12 | MeArk Design v0.5.1：修复 Switch 白点偏移与 Dropdown 菜单定位 | 完成（2026-12-07） |
+| P13 | MeArk Design v0.5.2：UI 几何 / 动效门禁与窄屏 Tooltip 修复 | 实现完成，待发布（2026-12-07） |
 
 ## 9. 已知偏差
 

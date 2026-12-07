@@ -9,5 +9,6 @@ dist/
 .astro/
 
 .visual-diff/
+.ui-diff/
 
 .taste-skill/

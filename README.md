@@ -115,7 +115,11 @@ yarn db:seed:local
 | `yarn design:rules` | 7 条设计规则卡点（字号 / 4px 网格 / 渐变 / emoji / 图标 / 假数字 / 品牌色） |
 | `yarn design:rules:update` | 修复后收紧设计规则基线 |
 | `yarn design:rebaseline` | 重设字面量基线（仅确认改动符合预期时） |
-| `yarn visual:update` / `visual:check` | 重写 / 比对 16 张视觉基线 |
+| `yarn visual:update` / `visual:check` | 重写 / 比对 16 张全页视觉基线 |
+| `yarn design:ui:check` | 组件几何、12 个组件页审计与动效合同（默认本地 5181） |
+| `yarn design:visual:components:check` | 比对 42 张组件级视觉基线 |
+| `yarn design:visual:components:update` | 人工确认后重写组件级基线 |
+| `yarn design:qa` | 设计规则 + 合同 + UI 几何 / 动效 + 组件视觉基线 |
 | `yarn hooks:install` | 安装 pre-commit（提交前跑 `design:check` 与 `design:rules`） |
 
 ## 仓库结构
@@ -133,7 +137,7 @@ packages/
   db/         Drizzle schema、SQL 迁移、查询、种子
   content/    Markdown → HTML + 目录 + 阅读时长
 docs/         架构、数据、API、鉴权、部署、设计系统与各端说明
-scripts/      design-check、design-rules-check、visual-snapshot、git hooks
+scripts/      design-check、design-rules-check、design-ui-check、design-component-visual、visual-snapshot、git hooks
 .github/      design-check CI
 ```
 
@@ -142,9 +146,10 @@ scripts/      design-check、design-rules-check、visual-snapshot、git hooks
 1. `yarn typecheck:all` 与六端 `build` 通过。
 2. `yarn design:check` 全绿：contract 字段、值域、字面量 ratchet、组件尺寸、对比度、双主题、SEO 字段、例外额度、组件前缀、性能记账、demo 双主题。
 3. `yarn design:rules` 无新增红项：内容站每站字号 ≤4（`apps/design` 设计语言站例外，字号不设上限但必须 token 化）、4px 间距、无装饰渐变、无 emoji、Lucide 图标（design 自有图标库例外）、无假数字、单一品牌色；存量债见 `docs/design-rules-baseline.json`。
-4. 视觉改动跑 `yarn visual:check`；基线变化必须是预期的。
-5. 提交前钩子（`yarn hooks:install`）会再跑一次 `design:check` 与 `design:rules`。
-6. CI：`.github/workflows/ci.yml` 在 PR 与 push 时跑 `design:check` 与 `design:rules`；线上 SEO 只提示不阻断。
+4. UI / 动效改动跑 `yarn design:ui:check`；组件视觉变化跑 `yarn design:visual:components:check`，更新基线前必须人工确认。两者默认检查本地 preview。
+5. 视觉改动跑 `yarn visual:check`；基线变化必须是预期的。
+6. 提交前钩子（`yarn hooks:install`）会再跑一次 `design:check` 与 `design:rules`。
+7. CI：`.github/workflows/ci.yml` 在 PR 与 push 时跑 `design:check` 与 `design:rules`；线上 SEO 只提示不阻断。
 
 ## 文档
 
@@ -176,7 +181,7 @@ scripts/      design-check、design-rules-check、visual-snapshot、git hooks
 
 ## 现状与限制
 
-- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件；v0.3.1 再把全站导航收为顶部一级栏目 + 搜索 + 左侧文档导航，导航右对齐、主题控制改为下拉、首页改为 AntD 式，组件目录与详情共用三栏文档壳；v0.3.1 已部署到线上；v0.4.0 把 Motion 从占位页改为可交互文档页，已于 2026-12-07 部署；v0.5.0 把 Components 扩到 12 个，新增 Switch / Slider / Dropdown / Pagination，已于 2026-12-07 部署（Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`）；v0.5.1 修复 Switch 白点偏移与 Dropdown 菜单定位，已于 2026-12-07 部署（Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`）。
+- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件；v0.3.1 再把全站导航收为顶部一级栏目 + 搜索 + 左侧文档导航，导航右对齐、主题控制改为下拉、首页改为 AntD 式，组件目录与详情共用三栏文档壳；v0.3.1 已部署到线上；v0.4.0 把 Motion 从占位页改为可交互文档页，已于 2026-12-07 部署；v0.5.0 把 Components 扩到 12 个，新增 Switch / Slider / Dropdown / Pagination，已于 2026-12-07 部署（Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`）；v0.5.1 修复 Switch 白点偏移与 Dropdown 菜单定位，已于 2026-12-07 部署（Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`）；v0.5.2 增加 UI 几何 / 动效合同与 42 张组件级视觉基线，并修复窄屏 Tooltip 被视口裁切。
 - **待发布**：`wiki.meark.cn` 线上仍是 2026-11-22 构建（旧 `/knowledge/<category>/<slug>` 路由、无 `x-meark-request-id`）；本地 `main` 的 wiki 重构尚未部署。其余站点与本地构建一致。
 - **媒体**：KV 单值上限 25 MB，应用层限制 10 MB；大图/视频需要压缩，日后可切 R2（代码已兼容）。
 - **媒体域名**：目前由 admin Worker 的 `/media/*` 直出；独立 `media.meark.cn` 尚未挂。

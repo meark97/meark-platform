@@ -1,6 +1,6 @@
 # MeArk Design v0.5 范围与验收（Components v0.2）
 
-> 状态：v0.5.0 已发布（2026-12-07）；v0.5.1 修复已上线 · Worker `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`
+> 状态：v0.5.0 已发布（2026-12-07）；v0.5.1 修复已上线；v0.5.2 UI 门禁与 Tooltip 修复已实现 · Worker 仍为 `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`
 >
 > 本文定义 v0.5 做什么、不做什么、按什么标准验收。v0.5 只做 Components v0.2：Switch / Slider / Dropdown / Pagination，不新增依赖、不改后端、不拆分站点。实现细节与复刻步骤见 [design-v0.5-implementation](design-v0.5-implementation.md)。
 

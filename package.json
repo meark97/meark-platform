@@ -57,7 +57,11 @@
     "typecheck": "yarn workspace @meark/admin typecheck",
     "typecheck:all": "yarn workspace @meark/admin typecheck && yarn workspace @meark/web typecheck && yarn workspace @meark/wiki typecheck && yarn workspace @meark/design-app typecheck && yarn workspace @meark/api typecheck && yarn workspace @meark/lab typecheck",
     "visual:check": "node scripts/visual-snapshot.mjs",
-    "visual:update": "node scripts/visual-snapshot.mjs --update"
+    "visual:update": "node scripts/visual-snapshot.mjs --update",
+    "design:ui:check": "node scripts/design-ui-check.mjs",
+    "design:visual:components:check": "node scripts/design-component-visual.mjs",
+    "design:visual:components:update": "node scripts/design-component-visual.mjs --update",
+    "design:qa": "yarn design:rules && yarn design:check && yarn design:ui:check && yarn design:visual:components:check"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

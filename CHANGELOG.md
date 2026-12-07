@@ -2,6 +2,31 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-07 — MeArk Design v0.5.2（UI 门禁 / Tooltip 修复）
+
+补上能自动检查 UI 事实的验收层：组件几何、动效合同、全组件页面审计与组件级视觉基线；同时修复门禁在 390 / 320 宽度抓到的 Tooltip 裁切。站点版本升到 `0.5.2`，滚动更新卡仍保留 Components v0.5.0。
+
+### Added
+
+- `scripts/design-ui-check.mjs`：三档视口检查 Switch 白点几何、Dropdown 菜单对齐与边界、Tooltip 气泡边界、12 个组件页画布/控件溢出，以及动效 token、时长、属性、最终状态和 reduced-motion。
+- `scripts/design-component-visual.mjs` 与 `docs/ui-baseline/components/`：42 张组件级基线（12 个组件默认态 × 3 档视口，Dropdown / Tooltip 各加打开态），只截预览画布并做字节级比较。
+- `package.json`：新增 `design:ui:check`、`design:visual:components:check`、`design:visual:components:update`、`design:qa`。
+
+### Fixed
+
+- Tooltip 在 `<=30rem` 下不再以触发器为中心溢出视口：demo 行成为气泡的包含块，气泡在整行内居中并允许换行；390 / 320 两个气泡均完整落在视口内。
+
+### Validation
+
+- `yarn design:ui:check`：444 项通过，0 失败；三档视口 console / pageerror 均为 0。
+- `yarn design:visual:components:check`：42 张基线全部一致。
+- `yarn design:rules`：43 项红 0；`build:design`：70 modules，CSS 94.94 kB（gzip 14.23 kB），JS 478.96 kB（gzip 133.93 kB）。
+- 动效合同全部通过：Switch 120ms transform、Motion token、顺序 400ms + 60ms stagger、反馈 0.97、对话框 200ms opacity/transform、reduced-motion 最终状态。
+
+### Release
+
+待部署后补 Worker 版本、上一可回滚版本、smoke / SEO / 全页视觉结果与 tag。
+
 ## 2026-12-07 — MeArk Design v0.5.1（Switch / Dropdown 修复）
 
 修复 v0.5.0 上线后发现的两个视觉问题：Switch 开启态白点边距不对称、Dropdown 菜单未附着在触发器下方。只改组件样式与版本号，不新增组件、不改 Worker / D1、不改交互合同。

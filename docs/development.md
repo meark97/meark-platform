@@ -74,8 +74,12 @@ yarn dev:wiki -- --port 4323
 | `yarn design:rules` | 7 条设计规则（六端 + 共享组件） | 阻断新增违规 |
 | `yarn design:rules:update` | 修复后收紧规则基线 | 确认后使用 |
 | `yarn design:rebaseline` | 重写字面量基线 | 确认后使用 |
-| `yarn visual:update` | 重写 16 张基线 | 需 Chromium |
-| `yarn visual:check` | 比对基线 | 阈值 0.02% |
+| `yarn visual:update` | 重写 16 张全页基线 | 需 Chromium |
+| `yarn visual:check` | 比对全页基线 | 阈值 0.02% |
+| `yarn design:ui:check` | 组件几何、页面审计、动效合同 | 默认本地 5181 |
+| `yarn design:visual:components:check` | 42 张组件级基线 | 字节级比较 |
+| `yarn design:visual:components:update` | 重写组件基线 | 必须先人工确认 |
+| `yarn design:qa` | design:rules + check + UI + 组件视觉 | 发布前 |
 | `yarn hooks:install` | 安装 pre-commit | 跑 `design:check` 与 `design:rules` |
 
 ## 5. 本地数据
@@ -147,13 +151,20 @@ yarn dev:wiki -- --port 4323
 - 差异超过 0.02% 判红，输出 `.visual-diff/*.png` 热力图。
 - 动态内容（时间、随机）应在截图前固定；首屏有意的改动在部署后用 `visual:update` 重建线上基线并复测，基线与代码分开提交。未部署的本地界面不要用 `visual:check` 验收。
 
+### `design:ui:check` 与组件视觉基线
+
+- `design:ui:check` 用 Playwright 在 1440 / 390 / 320 下检查 Switch 白点几何、Dropdown 菜单对齐、Tooltip 边界、12 个组件页的溢出与点击区域，以及动效 token / 时长 / 属性 / 最终状态 / `prefers-reduced-motion`。
+- 默认目标是 `http://127.0.0.1:5181`；发布后验证线上显式传 `DESIGN_URL=https://design.meark.cn`。
+- `design:visual:components:check` 只截组件预览画布，共 42 张，做字节级比较。基线在 `docs/ui-baseline/components/`；更新后必须人工检查，不能自动接受当前版本。
+- 两者都不替代审美评审：几何、边界、动效合同和像素回归可自动阻断，气质、层级、动效是否自然仍需人眼。
+
 ### pre-commit
 
 `yarn hooks:install` 写入 `.git/hooks/pre-commit`，提交前跑 `design:check` 与 `design:rules`；失败会阻止提交。紧急绕过用 `git commit --no-verify`，但 CI 仍会查。
 
 ### CI
 
-`.github/workflows/ci.yml`：push / PR 时 `yarn install --frozen-lockfile` → `typecheck:all` → `design:check` → `design:rules` → `check-cycles` → `test:all`。CI 不跑视觉回归（需要浏览器与线上环境）。
+`.github/workflows/ci.yml`：push / PR 时 `yarn install --frozen-lockfile` → `typecheck:all` → `design:check` → `design:rules` → `check-cycles` → `test:all`。CI 不跑视觉回归（需要浏览器、预览服务和固定渲染环境）；`design:qa` 是发布前本地门禁。
 
 ## 7. 常见问题
 

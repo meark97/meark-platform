@@ -1699,6 +1699,24 @@
     .ui-dropdown__shortcut {
       display: none;
     }
+
+    /* 窄屏把三个 demo 的提示气泡收进整行宽度，避免被视口或画布裁切 */
+    .ui-demo-tooltip-row {
+      position: relative;
+    }
+
+    .ui-demo-tooltip-row .ui-tooltip {
+      position: static;
+    }
+
+    .ui-demo-tooltip-row .ui-tooltip__bubble {
+      width: max-content;
+      max-width: min(16rem, calc(100vw - var(--mk-space-8)));
+      inset-inline-start: 50%;
+      inset-inline-end: auto;
+      transform: translateX(-50%);
+      white-space: normal;
+    }
   }
 
 }

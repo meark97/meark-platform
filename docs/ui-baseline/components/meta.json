@@ -1,0 +1,67 @@
+{
+  "updatedAt": "2026-12-07T10:29:35.671Z",
+  "platform": "darwin-arm64",
+  "chromiumVersion": "159.0.8154.6",
+  "baseUrl": "http://127.0.0.1:5181",
+  "viewports": [
+    {
+      "label": "1440",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "label": "390",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "label": "320",
+      "width": 320,
+      "height": 760
+    }
+  ],
+  "files": {
+    "button-1440.png": "cd19141df6974d49",
+    "input-1440.png": "2af07f8cb80ba9c0",
+    "select-1440.png": "f7285097ec9cc043",
+    "switch-1440.png": "2fdff9d8a0f55234",
+    "slider-1440.png": "82046180548e17bc",
+    "checkbox-radio-1440.png": "09ab2ec6e0665292",
+    "dialog-1440.png": "240d2fb9fa0be8d6",
+    "dropdown-1440.png": "8a5cd47df3fb7e8e",
+    "dropdown-open-1440.png": "c5fb3aa9ec4b3e74",
+    "tabs-1440.png": "7c01999f5ae184f3",
+    "pagination-1440.png": "535b44282a41b608",
+    "toast-1440.png": "519864cda3fc1efe",
+    "tooltip-1440.png": "4c2fe9ec8612086e",
+    "tooltip-open-1440.png": "be775723eb356754",
+    "button-390.png": "887bd3ddb036fd01",
+    "input-390.png": "0e054776b1c11b46",
+    "select-390.png": "cf48ac4b43c71a42",
+    "switch-390.png": "4ee4ab0e71f849c2",
+    "slider-390.png": "e3e6adf23353a9a0",
+    "checkbox-radio-390.png": "fd95c3f0e350c47e",
+    "dialog-390.png": "9f588409ba410bb7",
+    "dropdown-390.png": "be0f93632e8e9222",
+    "dropdown-open-390.png": "6114746b577ed55e",
+    "tabs-390.png": "a6de354b5b67de0b",
+    "pagination-390.png": "2e656037d9d53231",
+    "toast-390.png": "b838b48cf2c22c41",
+    "tooltip-390.png": "0665925fd6971ccb",
+    "tooltip-open-390.png": "c8a292cd6d013110",
+    "button-320.png": "337a1d8b0758c518",
+    "input-320.png": "d611dfcb6ee8a7c7",
+    "select-320.png": "52cbd1dd5ccadbb8",
+    "switch-320.png": "6a02403a090ef13f",
+    "slider-320.png": "992fbaeec006b450",
+    "checkbox-radio-320.png": "08f266736147db9c",
+    "dialog-320.png": "2b9047c22a8c387b",
+    "dropdown-320.png": "00db6aac6c630843",
+    "dropdown-open-320.png": "5821a6cb70f14b47",
+    "tabs-320.png": "44d293f48fce2b4b",
+    "pagination-320.png": "58850d5356177436",
+    "toast-320.png": "2439d9f587feadff",
+    "tooltip-320.png": "abd98a924efeff80",
+    "tooltip-open-320.png": "b1ba7701a369d0ea"
+  }
+}
