@@ -2,7 +2,7 @@
 
 > 状态：已发布 v0.5.0（2026-12-07）· Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`
 >
-> 本文记录 v0.5.0 的实际代码、交互状态、CSS 结构、验收证据与复刻步骤。范围与验收口径见 [design-v0.5-scope](design-v0.5-scope.md)。代码优先于本文；发现不一致时先核对 `apps/design/content/components.json`、`apps/design/src/v1/components/showcase/*`、`apps/design/src/v1/components.css` 与 `apps/design/src/v1/data/component-code.ts`。
+> 本文记录 v0.5.0 的实际代码、交互状态、CSS 结构、验收证据与复刻步骤；v0.5.1 的两个视觉修复见 [design-v0.5.1-fixes](design-v0.5.1-fixes.md)。范围与验收口径见 [design-v0.5-scope](design-v0.5-scope.md)。代码优先于本文；发现不一致时先核对 `apps/design/content/components.json`、`apps/design/src/v1/components/showcase/*`、`apps/design/src/v1/components.css` 与 `apps/design/src/v1/data/component-code.ts`。
 
 ## 1. 这一版做了什么
 
@@ -122,11 +122,11 @@ pagination: "chevron-right",
 
 - `checked` 由原生 checkbox 的 `checked` 控制；`role="switch"` 让读屏把它报告为开关。
 - 关闭：轨道 `--mk-surface-2`、滑块 `--mk-text-3`。
-- 开启：轨道 / 边框 `--mk-accent`、滑块 `--mk-bg`，滑块 `translateX(1rem)`。
+- 开启：轨道 `--mk-accent`、1px inset ring `--mk-accent`、滑块 `--mk-bg`；滑块 `translate(var(--ui-switch-travel), -50%)`，不写死位移。
 - 聚焦：`.ui-switch__input:focus-visible + .ui-switch__track` 画 2px `--mk-accent` 外框，`outline-offset: 2px`。
 - 禁用：轨道 `opacity: 0.4`，整行 `cursor: not-allowed`。
 
-**尺寸**：轨道 `2.5rem × 1.5rem`，滑块 `1rem × 1rem`，内边距 4px，圆角 `--mk-radius-pill`；所有间距在 4px 网格。
+**尺寸**：轨道 `2.5rem × 1.5rem`，滑块 `1rem × 1rem`，圆角 `--mk-radius-pill`。轨道用 `border: 0` + `box-shadow: inset 0 0 0 1px` 画描边，避免 1px 边框把 `padding-box` 压成非对称；滑块用 `inset-block-start: 50%` + `translateY(-50%)` 垂直居中。水平位移 `--ui-switch-travel: calc(2.5rem - 1rem - var(--mk-space-2))`，保证关闭态左 4px、开启态右 4px。
 
 **交互**：点击整行标签由原生 label 触发 input；键盘 Space 切换；demo 使用 `useState(true)`，底部 `aria-live="polite"` 文案显示“实时预览已开启 / 关闭”。
 
@@ -200,7 +200,7 @@ pagination: "chevron-right",
 
 Demo 不调用真实剪贴板或删除接口，只在底部显示“已执行：查看代码”一类可观察文案；危险项只演示样式和末端位置，不产生真实副作用。
 
-**样式**：菜单 `position: absolute`、`inset-block-start: calc(100% + 4px)`、`inset-inline-end: 0`、`min-width: 13rem`、`max-width: calc(100vw - 32px)`、`--mk-surface`、`--mk-line-strong`、`--mk-shadow-2`、`--mk-radius-sm`。菜单项最小高度 `--mk-control-md`，hover / focus 使用 `--mk-surface-2` 与 `--mk-line`。
+**样式**：触发器根节点 `width: fit-content`，避免作为 grid 子项被拉伸；菜单 `position: absolute`、`inset-block-start: calc(100% + 4px)`、`inset-inline-start: 0`、`min-width: 16rem`、`max-width: calc(100vw - 32px)`、`--mk-surface`、`--mk-line-strong`、`--mk-shadow-2`、`--mk-radius-sm`。菜单左边缘与触发器左边缘对齐；`16rem` 下限保证动作说明不被压成多行、菜单高度不越过画布。菜单项最小高度 `--mk-control-md`，hover / focus 使用 `--mk-surface-2` 与 `--mk-line`。
 
 **预览画布修正**：`.bl-demo-frame__canvas` 默认 `overflow: auto` 会把绝对定位菜单裁掉。Dropdown 页面用 `:has(.ui-dropdown)` 覆盖：
 

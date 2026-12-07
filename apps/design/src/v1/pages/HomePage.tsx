@@ -173,7 +173,7 @@ export function HomePage() {
             <a className="bl-text-link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
-            <span>v0.5.0</span>
+            <span>v0.5.1</span>
           </div>
         </div>
       </footer>

@@ -2,6 +2,29 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-07 — MeArk Design v0.5.1（Switch / Dropdown 修复）
+
+修复 v0.5.0 上线后发现的两个视觉问题：Switch 开启态白点边距不对称、Dropdown 菜单未附着在触发器下方。只改组件样式与版本号，不新增组件、不改 Worker / D1、不改交互合同。
+
+实现完成，待部署 `design.meark.cn`；发布后补 Worker 版本与回滚版本。
+
+### Fixed
+
+- Switch 轨道改用 `border: 0` + `box-shadow: inset 0 0 0 1px`，避免 1px 边框压缩 padding box；白点改为 `top: 50%` + `translateY(-50%)`，水平位移用 `--ui-switch-travel: calc(2.5rem - 1rem - var(--mk-space-2))`。修复前开启态为 left 19 / right 2 / top 5 / bottom 2；修复后三档视口均为 left 17 / right 4 / top 3.5 / bottom 3.5。
+- Dropdown 根节点增加 `width: fit-content`，不再被 `.ui-demo-stack` 的 grid 拉伸；菜单从右对齐改为 `inset-inline-start: 0`，菜单左边缘与触发器左边缘对齐。
+- Dropdown 最小宽度从 `13rem` 提到 `16rem`，避免动作说明换行导致菜单高度增至 244px、越过画布底部。
+- `component-code.ts` 同步上述可复制 CSS，避免页面示例与实际代码不一致。
+
+### Validation
+
+- 1440 / 390 / 320：Switch 开启态 right 4px、关闭态 left 4px、上下 3.5px；Dropdown 菜单 x 与触发器 x 差 0，1440 底部余量 9.8px，390 / 320 余量 51.8px。
+- Switch true → false → true；Dropdown 首项聚焦、ArrowDown / End / Esc / Tab / 外点关闭、复制链接动作文案全部通过；横向溢出 0；console / page error 0。
+- `typecheck`、`design:rules`、`design:check`、`build:design` 通过；构建 70 modules，CSS 94.67 kB，JS 478.96 kB。
+
+### Release
+
+待部署后补 Worker 版本、上一可回滚版本、smoke / SEO / 视觉基线与 tag。
+
 ## 2026-12-07 — MeArk Design v0.5.0（Components v0.2）
 
 把 Components 从 8 个扩到 12 个，新增 Switch、Slider、Dropdown、Pagination。四个组件都有真实 React 预览、可复制代码、API、无障碍与键盘说明；只补组件层，不新增依赖、不改 Worker / D1、不拆独立站点。

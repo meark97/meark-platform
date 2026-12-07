@@ -822,35 +822,38 @@ export function Switch({
 }
 
 .ui-switch__track {
+  --ui-switch-travel: calc(2.5rem - 1rem - var(--mk-space-2));
   position: relative;
   flex: none;
   width: 2.5rem;
   height: 1.5rem;
-  border: 1px solid var(--mk-line-strong);
+  border: 0;
   border-radius: var(--mk-radius-pill);
   background: var(--mk-surface-2);
-  transition: background var(--mk-dur-fast) var(--mk-ease), border-color var(--mk-dur-fast) var(--mk-ease);
+  box-shadow: inset 0 0 0 1px var(--mk-line-strong);
+  transition: background var(--mk-dur-fast) var(--mk-ease), box-shadow var(--mk-dur-fast) var(--mk-ease);
 }
 
 .ui-switch__thumb {
   position: absolute;
-  inset-block-start: var(--mk-space-1);
+  inset-block-start: 50%;
   inset-inline-start: var(--mk-space-1);
   width: 1rem;
   height: 1rem;
   border-radius: var(--mk-radius-pill);
   background: var(--mk-text-3);
+  transform: translateY(-50%);
   transition: transform var(--mk-dur-fast) var(--mk-ease), background var(--mk-dur-fast) var(--mk-ease);
 }
 
 .ui-switch__input:checked + .ui-switch__track {
-  border-color: var(--mk-accent);
   background: var(--mk-accent);
+  box-shadow: inset 0 0 0 1px var(--mk-accent);
 }
 
 .ui-switch__input:checked + .ui-switch__track .ui-switch__thumb {
   background: var(--mk-bg);
-  transform: translateX(1rem);
+  transform: translate(var(--ui-switch-travel), -50%);
 }
 
 .ui-switch__input:focus-visible + .ui-switch__track {
@@ -1139,17 +1142,18 @@ export function Dropdown({ trigger = "更多操作", items }: DropdownProps) {
     css: `.ui-dropdown {
   position: relative;
   display: inline-flex;
+  width: fit-content;
   max-width: 100%;
 }
 
 .ui-dropdown__menu {
   position: absolute;
   inset-block-start: calc(100% + var(--mk-space-1));
-  inset-inline-end: 0;
+  inset-inline-start: 0;
   z-index: var(--mk-z-overlay);
   display: grid;
   gap: var(--mk-space-1);
-  min-width: 13rem;
+  min-width: 16rem;
   max-width: calc(100vw - var(--mk-space-8));
   padding: var(--mk-space-1);
   border: 1px solid var(--mk-line-strong);
