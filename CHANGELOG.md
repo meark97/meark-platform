@@ -2,6 +2,37 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-07 — MeArk Design v0.4.0（Motion v0.1）
+
+把 `/motion` 从占位页换成完整动效文档页：沿用三档时长与一条缓动曲线，补上反馈、进入 / 退出、顺序出现三个真实场景，并把系统 `prefers-reduced-motion` 与页面内开关接到同一个最终状态。不新增组件、不改后端、不拆独立站点。
+
+### Added
+
+- `apps/design/src/v1/data/motion.ts`：`MOTION_DURATIONS`（120 / 200 / 400ms）、`MOTION_EASE`（`cubic-bezier(0.22, 1, 0.36, 1)`）、`MOTION_PATTERNS`（feedback / overlay / sequence）、`MOTION_RULES`、`MOTION_CODE` 与计数；数组使用 `as const satisfies readonly ...`，在 `noUncheckedIndexedAccess` 下保持索引确定。
+- `apps/design/src/v1/pages/MotionPage.tsx`：页头 token 摘要、节奏实验、反馈按钮、原生 `<dialog>` 进出、四行顺序出现、落地规则、代码 tabs 与复制 Toast；`useSystemReducedMotion` 读取并监听系统偏好，`manualReduced` 与系统偏好取 OR。
+- `apps/design/src/v1/motion.css`：约 650 行页面样式；节奏轨道、场景卡、dialog `@starting-style` / `transition-behavior: allow-discrete` / `::backdrop` / `overlay`、60ms 顺序间隔与 reduced-motion 最终态；断点 75 / 62 / 44rem。
+- 对话框焦点陷阱：Tab 在关闭 / 取消 / 确认三个按钮间循环，Shift+Tab 反向；Esc、遮罩、关闭按钮统一走 `closeDialog`，焦点回到“打开面板”。
+
+### Changed
+
+- `apps/design/src/v1/V1App.tsx`：`/motion` 从 `PlaceholderPage` 切到 `MotionPage`。
+- `apps/design/src/v1/pages/PlaceholderPage.tsx`：删除 Motion 占位，只保留 `NotFoundPage`。
+- `apps/design/src/main.tsx`：在 `components.css` 后导入 `motion.css`。
+- 版本与入口同步 v0.4.0：`package.json`、桌面 header、移动抽屉、`DocsShell` 侧栏 meta、首页更新卡 / 资产行 / footer、搜索 Motion 描述。
+- 首页第一张更新卡改为 Motion v0.1，资产行改为 `Motion 3 patterns`；Components 仍为 8 个。
+
+### Validation
+
+- `typecheck`、`build:design` 通过；66 modules，CSS 88.98 kB，JS 450.07 kB。
+- `design:rules` 43 项红 0 黄 0；`design:check` 30 项红 0（design V-03 字面量 3 处仍在基线内）。
+- 生产 preview 9 条路由 200；首页第一张卡进入 `/motion`、导航 active；搜索 motion 第一项 meta 正确并跳转。
+- Playwright：400ms 档 `animation-duration: 0.4s`；顺序延迟 0.08 / 0.14 / 0.2 / 0.26s；dialog 打开后 `opacity=1`、`transform=none`、焦点关闭按钮；Esc / 遮罩关闭后焦点回触发按钮；系统 reduce 与页面开关均直接显示最终态；1440 / 1024 / 768 / 390 / 320 横向溢出 0；console / page error 0。
+
+### Docs
+
+- 新增 `docs/design-v0.4-scope.md`（M-01–M-14）与 `docs/design-v0.4-implementation.md`（文件地图、状态机、dialog / 顺序动画 / reduced-motion、复刻与验收）。
+- 同步 `README.md`、`AI_CONTEXT.md`、`docs/README.md`；v0.3.1 的发布记录保持为历史，不改写。
+
 ## 2026-12-06 — MeArk Design v0.3.1（全站文档导航 + AntD 式导航 / 主题 / 首页）
 
 参考 Ant Design 文档站，把设计站从“六个平铺页面 + 组件区局部侧栏”收成“顶部一级栏目 + 搜索 + 左侧文档导航”；同日第二轮把顶部导航改为右对齐、主题控制改为下拉菜单、首页改为 AntD 式结构；不新增组件，不改后端。

@@ -1,5 +1,6 @@
 import { ICON_LIBRARY } from "../data/icons";
 import { COMPONENT_COUNTS } from "../data/components";
+import { MOTION_PATTERNS } from "../data/motion";
 import { TOKEN_COUNTS } from "../data/tokens";
 import { Link } from "../router";
 import { Icon } from "../components/Icon";
@@ -15,12 +16,12 @@ interface HomeUpdate {
 
 const UPDATES: HomeUpdate[] = [
   {
-    href: "/components",
+    href: "/motion",
     tag: "NEW",
-    version: "v0.3.1",
-    title: "全站文档导航",
-    description: "顶部一级导航、左侧分组文档和 / 快捷键搜索。8 个组件共用一套三栏文档壳，移动端收进抽屉。",
-    action: "查看组件",
+    version: "v0.4.0",
+    title: "Motion v0.1",
+    description: "反馈、进入退出、顺序出现三类演示；动效 token 与 reduced-motion 规则集中在同一页。",
+    action: "查看 Motion",
   },
   {
     href: "/colors/editor",
@@ -61,7 +62,7 @@ const LIBRARIES = [
     href: "/motion",
     label: "Motion",
     icon: "motion",
-    count: "规划中",
+    count: `${MOTION_PATTERNS.length} patterns`,
   },
 ] as const;
 
@@ -172,7 +173,7 @@ export function HomePage() {
             <a className="bl-text-link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
-            <span>v0.3.1</span>
+            <span>v0.4.0</span>
           </div>
         </div>
       </footer>

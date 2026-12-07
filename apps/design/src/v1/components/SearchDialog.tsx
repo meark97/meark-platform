@@ -65,9 +65,9 @@ const PAGE_ENTRIES: SearchEntry[] = [
     id: "page-motion",
     group: "页面",
     title: "Motion",
-    meta: "动效规范（规划中）",
+    meta: "动效 token、反馈与进出场",
     href: "/motion",
-    keywords: "motion 动效 动画",
+    keywords: "motion 动效 动画 duration easing reduced",
   },
 ];
 

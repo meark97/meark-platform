@@ -7,7 +7,8 @@ import { ComponentDetailPage } from "./pages/ComponentDetailPage";
 import { ComponentsPage } from "./pages/ComponentsPage";
 import { HomePage } from "./pages/HomePage";
 import { IconsPage } from "./pages/IconsPage";
-import { NotFoundPage, PlaceholderPage } from "./pages/PlaceholderPage";
+import { MotionPage } from "./pages/MotionPage";
+import { NotFoundPage } from "./pages/PlaceholderPage";
 import { TokensPage } from "./pages/TokensPage";
 import { componentSlugFromPath, routeFromPath, usePathname } from "./router";
 
@@ -46,7 +47,7 @@ export function V1App() {
           <ComponentDetailPage slug={componentSlug} />
         </DocsShell>
       )}
-      {route === "motion" && <PlaceholderPage kind="motion" />}
+      {route === "motion" && <MotionPage />}
       {route === "not-found" && <NotFoundPage />}
       {route === "component-detail" && !detailComponent && <NotFoundPage />}
     </Shell>
