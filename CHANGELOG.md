@@ -2,6 +2,45 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-07 — MeArk Design v0.5.0（Components v0.2）
+
+把 Components 从 8 个扩到 12 个，新增 Switch、Slider、Dropdown、Pagination。四个组件都有真实 React 预览、可复制代码、API、无障碍与键盘说明；只补组件层，不新增依赖、不改 Worker / D1、不拆独立站点。
+
+实现已完成，待部署 `design.meark.cn`；发布后补 Worker 版本与回滚版本。
+
+### Added
+
+- `apps/design/content/components.json`：新增 `switch`、`slider`、`dropdown`、`pagination` 四个条目，`since: "0.5.0"`；按 Forms / Overlays / Navigation 分类插入，不用末尾凑数。
+- `showcase/SwitchDemo.tsx`：原生 checkbox + `role="switch"`、受控状态、整行点击、键盘 Space、禁用态与状态文案。
+- `showcase/SliderDemo.tsx`：原生 range + `<output>`、min/max/step、`aria-valuetext`、禁用态；主滑块 16 → 20 的键盘步进已验证。
+- `showcase/DropdownDemo.tsx`：动作菜单，`aria-haspopup="menu"` / `role="menu"` / `role="menuitem"`，方向键、Home / End、Esc 回焦、点击外部关闭、动作结果文案。
+- `showcase/PaginationDemo.tsx`：8 页窗口算法、省略号、`aria-current="page"`、首尾禁用、上一页 / 下一页可访问名称。
+- `.ui-switch*`、`.ui-slider*`、`.ui-dropdown*`、`.ui-pagination*` 原语；全部使用 `--mk-*` / `--bl-text-*` 与 4px 网格。
+- `component-code.ts` 四组 React + CSS 可复制代码。
+- `docs/design-v0.5-scope.md`（C-01–C-22）与 `docs/design-v0.5-implementation.md`（文件地图、状态机、复刻步骤、本地验收）。
+
+### Changed
+
+- 组件统计从 8 个 / 25 个状态 / 25 个唯一 token 变为 12 个 / 38 个状态 / 30 个唯一 token；分类仍为 5 类。
+- `ComponentsPage.tsx` 增加四个图标映射：Switch → `dot`、Slider → `sliders`、Dropdown → `menu`、Pagination → `chevron-right`。
+- `SearchDialog.tsx` 的 Components 页面 meta 改为 `COMPONENT_COUNTS.total`，不再写死 8；关键词覆盖四个新组件。
+- 版本与入口同步 v0.5.0：`package.json`、桌面 header、移动抽屉、`DocsShell`、Motion 页头、首页 footer。
+- 首页第一张更新卡改为 Components v0.2，指向 `/components`。
+- Dropdown 预览画布从 `overflow: auto` 改为 `overflow: visible` + 顶部对齐；`<=30rem` 增加 `min-height: 22rem`，避免菜单被裁切或压住状态 chips。
+
+### Validation
+
+- `typecheck` 通过；`design:content:check` 通过：78 个颜色 token、42 个图标、12 个组件。
+- `design:rules` 43 项红 0；`design:check` 30 项红 0（design V-03 字面量 3 处仍在基线内）。
+- `build:design` 70 modules；CSS 94.54 kB；JS 478.79 kB。
+- Playwright：Switch true → false → true；Slider 16 → 20（output / aria 均 20px）；Dropdown 3 项、首项聚焦、ArrowDown / End、Esc 回焦、动作文案、外点关闭；Pagination 3 → 4 → 8（下一页禁用）→ 7 → 1（上一页禁用）；搜索 switch 第一项正确。
+- 四个详情页在 1440 / 1024 / 768 / 390 / 320 横向溢出 0；console / page error 0；Dropdown 菜单在 1440 / 390 / 320 完整落在画布内。
+
+### Docs
+
+- 新增 `docs/design-v0.5-scope.md` 与 `docs/design-v0.5-implementation.md`。
+- 同步 `README.md`、`AI_CONTEXT.md`、`docs/README.md`；v0.4.0 发布记录保留为历史。
+
 ## 2026-12-07 — MeArk Design v0.4.0（Motion v0.1）
 
 把 `/motion` 从占位页换成完整动效文档页：沿用三档时长与一条缓动曲线，补上反馈、进入 / 退出、顺序出现三个真实场景，并把系统 `prefers-reduced-motion` 与页面内开关接到同一个最终状态。不新增组件、不改后端、不拆独立站点。

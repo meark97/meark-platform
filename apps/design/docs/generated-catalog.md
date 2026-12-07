@@ -4,7 +4,7 @@
 
 - 颜色 token：78
 - 图标：42
-- 组件：8
+- 组件：12
 
 ## Colors
 
@@ -143,8 +143,12 @@
 | `button` | Button · 按钮 | Actions | stable | `--mk-accent`, `--mk-accent-strong`, `--mk-bg`, `--mk-text`, `--mk-surface-2`, `--mk-line`, `--mk-line-strong`, `--mk-radius-sm`, `--mk-control-md`, `--mk-dur-fast` |
 | `checkbox-radio` | Checkbox / Radio · 勾选与单选 | Forms | stable | `--mk-accent`, `--mk-bg`, `--mk-surface`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line-strong`, `--mk-danger`, `--mk-radius-xs`, `--mk-control-md` |
 | `dialog` | Dialog · 对话框 | Overlays | stable | `--mk-surface`, `--mk-text`, `--mk-text-2`, `--mk-line-strong`, `--mk-bg`, `--mk-shadow-3`, `--mk-radius-md`, `--mk-space-6` |
+| `dropdown` | Dropdown · 下拉菜单 | Overlays | stable | `--mk-surface`, `--mk-surface-2`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line`, `--mk-line-strong`, `--mk-accent`, `--mk-danger`, `--mk-radius-sm`, `--mk-shadow-2`, `--mk-space-2`, `--mk-z-overlay` |
 | `input` | Input · 输入框 | Forms | stable | `--mk-surface`, `--mk-surface-2`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line-strong`, `--mk-accent`, `--mk-danger`, `--mk-radius-sm`, `--mk-control-md` |
+| `pagination` | Pagination · 分页 | Navigation | stable | `--mk-accent`, `--mk-accent-soft`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line`, `--mk-line-strong`, `--mk-surface`, `--mk-radius-sm`, `--mk-control-sm`, `--mk-dur-fast` |
 | `select` | Select · 选择器 | Forms | stable | `--mk-surface`, `--mk-surface-2`, `--mk-text`, `--mk-text-3`, `--mk-line-strong`, `--mk-accent`, `--mk-radius-sm`, `--mk-control-md` |
+| `slider` | Slider · 滑块 | Forms | stable | `--mk-accent`, `--mk-accent-strong`, `--mk-bg`, `--mk-surface`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line`, `--mk-line-strong`, `--mk-radius-pill`, `--mk-control-md`, `--mk-dur-fast` |
+| `switch` | Switch · 开关 | Forms | stable | `--mk-accent`, `--mk-accent-soft`, `--mk-surface-2`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line-strong`, `--mk-radius-pill`, `--mk-control-md`, `--mk-dur-fast` |
 | `tabs` | Tabs · 标签页 | Navigation | stable | `--mk-accent`, `--mk-text`, `--mk-text-2`, `--mk-text-3`, `--mk-line`, `--mk-surface-2`, `--mk-radius-xs` |
 | `toast` | Toast · 轻提示 | Feedback | stable | `--mk-inverse-bg`, `--mk-inverse-ink`, `--mk-inverse-muted`, `--mk-success`, `--mk-danger`, `--mk-shadow-2`, `--mk-radius-sm`, `--mk-z-toast` |
 | `tooltip` | Tooltip · 工具提示 | Overlays | stable | `--mk-inverse-bg`, `--mk-inverse-ink`, `--mk-inverse-muted`, `--mk-shadow-2`, `--mk-radius-sm`, `--mk-font-sans`, `--mk-dur-fast` |

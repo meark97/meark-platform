@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 主站 | <https://meark.cn>、<https://www.meark.cn> | Astro 7 SSR | 个人主页：首屏、作品联系表、关于、联系 |
 | 知识库 | <https://wiki.meark.cn> | Astro 7 SSR | 长文笔记：首页、列表、分类、文章、RSS、404 |
-| 设计语言库 | <https://design.meark.cn> | React 19 SPA（静态） | MeArk Design：Colors / Icons / Tokens / Components（8 个基础组件 + 右对齐全站导航 + 顶部搜索 + 三栏组件壳）；AntD 式首页与主题下拉；Motion v0.1（动效 token + 反馈 / 进出场 / 顺序出现）；旧 `blocks.meark.cn` 只做 301 |
+| 设计语言库 | <https://design.meark.cn> | React 19 SPA（静态） | MeArk Design：Colors / Icons / Tokens / Components（12 个基础组件 + 右对齐全站导航 + 顶部搜索 + 三栏组件壳，v0.5.0）；AntD 式首页与主题下拉；Motion v0.1（动效 token + 反馈 / 进出场 / 顺序出现）；旧 `blocks.meark.cn` 只做 301 |
 | 后台 | <https://admin.meark.cn> | React 19 SPA + Worker API | 文章、媒体、资料、设置、审计；**唯一写入口** |
 | 公开 API | <https://api.meark.cn> | Cloudflare Worker | 站群只读接口：文章、分类、主站公开资料；任何写方法 405 |
 | 实验场 | <https://lab.meark.cn> | Astro 7 SSR | 实验性项目占位页；暂不绑定 D1，不参与站群渲染 |
@@ -176,7 +176,7 @@ scripts/      design-check、design-rules-check、visual-snapshot、git hooks
 
 ## 现状与限制
 
-- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件；v0.3.1 再把全站导航收为顶部一级栏目 + 搜索 + 左侧文档导航，导航右对齐、主题控制改为下拉、首页改为 AntD 式，组件目录与详情共用三栏文档壳；v0.3.1 已部署到线上；v0.4.0 把 Motion 从占位页改为可交互文档页，已于 2026-12-07 部署。
+- **已上线**：七个自定义域均由本仓库 Worker 提供；远程 D1 已应用 `0001`–`0004` 全部迁移；3 篇文章、20 个历史积木行（`site='design'`）、三站默认设置已导入。设计站线上为 `design.meark.cn`，旧 `blocks.meark.cn` 301。v0.3 把 Components 从占位页改为 8 个可交互组件；v0.3.1 再把全站导航收为顶部一级栏目 + 搜索 + 左侧文档导航，导航右对齐、主题控制改为下拉、首页改为 AntD 式，组件目录与详情共用三栏文档壳；v0.3.1 已部署到线上；v0.4.0 把 Motion 从占位页改为可交互文档页，已于 2026-12-07 部署；v0.5.0 把 Components 扩到 12 个，新增 Switch / Slider / Dropdown / Pagination（实现完成，待发布）。
 - **待发布**：`wiki.meark.cn` 线上仍是 2026-11-22 构建（旧 `/knowledge/<category>/<slug>` 路由、无 `x-meark-request-id`）；本地 `main` 的 wiki 重构尚未部署。其余站点与本地构建一致。
 - **媒体**：KV 单值上限 25 MB，应用层限制 10 MB；大图/视频需要压缩，日后可切 R2（代码已兼容）。
 - **媒体域名**：目前由 admin Worker 的 `/media/*` 直出；独立 `media.meark.cn` 尚未挂。

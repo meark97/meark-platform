@@ -751,4 +751,550 @@ export function Tooltip({ label, placement = "top", children }: TooltipProps) {
   top: calc(100% + 0.5rem);
 }`,
   },
+  "switch": {
+    react: `import { useId, useState } from "react";
+
+interface SwitchProps {
+  label: string;
+  description?: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  disabled?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+}
+
+export function Switch({
+  label,
+  description,
+  checked,
+  defaultChecked = false,
+  disabled = false,
+  onCheckedChange,
+}: SwitchProps) {
+  const id = useId();
+  const [inner, setInner] = useState(defaultChecked);
+  const isControlled = checked !== undefined;
+  const value = isControlled ? checked : inner;
+
+  return (
+    <label className="ui-switch" htmlFor={id}>
+      <input
+        id={id}
+        className="ui-switch__input"
+        type="checkbox"
+        role="switch"
+        checked={value}
+        disabled={disabled}
+        aria-describedby={description ? id + "-description" : undefined}
+        onChange={(event) => {
+          if (!isControlled) setInner(event.target.checked);
+          onCheckedChange?.(event.target.checked);
+        }}
+      />
+      <span className="ui-switch__track" aria-hidden="true">
+        <span className="ui-switch__thumb" />
+      </span>
+      <span className="ui-switch__copy">
+        <span className="ui-switch__label">{label}</span>
+        {description && (
+          <span className="ui-switch__description" id={id + "-description"}>
+            {description}
+          </span>
+        )}
+      </span>
+    </label>
+  );
+}`,
+    css: `.ui-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mk-space-3);
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.ui-switch__input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.ui-switch__track {
+  position: relative;
+  flex: none;
+  width: 2.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--mk-line-strong);
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-surface-2);
+  transition: background var(--mk-dur-fast) var(--mk-ease), border-color var(--mk-dur-fast) var(--mk-ease);
+}
+
+.ui-switch__thumb {
+  position: absolute;
+  inset-block-start: var(--mk-space-1);
+  inset-inline-start: var(--mk-space-1);
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-text-3);
+  transition: transform var(--mk-dur-fast) var(--mk-ease), background var(--mk-dur-fast) var(--mk-ease);
+}
+
+.ui-switch__input:checked + .ui-switch__track {
+  border-color: var(--mk-accent);
+  background: var(--mk-accent);
+}
+
+.ui-switch__input:checked + .ui-switch__track .ui-switch__thumb {
+  background: var(--mk-bg);
+  transform: translateX(1rem);
+}
+
+.ui-switch__input:focus-visible + .ui-switch__track {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.ui-switch__input:disabled + .ui-switch__track {
+  opacity: 0.4;
+}
+
+.ui-switch:has(.ui-switch__input:disabled) {
+  cursor: not-allowed;
+}
+
+.ui-switch__copy {
+  display: grid;
+  gap: var(--mk-space-1);
+}
+
+.ui-switch__label {
+  color: var(--mk-text);
+  font-size: var(--bl-text-md);
+}
+
+.ui-switch__description {
+  color: var(--mk-text-3);
+  font-size: var(--bl-text-xs);
+}`,
+  },
+  "slider": {
+    react: `import { useId, useState } from "react";
+
+interface SliderProps {
+  label: string;
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
+  disabled?: boolean;
+  onChange?: (value: number) => void;
+}
+
+export function Slider({
+  label,
+  value,
+  defaultValue = 0,
+  min = 0,
+  max = 100,
+  step = 1,
+  unit = "",
+  disabled = false,
+  onChange,
+}: SliderProps) {
+  const id = useId();
+  const [inner, setInner] = useState(defaultValue);
+  const current = value ?? inner;
+
+  return (
+    <div className="ui-slider">
+      <div className="ui-slider__head">
+        <label htmlFor={id}>{label}</label>
+        <output className="ui-slider__value" htmlFor={id}>
+          {current}{unit}
+        </output>
+      </div>
+      <input
+        id={id}
+        className="ui-slider__input"
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={current}
+        disabled={disabled}
+        aria-valuetext={current + unit}
+        onChange={(event) => {
+          const next = Number(event.target.value);
+          if (value === undefined) setInner(next);
+          onChange?.(next);
+        }}
+      />
+      <span className="ui-slider__scale" aria-hidden="true">
+        <span>{min}</span>
+        <span>{max}</span>
+      </span>
+    </div>
+  );
+}`,
+    css: `.ui-slider {
+  display: grid;
+  gap: var(--mk-space-2);
+  width: 100%;
+}
+
+.ui-slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mk-space-3);
+}
+
+.ui-slider__head label {
+  color: var(--mk-text-2);
+  font-size: var(--bl-text-sm);
+}
+
+.ui-slider__value {
+  color: var(--mk-accent);
+  font-family: var(--mk-font-mono);
+  font-size: var(--bl-text-xs);
+}
+
+.ui-slider__input {
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-slider__input::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-line-strong);
+}
+
+.ui-slider__input::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  margin-block-start: -0.25rem;
+  border: 2px solid var(--mk-accent);
+  border-radius: 50%;
+  background: var(--mk-bg);
+  appearance: none;
+}
+
+.ui-slider__input::-moz-range-track {
+  height: 0.5rem;
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-line-strong);
+}
+
+.ui-slider__input::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--mk-accent);
+  border-radius: 50%;
+  background: var(--mk-bg);
+}
+
+.ui-slider__input:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: var(--mk-space-1);
+}
+
+.ui-slider__input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ui-slider__scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mk-text-3);
+  font-family: var(--mk-font-mono);
+  font-size: var(--bl-text-xs);
+}`,
+  },
+  "dropdown": {
+    react: `import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+
+export interface DropdownItem {
+  id: string;
+  label: string;
+  onSelect: () => void;
+}
+
+interface DropdownProps {
+  trigger?: string;
+  items: DropdownItem[];
+}
+
+export function Dropdown({ trigger = "更多操作", items }: DropdownProps) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const item = items[active];
+    if (item) itemRefs.current[item.id]?.focus();
+  }, [active, items, open]);
+
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      setActive((active + direction + items.length) % items.length);
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      setActive(event.key === "Home" ? 0 : items.length - 1);
+    }
+  };
+
+  return (
+    <div className="ui-dropdown" ref={rootRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="ui-button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => (open ? close() : setOpen(true))}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {trigger}
+      </button>
+      {open && (
+        <div
+          id={id}
+          role="menu"
+          className="ui-dropdown__menu"
+          aria-label={trigger}
+          onKeyDown={onMenuKeyDown}
+        >
+          {items.map((item, index) => (
+            <button
+              key={item.id}
+              ref={(node) => { itemRefs.current[item.id] = node; }}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              className="ui-dropdown__item"
+              onMouseEnter={() => setActive(index)}
+              onClick={() => {
+                item.onSelect();
+                close();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}`,
+    css: `.ui-dropdown {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.ui-dropdown__menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--mk-space-1));
+  inset-inline-end: 0;
+  z-index: var(--mk-z-overlay);
+  display: grid;
+  gap: var(--mk-space-1);
+  min-width: 13rem;
+  max-width: calc(100vw - var(--mk-space-8));
+  padding: var(--mk-space-1);
+  border: 1px solid var(--mk-line-strong);
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-surface);
+  box-shadow: var(--mk-shadow-2);
+}
+
+.ui-dropdown__item {
+  min-height: var(--mk-control-md);
+  padding: var(--mk-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--mk-radius-xs);
+  background: transparent;
+  color: var(--mk-text-2);
+  font-size: var(--bl-text-sm);
+  text-align: start;
+}
+
+.ui-dropdown__item:hover,
+.ui-dropdown__item:focus-visible {
+  border-color: var(--mk-line);
+  background: var(--mk-surface-2);
+  color: var(--mk-text);
+  outline: none;
+}`,
+  },
+  "pagination": {
+    react: `type PageItem = number | "ellipsis";
+
+function buildPages(current: number, total: number): PageItem[] {
+  if (total <= 5) return Array.from({ length: total }, (_, index) => index + 1);
+  if (current <= 3) return [1, 2, 3, 4, "ellipsis", total];
+  if (current >= total - 2) return [1, "ellipsis", total - 3, total - 2, total - 1, total];
+  return [1, "ellipsis", current - 1, current, current + 1, "ellipsis", total];
+}
+
+interface PaginationProps {
+  page: number;
+  total: number;
+  onPageChange: (page: number) => void;
+}
+
+export function Pagination({ page, total, onPageChange }: PaginationProps) {
+  const items = buildPages(page, total);
+
+  return (
+    <nav className="ui-pagination" aria-label="分页">
+      <button
+        type="button"
+        className="ui-pagination__button ui-pagination__button--nav"
+        aria-label="上一页"
+        disabled={page === 1}
+        onClick={() => onPageChange(Math.max(1, page - 1))}
+      >
+        上一页
+      </button>
+      {items.map((item, index) => (
+        item === "ellipsis" ? (
+          <span className="ui-pagination__ellipsis" aria-hidden="true" key={"ellipsis-" + index}>
+            …
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            className="ui-pagination__button"
+            aria-label={"第 " + item + " 页"}
+            aria-current={item === page ? "page" : undefined}
+            onClick={() => onPageChange(item)}
+          >
+            {item}
+          </button>
+        )
+      ))}
+      <button
+        type="button"
+        className="ui-pagination__button ui-pagination__button--nav"
+        aria-label="下一页"
+        disabled={page === total}
+        onClick={() => onPageChange(Math.min(total, page + 1))}
+      >
+        下一页
+      </button>
+    </nav>
+  );
+}`,
+    css: `.ui-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-pagination__button {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--mk-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--mk-radius-sm);
+  background: transparent;
+  color: var(--mk-text-2);
+  font-size: var(--bl-text-sm);
+}
+
+.ui-pagination__button:hover:not(:disabled) {
+  background: var(--mk-surface-2);
+  color: var(--mk-text);
+}
+
+.ui-pagination__button[aria-current="page"] {
+  border-color: var(--mk-accent-line);
+  background: var(--mk-accent-soft);
+  color: var(--mk-accent);
+}
+
+.ui-pagination__button:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.ui-pagination__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ui-pagination__button--nav {
+  border-color: var(--mk-line);
+  color: var(--mk-text);
+}
+
+.ui-pagination__ellipsis {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 2rem;
+  color: var(--mk-text-3);
+  font-family: var(--mk-font-mono);
+  font-size: var(--bl-text-xs);
+}`,
+  },
+
 };

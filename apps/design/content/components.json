@@ -126,6 +126,205 @@
       ]
     },
     {
+      "slug": "switch",
+      "name": "Switch",
+      "title": "开关",
+      "category": "Forms",
+      "summary": "在两个互斥状态之间切换，立即生效。",
+      "description": "Switch 表达一个已经生效的二元设置，不等待表单提交；若用户还需要点“保存”，应改用 Checkbox。轨道与滑块是视觉层，真实状态由原生 checkbox 承载。",
+      "status": "stable",
+      "since": "0.5.0",
+      "tags": [
+        "form",
+        "switch",
+        "toggle",
+        "control"
+      ],
+      "usage": [
+        "用于立即生效的设置，例如实时预览、同步开关。",
+        "文案写当前设置名，不写“打开/关闭”。",
+        "需要提交后才生效的选项改用 Checkbox。"
+      ],
+      "avoid": [
+        "不要用 Switch 表示多选列表中的一项。",
+        "不要在标签里重复“开/关”，状态由 aria-checked 表达。",
+        "不要用颜色作为唯一的状态差异。"
+      ],
+      "tokens": [
+        "accent",
+        "accent-soft",
+        "surface-2",
+        "text",
+        "text-2",
+        "text-3",
+        "line-strong",
+        "radius-pill",
+        "control-md",
+        "dur-fast"
+      ],
+      "states": [
+        {
+          "name": "off",
+          "label": "关闭"
+        },
+        {
+          "name": "on",
+          "label": "开启"
+        },
+        {
+          "name": "focus",
+          "label": "聚焦"
+        },
+        {
+          "name": "disabled",
+          "label": "禁用"
+        }
+      ],
+      "a11y": [
+        "原生 checkbox 加 role=switch，读屏会报告开关状态。",
+        "可见标签描述设置本身，不描述动作。",
+        "焦点环画在轨道外侧，键盘 Space 切换。"
+      ],
+      "keyboard": [
+        "Tab 进入",
+        "Space 切换开/关"
+      ],
+      "api": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "—",
+          "description": "可见设置名。"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": "—",
+          "description": "可选的补充说明。"
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "default": "false",
+          "description": "当前开关状态。"
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "(checked: boolean) => void",
+          "default": "—",
+          "description": "状态变化回调。"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "禁用开关。"
+        }
+      ]
+    },
+    {
+      "slug": "slider",
+      "name": "Slider",
+      "title": "滑块",
+      "category": "Forms",
+      "summary": "在连续或离散区间内选择一个数值。",
+      "description": "Slider 适合没有精确输入必要的数值调节，例如间距、圆角和音量。使用原生 range，保留方向键步进、Home / End 和触屏拖动；当前值必须同时以文本显示。",
+      "status": "stable",
+      "since": "0.5.0",
+      "tags": [
+        "form",
+        "range",
+        "slider",
+        "value"
+      ],
+      "usage": [
+        "用于可感知的连续调节，并同时显示当前值。",
+        "设置明确的 min、max 与 step，避免无级取值。",
+        "需要精确输入时，在旁边提供数字输入框。"
+      ],
+      "avoid": [
+        "不要只靠滑块位置传达当前值。",
+        "不要把滑块用作开关或分页。",
+        "不要在禁用态隐藏当前值。"
+      ],
+      "tokens": [
+        "accent",
+        "accent-strong",
+        "bg",
+        "surface",
+        "text",
+        "text-2",
+        "text-3",
+        "line",
+        "line-strong",
+        "radius-pill",
+        "control-md",
+        "dur-fast"
+      ],
+      "states": [
+        {
+          "name": "default",
+          "label": "默认"
+        },
+        {
+          "name": "focus",
+          "label": "聚焦"
+        },
+        {
+          "name": "disabled",
+          "label": "禁用"
+        }
+      ],
+      "a11y": [
+        "label 与 range 关联，读屏能读出字段名。",
+        "用 aria-valuetext 提供带单位的当前值。",
+        "键盘方向键按 step 调整，Home / End 到两端。"
+      ],
+      "keyboard": [
+        "Tab 进入",
+        "方向键调整数值",
+        "Home / End 跳到最小 / 最大"
+      ],
+      "api": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "—",
+          "description": "可见字段名。"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "default": "—",
+          "description": "受控当前值。"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "default": "0",
+          "description": "最小值。"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "default": "100",
+          "description": "最大值。"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "description": "步进值。"
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "default": "—",
+          "description": "数值变化回调。"
+        }
+      ]
+    },
+    {
       "slug": "checkbox-radio",
       "name": "Checkbox / Radio",
       "title": "勾选与单选",
@@ -206,6 +405,86 @@
       ]
     },
     {
+      "slug": "dropdown",
+      "name": "Dropdown",
+      "title": "下拉菜单",
+      "category": "Overlays",
+      "summary": "从一个按钮展开一组操作，不承担表单取值。",
+      "description": "Dropdown 是动作菜单，不是选择器：菜单项执行命令，当前值不留在触发器上。触发器声明 aria-haspopup=menu，菜单使用 role=menu，方向键移动焦点，Esc 关闭并回到触发器。",
+      "status": "stable",
+      "since": "0.5.0",
+      "tags": [
+        "overlay",
+        "menu",
+        "actions",
+        "keyboard"
+      ],
+      "usage": [
+        "把次要操作收进一个“更多操作”入口。",
+        "菜单项使用动词短语，危险操作放在末尾。",
+        "需要在固定选项里选值时，改用 Select。"
+      ],
+      "avoid": [
+        "不要把 Dropdown 当表单选择器使用。",
+        "不要在菜单里嵌套长表单。",
+        "不要在打开后把焦点留在触发器上。"
+      ],
+      "tokens": [
+        "surface",
+        "surface-2",
+        "text",
+        "text-2",
+        "text-3",
+        "line",
+        "line-strong",
+        "accent",
+        "danger",
+        "radius-sm",
+        "shadow-2",
+        "space-2",
+        "z-overlay"
+      ],
+      "states": [
+        {
+          "name": "closed",
+          "label": "关闭"
+        },
+        {
+          "name": "open",
+          "label": "展开"
+        },
+        {
+          "name": "focus",
+          "label": "聚焦"
+        }
+      ],
+      "a11y": [
+        "触发器使用 aria-haspopup=menu 与 aria-expanded。",
+        "菜单使用 role=menu，菜单项使用 role=menuitem。",
+        "Esc 关闭并把焦点还给触发器；点击外部也关闭。"
+      ],
+      "keyboard": [
+        "Enter / Space 打开",
+        "ArrowDown / ArrowUp 移动",
+        "Home / End 到首尾",
+        "Esc 关闭并回到触发器"
+      ],
+      "api": [
+        {
+          "name": "trigger",
+          "type": "string",
+          "default": "\"更多操作\"",
+          "description": "触发器文案。"
+        },
+        {
+          "name": "items",
+          "type": "Array<{ id: string; label: string; onSelect: () => void }>",
+          "default": "[]",
+          "description": "菜单动作列表。"
+        }
+      ]
+    },
+    {
       "slug": "tabs",
       "name": "Tabs",
       "title": "标签页",
@@ -242,6 +521,89 @@
         { "name": "items", "type": "Array<{ id: string; label: string; content: ReactNode }>", "default": "[]", "description": "标签与面板内容。" },
         { "name": "value", "type": "string", "default": "—", "description": "当前选中的标签 id。" },
         { "name": "onChange", "type": "(id: string) => void", "default": "—", "description": "切换回调。" }
+      ]
+    },
+    {
+      "slug": "pagination",
+      "name": "Pagination",
+      "title": "分页",
+      "category": "Navigation",
+      "summary": "在多页结果之间移动，并标明当前位置。",
+      "description": "Pagination 只负责结果集分页，不负责步骤导航。当前页使用 aria-current=page，首尾页禁用上/下一页；页数较多时用省略号压缩中间页，移动端保持单手可点。",
+      "status": "stable",
+      "since": "0.5.0",
+      "tags": [
+        "navigation",
+        "pagination",
+        "pages",
+        "list"
+      ],
+      "usage": [
+        "列表或表格超过一屏时提供分页。",
+        "当前页与总页数同时可见。",
+        "页数多时保留首尾与当前页邻近项。"
+      ],
+      "avoid": [
+        "不要把分页用于步骤条或轮播。",
+        "不要在总分页里隐藏当前页。",
+        "不要只显示页码而不提供上/下一页的可访问名称。"
+      ],
+      "tokens": [
+        "accent",
+        "accent-soft",
+        "text",
+        "text-2",
+        "text-3",
+        "line",
+        "line-strong",
+        "surface",
+        "radius-sm",
+        "control-sm",
+        "dur-fast"
+      ],
+      "states": [
+        {
+          "name": "first",
+          "label": "第一页"
+        },
+        {
+          "name": "active",
+          "label": "当前页"
+        },
+        {
+          "name": "last",
+          "label": "最后一页"
+        }
+      ],
+      "a11y": [
+        "nav 提供 aria-label=分页，当前页用 aria-current=page。",
+        "上/下一页有独立可访问名称，首尾正确禁用。",
+        "省略号 aria-hidden，不进入 Tab 顺序。"
+      ],
+      "keyboard": [
+        "Tab 依次进入可用页码",
+        "Enter / Space 跳转",
+        "首尾页自动跳过禁用的上/下一页"
+      ],
+      "api": [
+        {
+          "name": "page",
+          "type": "number",
+          "default": "1",
+          "description": "当前页，从 1 开始。"
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "default": "1",
+          "description": "总页数。"
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "default": "—",
+          "description": "翻页回调。"
+        }
       ]
     },
     {

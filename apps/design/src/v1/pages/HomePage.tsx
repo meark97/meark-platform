@@ -16,12 +16,12 @@ interface HomeUpdate {
 
 const UPDATES: HomeUpdate[] = [
   {
-    href: "/motion",
+    href: "/components",
     tag: "NEW",
-    version: "v0.4.0",
-    title: "Motion v0.1",
-    description: "反馈、进入退出、顺序出现三类演示；动效 token 与 reduced-motion 规则集中在同一页。",
-    action: "查看 Motion",
+    version: "v0.5.0",
+    title: "Components v0.2",
+    description: "新增 Switch、Slider、Dropdown、Pagination；每个组件都有实时预览、API 与键盘说明。",
+    action: "浏览组件",
   },
   {
     href: "/colors/editor",
@@ -173,7 +173,7 @@ export function HomePage() {
             <a className="bl-text-link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
-            <span>v0.4.0</span>
+            <span>v0.5.0</span>
           </div>
         </div>
       </footer>

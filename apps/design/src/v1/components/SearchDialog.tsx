@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { COMPONENT_LIBRARY } from "../data/components";
+import { COMPONENT_COUNTS, COMPONENT_LIBRARY } from "../data/components";
 import { navigate } from "../router";
 import { Icon } from "./Icon";
 
@@ -57,9 +57,9 @@ const PAGE_ENTRIES: SearchEntry[] = [
     id: "page-components",
     group: "页面",
     title: "Components",
-    meta: "8 个基础组件与用法",
+    meta: `${COMPONENT_COUNTS.total} 个基础组件与用法`,
     href: "/components",
-    keywords: "components 组件 button input dialog",
+    keywords: "components 组件 button input select switch slider dialog dropdown tabs pagination toast tooltip",
   },
   {
     id: "page-motion",

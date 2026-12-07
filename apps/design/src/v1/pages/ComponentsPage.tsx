@@ -13,9 +13,13 @@ const COMPONENT_ICONS: Record<string, string> = {
   button: "bolt",
   input: "pencil",
   select: "chevron-down",
+  switch: "dot",
+  slider: "sliders",
   "checkbox-radio": "check",
   dialog: "layers",
+  dropdown: "menu",
   tabs: "component",
+  pagination: "chevron-right",
   toast: "alert",
   tooltip: "info",
 };

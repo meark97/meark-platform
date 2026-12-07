@@ -2359,6 +2359,48 @@
     },
     {
       "type": "component",
+      "name": "dropdown",
+      "title": "Dropdown · 下拉菜单",
+      "description": "从一个按钮展开一组操作，不承担表单取值。",
+      "categories": [
+        "Overlays"
+      ],
+      "tags": [
+        "overlay",
+        "menu",
+        "actions",
+        "keyboard"
+      ],
+      "files": [
+        "components/dropdown.tsx",
+        "components/dropdown.css"
+      ],
+      "docs": [
+        "/components/dropdown"
+      ],
+      "meta": {
+        "reactExportName": "Dropdown",
+        "status": "stable",
+        "since": "0.5.0",
+        "tokens": [
+          "surface",
+          "surface-2",
+          "text",
+          "text-2",
+          "text-3",
+          "line",
+          "line-strong",
+          "accent",
+          "danger",
+          "radius-sm",
+          "shadow-2",
+          "space-2",
+          "z-overlay"
+        ]
+      }
+    },
+    {
+      "type": "component",
       "name": "input",
       "title": "Input · 输入框",
       "description": "单行文本输入。标签、提示与错误各自有位置。",
@@ -2397,6 +2439,46 @@
     },
     {
       "type": "component",
+      "name": "pagination",
+      "title": "Pagination · 分页",
+      "description": "在多页结果之间移动，并标明当前位置。",
+      "categories": [
+        "Navigation"
+      ],
+      "tags": [
+        "navigation",
+        "pagination",
+        "pages",
+        "list"
+      ],
+      "files": [
+        "components/pagination.tsx",
+        "components/pagination.css"
+      ],
+      "docs": [
+        "/components/pagination"
+      ],
+      "meta": {
+        "reactExportName": "Pagination",
+        "status": "stable",
+        "since": "0.5.0",
+        "tokens": [
+          "accent",
+          "accent-soft",
+          "text",
+          "text-2",
+          "text-3",
+          "line",
+          "line-strong",
+          "surface",
+          "radius-sm",
+          "control-sm",
+          "dur-fast"
+        ]
+      }
+    },
+    {
+      "type": "component",
       "name": "select",
       "title": "Select · 选择器",
       "description": "从固定选项里选一个。优先使用原生 select。",
@@ -2428,6 +2510,86 @@
           "accent",
           "radius-sm",
           "control-md"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "slider",
+      "title": "Slider · 滑块",
+      "description": "在连续或离散区间内选择一个数值。",
+      "categories": [
+        "Forms"
+      ],
+      "tags": [
+        "form",
+        "range",
+        "slider",
+        "value"
+      ],
+      "files": [
+        "components/slider.tsx",
+        "components/slider.css"
+      ],
+      "docs": [
+        "/components/slider"
+      ],
+      "meta": {
+        "reactExportName": "Slider",
+        "status": "stable",
+        "since": "0.5.0",
+        "tokens": [
+          "accent",
+          "accent-strong",
+          "bg",
+          "surface",
+          "text",
+          "text-2",
+          "text-3",
+          "line",
+          "line-strong",
+          "radius-pill",
+          "control-md",
+          "dur-fast"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "switch",
+      "title": "Switch · 开关",
+      "description": "在两个互斥状态之间切换，立即生效。",
+      "categories": [
+        "Forms"
+      ],
+      "tags": [
+        "form",
+        "switch",
+        "toggle",
+        "control"
+      ],
+      "files": [
+        "components/switch.tsx",
+        "components/switch.css"
+      ],
+      "docs": [
+        "/components/switch"
+      ],
+      "meta": {
+        "reactExportName": "Switch",
+        "status": "stable",
+        "since": "0.5.0",
+        "tokens": [
+          "accent",
+          "accent-soft",
+          "surface-2",
+          "text",
+          "text-2",
+          "text-3",
+          "line-strong",
+          "radius-pill",
+          "control-md",
+          "dur-fast"
         ]
       }
     },
