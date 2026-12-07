@@ -25,7 +25,10 @@
 
 ### Release
 
-待部署后补 Worker 版本、上一可回滚版本、smoke / SEO / 全页视觉结果与 tag。
+- 部署 Worker `meark-design`，版本 `2282123a-2fd3-4fc8-915e-82688f77203f`；上一可回滚 `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`。
+- 本地 `design:qa`：444 项 UI 合同通过；42 张组件基线一致。
+- 线上 `design:ui:check` 444 项通过；组件视觉 42 张一致；`smoke` 7 项 PASS；`design:check:seo` 34 项红 0；全页 `visual:check` 16 张通过（design 1440 27px，低于阈值）。
+- 创建并推送 annotated tag `meark-design-v0.5.2`。
 
 ## 2026-12-07 — MeArk Design v0.5.1（Switch / Dropdown 修复）
 

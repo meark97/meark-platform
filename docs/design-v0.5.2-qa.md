@@ -1,6 +1,6 @@
 # MeArk Design v0.5.2：UI 几何与动效验收门
 
-> 状态：实现与本地验证完成，待发布 `design.meark.cn` · 2026-12-07
+> 状态：已发布 v0.5.2（2026-12-07）· Worker `2282123a-2fd3-4fc8-915e-82688f77203f`
 
 ## 1. 背景
 
@@ -131,4 +131,12 @@ yarn design:qa
 
 ## 7. 发布记录
 
-待部署后补：Worker 版本、上一可回滚版本、smoke / SEO / 视觉基线结果、提交与 tag。
+已发布 `design.meark.cn`（2026-12-07）：
+
+- 功能提交：`c5226b6` `fix(design): 修复窄屏 Tooltip 并增加 UI 验收门`。
+- Worker：`meark-design`，当前版本 `2282123a-2fd3-4fc8-915e-82688f77203f`；上一可回滚 `b8f80fff-a762-4a28-9cdf-10a02cdbacaa`（v0.5.1）。
+- 构建：70 modules；CSS 94.94 kB（gzip 14.23 kB）；JS 478.96 kB（gzip 133.93 kB）；上传 3 个新静态资产。
+- 本地 `yarn design:qa`：444 项 UI 合同检查全部通过；42 张组件基线一致。
+- 线上 `yarn design:ui:check`：444 项通过，0 失败；`yarn design:visual:components:check`：42 张一致。
+- 线上 `yarn smoke`：7 项 PASS；`yarn design:check:seo`：34 项红 0；`yarn visual:check`：16 张通过（design 1440 27px 差异，0.00%，低于阈值，不重写全页基线）。
+- Tag：`meark-design-v0.5.2`，annotated，指向本次发布提交（tag 推送后以远端为准）。
