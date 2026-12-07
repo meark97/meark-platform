@@ -685,6 +685,376 @@
         { "name": "children", "type": "ReactElement", "default": "—", "description": "触发元素，必须可聚焦。" },
         { "name": "delay", "type": "number", "default": "120", "description": "显示延迟，单位毫秒。" }
       ]
+    },
+    {
+      "slug": "alert",
+      "name": "Alert",
+      "title": "警告提示",
+      "category": "Feedback",
+      "summary": "在页面内持续显示一条需要注意的信息，可关闭但不自动消失。",
+      "description": "Alert 用于页面内的状态说明、风险提醒和操作结果。它不抢焦点，不自动消失；危险信息使用 alert 语义，普通信息使用 status 语义。关闭后应把焦点交给一个可预期的恢复入口，而不是让焦点掉到页面顶部。",
+      "status": "stable",
+      "since": "0.6.0",
+      "tags": [
+        "feedback",
+        "status",
+        "notice"
+      ],
+      "usage": [
+        "页面级提示、表单外部错误、权限或数据风险说明。",
+        "标题先写结论，正文再补充原因或下一步。",
+        "可关闭的 Alert 要在关闭后保留一个恢复入口，或确保用户仍能继续任务。"
+      ],
+      "avoid": [
+        "不要用 Alert 承载营销信息或一次性 Toast。",
+        "不要自动消失；需要短暂反馈时用 Toast。",
+        "不要把危险信息只写成颜色差异，标题必须说明风险。"
+      ],
+      "tokens": [
+        "accent",
+        "accent-soft",
+        "success",
+        "success-soft",
+        "warning",
+        "warning-soft",
+        "danger",
+        "danger-soft",
+        "line",
+        "surface",
+        "text",
+        "text-2",
+        "radius-sm",
+        "shadow-1"
+      ],
+      "states": [
+        {
+          "name": "info",
+          "label": "信息"
+        },
+        {
+          "name": "success",
+          "label": "成功"
+        },
+        {
+          "name": "warning",
+          "label": "警告"
+        },
+        {
+          "name": "danger",
+          "label": "错误"
+        },
+        {
+          "name": "dismissible",
+          "label": "可关闭"
+        }
+      ],
+      "a11y": [
+        "信息与成功使用 role=\"status\"，警告与错误使用 role=\"alert\"。",
+        "关闭按钮必须有可访问名称；不要只显示一个没有说明的图标。",
+        "关闭可关闭的 Alert 时，把焦点移到恢复入口或下一个逻辑控件，不能把焦点丢到 body。",
+        "不要自动消失，也不要把 Alert 做成只能靠颜色辨认。"
+      ],
+      "keyboard": [
+        "Tab 到达关闭按钮",
+        "Enter 或 Space 关闭",
+        "关闭后焦点回到恢复入口"
+      ],
+      "api": [
+        {
+          "name": "tone",
+          "type": "\"info\" | \"success\" | \"warning\" | \"danger\"",
+          "default": "\"info\"",
+          "description": "语义色调，决定图标、边框与 live region。"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "—",
+          "description": "一句话结论，必须能脱离正文独立阅读。"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": "—",
+          "description": "原因、影响或下一步。"
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否显示关闭按钮。"
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "default": "—",
+          "description": "关闭回调；调用方负责恢复焦点。"
+        }
+      ]
+    },
+    {
+      "slug": "progress",
+      "name": "Progress",
+      "title": "进度条",
+      "category": "Feedback",
+      "summary": "用原生 progress 显示一个已知任务的完成度，不在完成时抢焦点。",
+      "description": "Progress 只表达已经确定的进度，不用于未知时长的等待。它使用原生 progress 元素，屏幕阅读器可以直接读到 value / max；完成时通过页面内的 status 文本播报，不把焦点移到进度条。",
+      "status": "stable",
+      "since": "0.6.0",
+      "tags": [
+        "feedback",
+        "progress",
+        "status"
+      ],
+      "usage": [
+        "上传、导入、构建等有明确总量和当前值的任务。",
+        "显示当前值文本，并让标签说明这是什么任务的进度。",
+        "完成时把文本更新为完成状态，不在进度条上强行聚焦。"
+      ],
+      "avoid": [
+        "不要用 Progress 表示未知时长的加载；这种场景用 Spinner 或骨架屏。",
+        "不要把进度条做成可点击的滑块。",
+        "不要在进度条内部放文字；现代浏览器会忽略它。"
+      ],
+      "tokens": [
+        "accent",
+        "surface-3",
+        "text-3",
+        "text",
+        "font-mono",
+        "radius-pill",
+        "dur-base",
+        "ease"
+      ],
+      "states": [
+        {
+          "name": "running",
+          "label": "进行中"
+        },
+        {
+          "name": "near-complete",
+          "label": "接近完成"
+        },
+        {
+          "name": "complete",
+          "label": "完成"
+        }
+      ],
+      "a11y": [
+        "使用原生 <progress>，保留隐式 role=\"progressbar\" 与 value / max。",
+        "用 label 或 aria-labelledby 关联任务名称。",
+        "不要给 progress 设置 tabindex 或在完成时调用 focus。",
+        "完成状态用 role=\"status\" 的文本播报，避免焦点跳动。"
+      ],
+      "keyboard": [
+        "无交互，不进入 Tab 顺序"
+      ],
+      "api": [
+        {
+          "name": "value",
+          "type": "number",
+          "default": "0",
+          "description": "当前值，范围 0–max。"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "default": "100",
+          "description": "总量，必须大于 0。"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "—",
+          "description": "任务名称，用于可访问名称。"
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否在右侧显示当前值文本。"
+        },
+        {
+          "name": "tone",
+          "type": "\"accent\" | \"success\"",
+          "default": "\"accent\"",
+          "description": "进行中或完成的强调色。"
+        }
+      ]
+    },
+    {
+      "slug": "badge",
+      "name": "Badge",
+      "title": "徽标",
+      "category": "Data Display",
+      "summary": "用一个小标记补充状态、数量或分类，不承载点击和关键操作。",
+      "description": "Badge 是附着在标题、列表项或头像上的补充信息，不是按钮。状态必须同时有文字或可访问名称，不能只靠颜色；数量徽标要能读出数量和含义。",
+      "status": "stable",
+      "since": "0.6.0",
+      "tags": [
+        "status",
+        "label",
+        "count"
+      ],
+      "usage": [
+        "列表项右侧的状态、版本或数量。",
+        "标题旁的分类标记，文字保持短而具体。",
+        "状态点必须配合可见文字或 aria-label，不能单独使用。"
+      ],
+      "avoid": [
+        "不要把 Badge 当按钮或筛选器；需要点击时用 Button 或 Tabs。",
+        "不要用颜色代替状态文字。",
+        "不要在一个区域堆叠超过三个徽标。"
+      ],
+      "tokens": [
+        "accent",
+        "accent-soft",
+        "success",
+        "warning",
+        "danger",
+        "surface-3",
+        "text-2",
+        "radius-pill",
+        "font-mono"
+      ],
+      "states": [
+        {
+          "name": "neutral",
+          "label": "默认"
+        },
+        {
+          "name": "success",
+          "label": "成功"
+        },
+        {
+          "name": "warning",
+          "label": "警告"
+        },
+        {
+          "name": "danger",
+          "label": "危险"
+        }
+      ],
+      "a11y": [
+        "徽标文本必须可读；只有圆点时用 aria-label 或相邻文字说明含义。",
+        "数量徽标要能读出数量与对象，例如“3 条未读”。",
+        "不要给纯展示徽标添加 tabindex 或 button 角色。"
+      ],
+      "keyboard": [
+        "无交互，不进入 Tab 顺序"
+      ],
+      "api": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": "—",
+          "description": "徽标文字或数量。"
+        },
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
+          "default": "\"neutral\"",
+          "description": "语义色调。"
+        },
+        {
+          "name": "dot",
+          "type": "boolean",
+          "default": "false",
+          "description": "只显示状态点；必须同时提供 aria-label。"
+        }
+      ]
+    },
+    {
+      "slug": "avatar",
+      "name": "Avatar",
+      "title": "头像",
+      "category": "Data Display",
+      "summary": "用首字母或图片代表一个人或实体，图片失败时保留可读的姓名回退。",
+      "description": "Avatar 只表达身份，不承担导航。优先使用真实图片；没有图片或加载失败时显示姓名首字母，尺寸和圆角保持一致。图片必须有 alt，装饰性头像可以显式标记为装饰。",
+      "status": "stable",
+      "since": "0.6.0",
+      "tags": [
+        "identity",
+        "image",
+        "profile"
+      ],
+      "usage": [
+        "用户、作者、团队成员或组织的身份标识。",
+        "没有图片时使用姓名首字母，不要用随机图或 emoji。",
+        "状态点只作为补充，旁边仍要有文字说明在线状态。"
+      ],
+      "avoid": [
+        "不要用 Avatar 代替可点击的用户菜单；需要交互时在外面包 Button。",
+        "不要用没有 alt 的图片；装饰性头像要显式 aria-hidden。",
+        "不要把头像拉成非正方形，尺寸只用 token 档位。"
+      ],
+      "tokens": [
+        "accent",
+        "accent-soft",
+        "surface-2",
+        "surface-3",
+        "line",
+        "text",
+        "text-2",
+        "radius-pill",
+        "control-sm",
+        "control-md",
+        "control-lg"
+      ],
+      "states": [
+        {
+          "name": "initials",
+          "label": "首字母"
+        },
+        {
+          "name": "image",
+          "label": "图片"
+        },
+        {
+          "name": "status",
+          "label": "状态点"
+        }
+      ],
+      "a11y": [
+        "有图片时必须提供能描述人的 alt；纯装饰头像用 alt=\"\" 并从可访问树隐藏。",
+        "首字母回退必须仍然能读出姓名，不能只剩两个字母。",
+        "状态点不能单独表达在线状态，旁边要有文字。"
+      ],
+      "keyboard": [
+        "无交互，不进入 Tab 顺序"
+      ],
+      "api": [
+        {
+          "name": "name",
+          "type": "string",
+          "default": "—",
+          "description": "姓名或实体名，用于首字母和可访问名称。"
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "default": "—",
+          "description": "头像图片地址；为空或加载失败时回退首字母。"
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "default": "—",
+          "description": "图片替代文本；装饰性头像传空字符串。"
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "头像尺寸，对应 24 / 32 / 40px。"
+        },
+        {
+          "name": "status",
+          "type": "\"online\" | \"busy\" | \"offline\"",
+          "default": "—",
+          "description": "可选状态点，仅作为补充信息。"
+        }
+      ]
     }
   ]
 }

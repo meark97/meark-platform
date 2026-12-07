@@ -1300,5 +1300,213 @@ export function Pagination({ page, total, onPageChange }: PaginationProps) {
   font-size: var(--bl-text-xs);
 }`,
   },
+  "badge": {
+    react: `import type { ReactNode } from "react";
+
+type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
+
+interface BadgeProps {
+  children?: ReactNode;
+  tone?: BadgeTone;
+  dot?: boolean;
+  label?: string;
+}
+
+export function Badge({ children, tone = "neutral", dot = false, label }: BadgeProps) {
+  const dotOnly = dot && !children;
+  const classes = [
+    "ui-badge",
+    "ui-badge--" + tone,
+    dot ? "ui-badge--with-dot" : "",
+    dotOnly ? "ui-badge--dot-only" : "",
+  ].filter(Boolean).join(" ");
+
+  return (
+    <span className={classes} role={dotOnly ? "img" : undefined} aria-label={label}>
+      {dot && <span className="ui-badge__dot" aria-hidden="true" />}
+      {children}
+    </span>
+  );
+}`,
+    css: `.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mk-space-2);
+  min-height: 1.5rem;
+  padding-inline: var(--mk-space-2);
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-surface-3);
+  color: var(--mk-text-2);
+  font-family: var(--mk-font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ui-badge--accent {
+  border-color: var(--mk-accent-line);
+  background: var(--mk-accent-soft);
+  color: var(--mk-accent);
+}
+
+.ui-badge--success { background: var(--mk-success-soft); color: var(--mk-success); }
+.ui-badge--warning { background: var(--mk-warning-soft); color: var(--mk-warning); }
+.ui-badge--danger { background: var(--mk-danger-soft); color: var(--mk-danger); }
+.ui-badge--dot-only { width: 1.5rem; padding: 0; }
+.ui-badge__dot { width: 0.375rem; height: 0.375rem; flex: none; border-radius: 50%; background: currentColor; }`,
+  },
+  "avatar": {
+    react: `import { useState } from "react";
+
+type AvatarSize = "sm" | "md" | "lg";
+type AvatarStatus = "online" | "busy" | "offline";
+
+interface AvatarProps {
+  name: string;
+  src?: string;
+  alt?: string;
+  size?: AvatarSize;
+  status?: AvatarStatus;
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + (parts.at(-1)?.[0] ?? "")).toUpperCase();
+}
+
+export function Avatar({ name, src, alt, size = "md", status }: AvatarProps) {
+  const [failed, setFailed] = useState(false);
+  const showImage = Boolean(src) && !failed;
+
+  return (
+    <span className={"ui-avatar ui-avatar--" + size}>
+      {showImage ? (
+        <img src={src} alt={alt ?? name} onError={() => setFailed(true)} />
+      ) : (
+        <span className="ui-avatar__fallback" role="img" aria-label={name}>
+          {initials(name)}
+        </span>
+      )}
+      {status && <span className={"ui-avatar__status ui-avatar__status--" + status} aria-hidden="true" />}
+    </span>
+  );
+}`,
+    css: `.ui-avatar {
+  --ui-avatar-size: var(--mk-control-md);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--ui-avatar-size);
+  block-size: var(--ui-avatar-size);
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-pill);
+  background: var(--mk-surface-2);
+  color: var(--mk-text-2);
+  vertical-align: middle;
+}
+
+.ui-avatar--sm { --ui-avatar-size: var(--mk-control-sm); }
+.ui-avatar--lg { --ui-avatar-size: var(--mk-control-lg); }
+.ui-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.ui-avatar__fallback { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; font-family: var(--mk-font-mono); font-size: 0.75rem; font-weight: 600; }
+.ui-avatar__status { position: absolute; inset-block-end: -1px; inset-inline-end: -1px; width: 0.625rem; height: 0.625rem; border: 2px solid var(--mk-bg); border-radius: 50%; background: var(--mk-text-3); }
+.ui-avatar__status--online { background: var(--mk-success); }
+.ui-avatar__status--busy { background: var(--mk-warning); }
+.ui-avatar__status--offline { background: var(--mk-text-3); }`,
+  },
+  "alert": {
+    react: `import type { ReactNode } from "react";
+
+type AlertTone = "info" | "success" | "warning" | "danger";
+
+interface AlertProps {
+  tone: AlertTone;
+  title: string;
+  children: ReactNode;
+  dismissible?: boolean;
+  onDismiss?: () => void;
+}
+
+const MARKS: Record<AlertTone, string> = { info: "i", success: "ok", warning: "!", danger: "!" };
+
+export function Alert({ tone, title, children, dismissible = false, onDismiss }: AlertProps) {
+  return (
+    <div className={"ui-alert ui-alert--" + tone} role={tone === "warning" || tone === "danger" ? "alert" : "status"}>
+      <span className="ui-alert__icon" aria-hidden="true">{MARKS[tone]}</span>
+      <div className="ui-alert__copy">
+        <p className="ui-alert__title">{title}</p>
+        <p className="ui-alert__body">{children}</p>
+      </div>
+      {dismissible && (
+        <button type="button" className="ui-alert__close" aria-label={"关闭警告：" + title} onClick={onDismiss}>×</button>
+      )}
+    </div>
+  );
+}`,
+    css: `.ui-alert {
+  --ui-alert-tone: var(--mk-accent);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--mk-space-3);
+  padding: var(--mk-space-3) var(--mk-space-4);
+  border: 1px solid var(--mk-line);
+  border-inline-start: 2px solid var(--ui-alert-tone);
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-surface);
+}
+.ui-alert--info { --ui-alert-tone: var(--mk-accent); }
+.ui-alert--success { --ui-alert-tone: var(--mk-success); }
+.ui-alert--warning { --ui-alert-tone: var(--mk-warning); }
+.ui-alert--danger { --ui-alert-tone: var(--mk-danger); }
+.ui-alert__icon { display: grid; place-items: center; align-self: start; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ui-alert-tone); color: var(--mk-bg); font-family: var(--mk-font-mono); font-size: 0.6875rem; font-weight: 700; }
+.ui-alert__copy { min-width: 0; }
+.ui-alert__title { margin: 0; color: var(--mk-text); font-size: 0.8125rem; font-weight: 600; line-height: 1.35; }
+.ui-alert__body { margin: var(--mk-space-1) 0 0; color: var(--mk-text-2); font-size: 0.8125rem; line-height: 1.5; }
+.ui-alert__close { display: grid; place-items: center; width: 2rem; height: 2rem; align-self: start; border: 1px solid transparent; border-radius: var(--mk-radius-sm); background: transparent; color: var(--mk-text-3); }
+.ui-alert__close:hover { background: var(--mk-surface-2); color: var(--mk-text); }
+.ui-alert__close:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 2px; }`,
+  },
+  "progress": {
+    react: `import { useId } from "react";
+
+interface ProgressProps {
+  label: string;
+  value: number;
+  max?: number;
+  showValue?: boolean;
+  tone?: "accent" | "success";
+}
+
+export function Progress({ label, value, max = 100, showValue = true, tone = "accent" }: ProgressProps) {
+  const id = useId();
+  const clamped = Math.min(Math.max(value, 0), max);
+  const percent = Math.round((clamped / max) * 100);
+
+  return (
+    <div className={"ui-progress ui-progress--" + tone}>
+      <div className="ui-progress__head">
+        <span id={id} className="ui-progress__label">{label}</span>
+        {showValue && <span className="ui-progress__value">{percent}%</span>}
+      </div>
+      <progress value={clamped} max={max} aria-labelledby={id} />
+    </div>
+  );
+}`,
+    css: `.ui-progress { display: grid; gap: var(--mk-space-2); width: 100%; }
+.ui-progress__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--mk-space-2); }
+.ui-progress__label { color: var(--mk-text-2); font-size: 0.8125rem; }
+.ui-progress__value { color: var(--mk-text-3); font-family: var(--mk-font-mono); font-size: 0.75rem; }
+.ui-progress progress { display: block; width: 100%; height: 0.5rem; overflow: clip; border: 0; border-radius: var(--mk-radius-pill); appearance: none; background: var(--mk-surface-3); }
+.ui-progress progress::-webkit-progress-bar { background: transparent; }
+.ui-progress progress::-webkit-progress-value { border-radius: var(--mk-radius-pill); background: var(--mk-accent); }
+.ui-progress progress::-moz-progress-bar { border-radius: var(--mk-radius-pill); background: var(--mk-accent); }
+.ui-progress--success progress::-webkit-progress-value { background: var(--mk-success); }
+.ui-progress--success progress::-moz-progress-bar { background: var(--mk-success); }`,
+  },
 
 };

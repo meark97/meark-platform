@@ -345,8 +345,8 @@
       ]
     },
     {
-      "slug": "alert",
-      "title": "提醒",
+      "slug": "warning-triangle",
+      "title": "警告",
       "category": "状态",
       "tags": ["alert", "warning"],
       "description": "需要注意的警告或阻塞。",

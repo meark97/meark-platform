@@ -8,7 +8,7 @@ export function NotFoundPage() {
       <PageHeader title="404" lead="这条路径不存在，或者还没上线。" />
       <div className="bl-placeholder">
         <span className="bl-placeholder__icon">
-          <Icon name="alert" size={32} />
+          <Icon name="warning-triangle" size={32} />
         </span>
         <h2>换一条路</h2>
         <p>从总览、Colors 或 Icons 重新进入。</p>

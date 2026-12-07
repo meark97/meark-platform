@@ -1,10 +1,14 @@
 import type { ComponentType } from "react";
+import { AlertDemo } from "./AlertDemo";
+import { AvatarDemo } from "./AvatarDemo";
+import { BadgeDemo } from "./BadgeDemo";
 import { ButtonDemo } from "./ButtonDemo";
 import { ChoiceDemo } from "./ChoiceDemo";
 import { DialogDemo } from "./DialogDemo";
 import { DropdownDemo } from "./DropdownDemo";
 import { InputDemo } from "./InputDemo";
 import { PaginationDemo } from "./PaginationDemo";
+import { ProgressDemo } from "./ProgressDemo";
 import { SelectDemo } from "./SelectDemo";
 import { SliderDemo } from "./SliderDemo";
 import { SwitchDemo } from "./SwitchDemo";
@@ -25,4 +29,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "pagination": PaginationDemo,
   "toast": ToastDemo,
   "tooltip": TooltipDemo,
+  "alert": AlertDemo,
+  "progress": ProgressDemo,
+  "badge": BadgeDemo,
+  "avatar": AvatarDemo,
 };

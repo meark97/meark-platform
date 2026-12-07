@@ -2247,6 +2247,124 @@
     },
     {
       "type": "component",
+      "name": "alert",
+      "title": "Alert · 警告提示",
+      "description": "在页面内持续显示一条需要注意的信息，可关闭但不自动消失。",
+      "categories": [
+        "Feedback"
+      ],
+      "tags": [
+        "feedback",
+        "status",
+        "notice"
+      ],
+      "files": [
+        "components/alert.tsx",
+        "components/alert.css"
+      ],
+      "docs": [
+        "/components/alert"
+      ],
+      "meta": {
+        "reactExportName": "Alert",
+        "status": "stable",
+        "since": "0.6.0",
+        "tokens": [
+          "accent",
+          "accent-soft",
+          "success",
+          "success-soft",
+          "warning",
+          "warning-soft",
+          "danger",
+          "danger-soft",
+          "line",
+          "surface",
+          "text",
+          "text-2",
+          "radius-sm",
+          "shadow-1"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "avatar",
+      "title": "Avatar · 头像",
+      "description": "用首字母或图片代表一个人或实体，图片失败时保留可读的姓名回退。",
+      "categories": [
+        "Data Display"
+      ],
+      "tags": [
+        "identity",
+        "image",
+        "profile"
+      ],
+      "files": [
+        "components/avatar.tsx",
+        "components/avatar.css"
+      ],
+      "docs": [
+        "/components/avatar"
+      ],
+      "meta": {
+        "reactExportName": "Avatar",
+        "status": "stable",
+        "since": "0.6.0",
+        "tokens": [
+          "accent",
+          "accent-soft",
+          "surface-2",
+          "surface-3",
+          "line",
+          "text",
+          "text-2",
+          "radius-pill",
+          "control-sm",
+          "control-md",
+          "control-lg"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "badge",
+      "title": "Badge · 徽标",
+      "description": "用一个小标记补充状态、数量或分类，不承载点击和关键操作。",
+      "categories": [
+        "Data Display"
+      ],
+      "tags": [
+        "status",
+        "label",
+        "count"
+      ],
+      "files": [
+        "components/badge.tsx",
+        "components/badge.css"
+      ],
+      "docs": [
+        "/components/badge"
+      ],
+      "meta": {
+        "reactExportName": "Badge",
+        "status": "stable",
+        "since": "0.6.0",
+        "tokens": [
+          "accent",
+          "accent-soft",
+          "success",
+          "warning",
+          "danger",
+          "surface-3",
+          "text-2",
+          "radius-pill",
+          "font-mono"
+        ]
+      }
+    },
+    {
+      "type": "component",
       "name": "button",
       "title": "Button · 按钮",
       "description": "触发一个明确动作。三种层级，一种尺寸节奏。",
@@ -2479,6 +2597,42 @@
     },
     {
       "type": "component",
+      "name": "progress",
+      "title": "Progress · 进度条",
+      "description": "用原生 progress 显示一个已知任务的完成度，不在完成时抢焦点。",
+      "categories": [
+        "Feedback"
+      ],
+      "tags": [
+        "feedback",
+        "progress",
+        "status"
+      ],
+      "files": [
+        "components/progress.tsx",
+        "components/progress.css"
+      ],
+      "docs": [
+        "/components/progress"
+      ],
+      "meta": {
+        "reactExportName": "Progress",
+        "status": "stable",
+        "since": "0.6.0",
+        "tokens": [
+          "accent",
+          "surface-3",
+          "text-3",
+          "text",
+          "font-mono",
+          "radius-pill",
+          "dur-base",
+          "ease"
+        ]
+      }
+    },
+    {
+      "type": "component",
       "name": "select",
       "title": "Select · 选择器",
       "description": "从固定选项里选一个。优先使用原生 select。",
@@ -2697,31 +2851,6 @@
           "font-sans",
           "dur-fast"
         ]
-      }
-    },
-    {
-      "type": "icon",
-      "name": "alert",
-      "title": "提醒",
-      "description": "需要注意的警告或阻塞。",
-      "categories": [
-        "状态"
-      ],
-      "tags": [
-        "alert",
-        "warning"
-      ],
-      "files": [
-        "icons/alert.svg",
-        "icons/alert.tsx"
-      ],
-      "docs": [
-        "/icons"
-      ],
-      "meta": {
-        "viewBox": "0 0 24 24",
-        "strokeWidth": 1.5,
-        "reactExportName": "Alert"
       }
     },
     {
@@ -3747,6 +3876,31 @@
         "viewBox": "0 0 24 24",
         "strokeWidth": 1.5,
         "reactExportName": "Upload"
+      }
+    },
+    {
+      "type": "icon",
+      "name": "warning-triangle",
+      "title": "警告",
+      "description": "需要注意的警告或阻塞。",
+      "categories": [
+        "状态"
+      ],
+      "tags": [
+        "alert",
+        "warning"
+      ],
+      "files": [
+        "icons/warning-triangle.svg",
+        "icons/warning-triangle.tsx"
+      ],
+      "docs": [
+        "/icons"
+      ],
+      "meta": {
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.5,
+        "reactExportName": "WarningTriangle"
       }
     }
   ]

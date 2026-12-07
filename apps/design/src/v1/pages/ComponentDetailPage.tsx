@@ -150,7 +150,7 @@ function ComponentDetailContent({
               </ul>
             </div>
             <div className="bl-component-note">
-              <h3><Icon name="alert" size={16} />避免</h3>
+              <h3><Icon name="warning-triangle" size={16} />避免</h3>
               <ul>
                 {component.avoid.map((item) => <li key={item}>{item}</li>)}
               </ul>

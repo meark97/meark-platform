@@ -204,7 +204,7 @@ if (!Array.isArray(components.components) || components.components.length === 0)
 }
 
 const componentStatuses = new Set(["stable", "beta", "draft"]);
-const componentCategories = new Set(["Actions", "Forms", "Overlays", "Navigation", "Feedback"]);
+const componentCategories = new Set(["Actions", "Forms", "Overlays", "Navigation", "Feedback", "Data Display"]);
 for (const component of components.components ?? []) {
   const context = `component.${component.slug ?? "unknown"}`;
   if (!isKebab(component.slug)) fail(`${context} 的 slug 不是 kebab-case：${component.slug}`);

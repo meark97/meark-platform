@@ -20,8 +20,12 @@ const COMPONENT_ICONS: Record<string, string> = {
   dropdown: "menu",
   tabs: "component",
   pagination: "chevron-right",
-  toast: "alert",
+  toast: "warning-triangle",
   tooltip: "info",
+  alert: "warning-triangle",
+  progress: "sliders",
+  badge: "dot",
+  avatar: "shapes",
 };
 
 const STATUS_LABELS: Record<ComponentDefinition["status"], string> = {

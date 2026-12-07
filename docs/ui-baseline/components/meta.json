@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T10:29:35.671Z",
+  "updatedAt": "2026-12-07T11:43:07.859Z",
   "platform": "darwin-arm64",
   "chromiumVersion": "159.0.8154.6",
   "baseUrl": "http://127.0.0.1:5181",
@@ -35,6 +35,10 @@
     "toast-1440.png": "519864cda3fc1efe",
     "tooltip-1440.png": "4c2fe9ec8612086e",
     "tooltip-open-1440.png": "be775723eb356754",
+    "alert-1440.png": "c7d2fda3bd852102",
+    "progress-1440.png": "8f9984fa2e45878a",
+    "badge-1440.png": "9f6c7730aa6ccfe6",
+    "avatar-1440.png": "da447216493e223f",
     "button-390.png": "887bd3ddb036fd01",
     "input-390.png": "0e054776b1c11b46",
     "select-390.png": "cf48ac4b43c71a42",
@@ -49,6 +53,10 @@
     "toast-390.png": "b838b48cf2c22c41",
     "tooltip-390.png": "0665925fd6971ccb",
     "tooltip-open-390.png": "c8a292cd6d013110",
+    "alert-390.png": "137af171b23bae88",
+    "progress-390.png": "775e40acd3f1b0e6",
+    "badge-390.png": "28f11ef9da5eaf09",
+    "avatar-390.png": "8381d79d1cbd08ce",
     "button-320.png": "337a1d8b0758c518",
     "input-320.png": "d611dfcb6ee8a7c7",
     "select-320.png": "52cbd1dd5ccadbb8",
@@ -62,6 +70,10 @@
     "pagination-320.png": "58850d5356177436",
     "toast-320.png": "2439d9f587feadff",
     "tooltip-320.png": "abd98a924efeff80",
-    "tooltip-open-320.png": "b1ba7701a369d0ea"
+    "tooltip-open-320.png": "b1ba7701a369d0ea",
+    "alert-320.png": "bf6cef1a30a1402d",
+    "progress-320.png": "efeaacc1e7079b1b",
+    "badge-320.png": "6b48d9a1d7eda850",
+    "avatar-320.png": "4d14b10c71b60d7d"
   }
 }

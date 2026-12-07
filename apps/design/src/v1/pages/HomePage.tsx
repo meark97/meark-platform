@@ -18,9 +18,9 @@ const UPDATES: HomeUpdate[] = [
   {
     href: "/components",
     tag: "NEW",
-    version: "v0.5.0",
-    title: "Components v0.2",
-    description: "新增 Switch、Slider、Dropdown、Pagination；每个组件都有实时预览、API 与键盘说明。",
+    version: "v0.6.0",
+    title: "Components v0.3",
+    description: "新增 Badge、Avatar、Alert、Progress；继续扩充数据展示与反馈层，仍保留实时预览、API 与可复制代码。",
     action: "浏览组件",
   },
   {
@@ -173,7 +173,7 @@ export function HomePage() {
             <a className="bl-text-link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
-            <span>v0.5.2</span>
+            <span>v0.6.0</span>
           </div>
         </div>
       </footer>

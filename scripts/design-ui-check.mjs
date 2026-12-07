@@ -325,6 +325,126 @@ async function runTooltip(page, viewport) {
   await checkNoOverflow(page, `Tooltip ${viewport.label}`);
 }
 
+async function runBadge(page, viewport) {
+  await openPage(page, "/components/badge", ".ui-badge");
+  const dot = await page.evaluate(() => {
+    const node = document.querySelector(".ui-badge--dot-only");
+    if (!(node instanceof HTMLElement)) return null;
+    const box = node.getBoundingClientRect();
+    return {
+      role: node.getAttribute("role"),
+      label: node.getAttribute("aria-label"),
+      width: box.width,
+      height: box.height,
+      text: node.textContent?.trim() ?? "",
+    };
+  });
+  truthy(`Badge ${viewport.label} 数量徽标存在`, Boolean(dot));
+  truthy(`Badge ${viewport.label} 数量徽标有可读名称`, dot?.role === "img" && Boolean(dot?.label?.includes("未读")), `${dot?.role} ${dot?.label}`);
+  truthy(`Badge ${viewport.label} 数量徽标不重复文本`, dot?.text === "", dot?.text);
+  atMost(`Badge ${viewport.label} 数量徽标不膨胀`, Math.max(dot?.width ?? 99, dot?.height ?? 99), 28, `${dot?.width.toFixed(1)}×${dot?.height.toFixed(1)}`);
+  await checkNoOverflow(page, `Badge ${viewport.label}`);
+}
+
+async function runAlert(page, viewport) {
+  await openPage(page, "/components/alert", ".ui-alert");
+  const initial = await page.evaluate(() => {
+    const alerts = Array.from(document.querySelectorAll(".ui-alert"));
+    return {
+      count: alerts.length,
+      roles: alerts.map((node) => node.getAttribute("role")),
+      dismissible: Boolean(document.querySelector(".ui-alert .ui-alert__close")),
+    };
+  });
+  truthy(`Alert ${viewport.label} 四个语义示例存在`, initial.count >= 4, String(initial.count));
+  truthy(`Alert ${viewport.label} 普通信息使用 status`, initial.roles.filter((role) => role === "status").length >= 2, initial.roles.join(","));
+  truthy(`Alert ${viewport.label} 警告使用 alert`, initial.roles.filter((role) => role === "alert").length >= 2, initial.roles.join(","));
+  truthy(`Alert ${viewport.label} 存在可关闭示例`, initial.dismissible);
+
+  const close = page.locator(".ui-alert__close").first();
+  await close.click();
+  await page.waitForFunction(() => !document.querySelector(".ui-alert__close"));
+  const afterClose = await page.evaluate(() => ({
+    alerts: document.querySelectorAll(".ui-alert").length,
+    activeTag: document.activeElement?.tagName ?? "",
+    activeText: document.activeElement?.textContent?.trim() ?? "",
+  }));
+  truthy(`Alert ${viewport.label} 关闭后移除`, afterClose.alerts === initial.count - 1, String(afterClose.alerts));
+  truthy(`Alert ${viewport.label} 关闭后焦点回到恢复入口`, afterClose.activeTag === "BUTTON" && afterClose.activeText === "重新显示警告", `${afterClose.activeTag} ${afterClose.activeText}`);
+
+  await page.getByRole("button", { name: "重新显示警告" }).click();
+  await page.waitForFunction(() => Boolean(document.querySelector(".ui-alert__close")));
+  truthy(`Alert ${viewport.label} 可重新显示`, (await page.locator(".ui-alert").count()) === initial.count);
+  await checkNoOverflow(page, `Alert ${viewport.label}`);
+}
+
+async function runProgress(page, viewport) {
+  await openPage(page, "/components/progress", ".ui-progress");
+  const initial = await page.evaluate(() => {
+    const bars = Array.from(document.querySelectorAll(".ui-progress progress"));
+    const first = bars[0];
+    const label = first ? document.getElementById(first.getAttribute("aria-labelledby") ?? "") : null;
+    return {
+      count: bars.length,
+      value: first instanceof HTMLProgressElement ? first.value : null,
+      max: first instanceof HTMLProgressElement ? first.max : null,
+      label: label?.textContent?.trim() ?? "",
+      activeTag: document.activeElement?.tagName ?? "",
+    };
+  });
+  truthy(`Progress ${viewport.label} 两个示例存在`, initial.count === 2, String(initial.count));
+  truthy(`Progress ${viewport.label} 初值为 35`, initial.value === 35, String(initial.value));
+  truthy(`Progress ${viewport.label} max 为 100`, initial.max === 100, String(initial.max));
+  truthy(`Progress ${viewport.label} 标签已关联`, initial.label.includes("导入组件代码"), initial.label);
+  truthy(`Progress ${viewport.label} 初始不抢焦点`, initial.activeTag !== "PROGRESS", initial.activeTag);
+
+  await page.getByRole("button", { name: "推进进度" }).click();
+  await page.waitForFunction(() => {
+    const bar = document.querySelector(".ui-progress progress");
+    return bar instanceof HTMLProgressElement && bar.value === 72;
+  });
+  const near = await page.evaluate(() => {
+    const bar = document.querySelector(".ui-progress progress");
+    return {
+      value: bar instanceof HTMLProgressElement ? bar.value : null,
+      text: document.querySelector(".ui-progress__value")?.textContent?.trim() ?? "",
+      status: document.querySelector("[role=status]")?.textContent ?? "",
+    };
+  });
+  truthy(`Progress ${viewport.label} 推进到 72`, near.value === 72, String(near.value));
+  truthy(`Progress ${viewport.label} 文本同步 72%`, near.text === "72%", near.text);
+  truthy(`Progress ${viewport.label} 状态文本同步`, near.status.includes("72%"), near.status.trim().slice(0, 60));
+
+  await page.getByRole("button", { name: "推进进度" }).click();
+  await page.waitForFunction(() => {
+    const bar = document.querySelector(".ui-progress progress");
+    return bar instanceof HTMLProgressElement && bar.value === 100;
+  });
+  const complete = await page.evaluate(() => {
+    const bar = document.querySelector(".ui-progress progress");
+    return {
+      value: bar instanceof HTMLProgressElement ? bar.value : null,
+      text: document.querySelector(".ui-progress__value")?.textContent?.trim() ?? "",
+      status: document.querySelector("[role=status]")?.textContent ?? "",
+      success: Boolean(document.querySelector(".ui-progress--success")),
+      activeTag: document.activeElement?.tagName ?? "",
+    };
+  });
+  truthy(`Progress ${viewport.label} 完成为 100`, complete.value === 100, String(complete.value));
+  truthy(`Progress ${viewport.label} 完成文本为 100%`, complete.text === "100%", complete.text);
+  truthy(`Progress ${viewport.label} 完成状态可播报`, complete.status.includes("已完成"), complete.status.trim().slice(0, 60));
+  truthy(`Progress ${viewport.label} 完成切换成功色`, complete.success);
+  truthy(`Progress ${viewport.label} 完成不抢焦点`, complete.activeTag !== "PROGRESS", complete.activeTag);
+
+  await page.getByRole("button", { name: "重置" }).click();
+  await page.waitForFunction(() => {
+    const bar = document.querySelector(".ui-progress progress");
+    return bar instanceof HTMLProgressElement && bar.value === 35;
+  });
+  truthy(`Progress ${viewport.label} 可重置`, true);
+  await checkNoOverflow(page, `Progress ${viewport.label}`);
+}
+
 async function runComponentAudit(page, viewport) {
   for (const component of COMPONENTS) {
     await openPage(page, `/components/${component.slug}`, ".bl-demo-frame__canvas");
@@ -566,6 +686,9 @@ async function main() {
       await runSwitch(page, viewport);
       await runDropdown(page, viewport);
       await runTooltip(page, viewport);
+      await runBadge(page, viewport);
+      await runAlert(page, viewport);
+      await runProgress(page, viewport);
       await runComponentAudit(page, viewport);
       await runMotion(page, viewport);
       if (errors.length) fail(`${viewport.label} console/page error`, errors.join(" | "));
