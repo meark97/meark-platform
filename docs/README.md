@@ -46,8 +46,8 @@
 | [design-v0.3-implementation.md](design-v0.3-implementation.md) | 现状 | 前端 / 设计 | v0.3 的数据 schema、生成器、全站文档导航、右对齐导航、主题下拉、AntD 式首页、三栏组件壳、组件行为、新增组件步骤与验证记录 | 2026-12-06 |
 | [design-v0.4-scope.md](design-v0.4-scope.md) | 已发布 | 前端 / 设计 | v0.4 Motion v0.1 的 token、三类场景、reduced-motion、响应式与 M-01–M-14 验收 | 2026-12-07 |
 | [design-v0.4-implementation.md](design-v0.4-implementation.md) | 现状 | 前端 / 设计 | Motion 页面的文件地图、状态机、dialog / 顺序动画 / reduced-motion 实现、复刻步骤与验证记录 | 2026-12-07 |
-| [design-v0.5-scope.md](design-v0.5-scope.md) | 实现完成，待发布 | 前端 / 设计 | v0.5 Components v0.2 的 Switch / Slider / Dropdown / Pagination、12 组件统计与 C-01–C-22 验收 | 2026-12-07 |
-| [design-v0.5-implementation.md](design-v0.5-implementation.md) | 实现完成，待发布 | 前端 / 设计 | 四个新组件的数据、状态机、CSS、可复制代码、响应式修正、复刻步骤与本地验收记录 | 2026-12-07 |
+| [design-v0.5-scope.md](design-v0.5-scope.md) | 已发布 | 前端 / 设计 | v0.5 Components v0.2 的 Switch / Slider / Dropdown / Pagination、12 组件统计与 C-01–C-22 验收 | 2026-12-07 |
+| [design-v0.5-implementation.md](design-v0.5-implementation.md) | 已发布 | 前端 / 设计 | 四个新组件的数据、状态机、CSS、可复制代码、响应式修正、复刻步骤与本地验收记录 | 2026-12-07 |
 | [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
 | [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |
 | [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-12-06 |

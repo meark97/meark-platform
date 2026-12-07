@@ -6,7 +6,7 @@
 
 把 Components 从 8 个扩到 12 个，新增 Switch、Slider、Dropdown、Pagination。四个组件都有真实 React 预览、可复制代码、API、无障碍与键盘说明；只补组件层，不新增依赖、不改 Worker / D1、不拆独立站点。
 
-实现已完成，待部署 `design.meark.cn`；发布后补 Worker 版本与回滚版本。
+已部署 `design.meark.cn`，Worker 版本 `f1d01154-efa9-4e31-8f8e-85e8096d8788`；上一可回滚版本为 v0.4.0 的 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`。
 
 ### Added
 
@@ -34,7 +34,14 @@
 - `design:rules` 43 项红 0；`design:check` 30 项红 0（design V-03 字面量 3 处仍在基线内）。
 - `build:design` 70 modules；CSS 94.54 kB；JS 478.79 kB。
 - Playwright：Switch true → false → true；Slider 16 → 20（output / aria 均 20px）；Dropdown 3 项、首项聚焦、ArrowDown / End、Esc 回焦、动作文案、外点关闭；Pagination 3 → 4 → 8（下一页禁用）→ 7 → 1（上一页禁用）；搜索 switch 第一项正确。
-- 四个详情页在 1440 / 1024 / 768 / 390 / 320 横向溢出 0；console / page error 0；Dropdown 菜单在 1440 / 390 / 320 完整落在画布内。
+- 四个详情页与总览在 1920 / 1440 / 1024 / 768 / 390 / 320 横向溢出 0；console / page error 0；Dropdown 菜单在 1440 / 390 / 320 完整落在画布内。
+
+### Release
+
+- 部署 Worker `meark-design`，版本 `f1d01154-efa9-4e31-8f8e-85e8096d8788`；上一可回滚 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`。
+- `yarn smoke` 7 项通过；`yarn design:check:seo` 34 项红 0；`yarn visual:check` 16 张 0.00%；只刷新 design 首页 4 张基线。
+- 线上四个详情页交互复验通过；总览 12 卡；1920–320 无横向溢出。
+- 创建并推送 annotated tag `meark-design-v0.5.0`。
 
 ### Docs
 

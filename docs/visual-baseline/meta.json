@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T06:57:22.545Z",
+  "updatedAt": "2026-12-07T08:22:44.036Z",
   "platform": "darwin-arm64",
   "chromiumVersion": "159.0.8154.6",
   "viewports": [
@@ -29,10 +29,10 @@
     "wiki-1440-light.png": "1f8d61b176af951c",
     "wiki-375-dark.png": "2e35bc41e849cc8f",
     "wiki-375-light.png": "3d63a6960ed15be6",
-    "design-1440-dark.png": "71196d10295b6ad5",
-    "design-1440-light.png": "dabd2d0ccb7c79d5",
-    "design-375-dark.png": "aebd2e9c0cf87c35",
-    "design-375-light.png": "433754084d2533b6",
+    "design-1440-dark.png": "e92a658fe2159998",
+    "design-1440-light.png": "d5bad4898492f1d2",
+    "design-375-dark.png": "ad7653cb9b64aa9c",
+    "design-375-light.png": "d1fe59ad33ff18a3",
     "admin-1440-dark.png": "104f1e24f5bfc7dd",
     "admin-1440-light.png": "ffe60ef5f9ce00be",
     "admin-375-dark.png": "3546b2712b6346ea",

@@ -1,6 +1,6 @@
 # MeArk Design v0.5 范围与验收（Components v0.2）
 
-> 状态：实现完成，待发布 `design.meark.cn` · 最后核对 2026-12-07
+> 状态：已发布 v0.5.0（2026-12-07）· Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`
 >
 > 本文定义 v0.5 做什么、不做什么、按什么标准验收。v0.5 只做 Components v0.2：Switch / Slider / Dropdown / Pagination，不新增依赖、不改后端、不拆分站点。实现细节与复刻步骤见 [design-v0.5-implementation](design-v0.5-implementation.md)。
 
@@ -103,13 +103,14 @@ v0.5 只补这四种基础交互：
 
 ## 5. 实现状态
 
-实现已完成，尚未部署。当前本地结果：
+已部署 `design.meark.cn`。发布前本地结果与发布后验证如下：
 
 - `typecheck` 通过；`build:design` 70 modules，CSS 94.54 kB，JS 478.79 kB。
 - `design:content:check` 通过：78 个颜色 token、42 个图标、12 个组件。
 - `design:rules` 43 项红 0 黄 0；`design:check` 30 项红 0。
 - Playwright 已验证 C-03–C-15、C-18、C-20；四个新组件与总览在 1920 / 1440 / 1024 / 768 / 390 / 320 横向溢出 0，console / page error 0。
-- 发布步骤、线上 smoke、SEO 与视觉基线结果见实现手册的发布记录。
+- 线上 smoke 7 项通过；`design:check:seo` 34 项红 0；视觉基线 16 张全部 0.00%；四个详情页线上交互复验通过，console / page error 0。
+- Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`；上一可回滚 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`（v0.4.0）。
 
 ## 6. 完成定义
 
@@ -120,4 +121,4 @@ v0.5.0 完成必须同时满足：
 3. 1440 与 390 完成截图验收，320–1920 无横向溢出；Dropdown 菜单不被预览框裁切。
 4. `typecheck`、`build:design`、`design:rules`、`design:check` 通过。
 5. 实现与复刻手册、README、AI_CONTEXT、CHANGELOG 与文档索引同步。
-6. 部署后跑 smoke、SEO、视觉基线；按版本规则创建并推送 `meark-design-v0.5.0` tag。
+6. 部署后跑 smoke、SEO、视觉基线；按版本规则创建并推送 `meark-design-v0.5.0` tag。以上均已满足。

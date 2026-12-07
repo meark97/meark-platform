@@ -1,6 +1,6 @@
 # MeArk Design v0.5 实现与复刻手册（Components v0.2）
 
-> 状态：实现完成，待发布 `design.meark.cn` · 最后核对 2026-12-07
+> 状态：已发布 v0.5.0（2026-12-07）· Worker `f1d01154-efa9-4e31-8f8e-85e8096d8788`
 >
 > 本文记录 v0.5.0 的实际代码、交互状态、CSS 结构、验收证据与复刻步骤。范围与验收口径见 [design-v0.5-scope](design-v0.5-scope.md)。代码优先于本文；发现不一致时先核对 `apps/design/content/components.json`、`apps/design/src/v1/components/showcase/*`、`apps/design/src/v1/components.css` 与 `apps/design/src/v1/data/component-code.ts`。
 
@@ -360,4 +360,13 @@ Search: 输入 switch，第一项“Switch · 开关”，meta 为 Forms 与摘�
 
 ## 10. 发布记录
 
-待部署 `design.meark.cn` 后补：Worker 版本、上一可回滚版本、smoke / SEO / 视觉基线结果、提交与 tag。
+已发布 `design.meark.cn`（2026-12-07）：
+
+- 功能提交：`aeee23d` `feat(design): 新增 Switch、Slider、Dropdown 与 Pagination`。
+- Worker：`meark-design`，当前版本 `f1d01154-efa9-4e31-8f8e-85e8096d8788`；上一可回滚 `bd85ee38-f4b1-4edf-98f1-c8bb4f719127`（v0.4.0）。
+- 构建：70 modules；CSS 94.54 kB（gzip 14.13 kB）；JS 478.79 kB（gzip 133.86 kB）；上传 3 个新静态资产。
+- `yarn smoke`：7 项全部 PASS（admin health、web / wiki / design 首页、design API 410、blocks 301、blocks API 410）。
+- `yarn design:check:seo`：34 项，红 0；design V-06 的 h1 运行时复核通过（`MeArk Design` / `组件总览` / 四个详情页均有 h1）。
+- `yarn visual:check`：16 张 0.00%；仅刷新 design 的 4 张首页基线与 `meta.json`。
+- 线上 Playwright：Switch true → false → true；Slider 16 → 20（output / aria 均 `20px`）；Dropdown 3 项、首项聚焦、ArrowDown / End、Esc 回焦、Tab / 外点关闭；Pagination 3 → 4 → 8（下一页禁用）→ 7 → 1（上一页禁用）；四个详情页在 1440 / 390 横向溢出 0；总览 12 卡、390 横向溢出 0；console / page error 0。
+- Tag：`meark-design-v0.5.0`，annotated，指向本次发布提交（tag 推送后以远端为准）。
