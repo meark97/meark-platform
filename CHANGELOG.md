@@ -2,6 +2,47 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-07 — MeArk Design v0.6.1（路由级拆包）
+
+把非首页页面从入口 bundle 中拆出去：首页只保留入口与统计信息，组件详情、Colors 工作台、Icons、Tokens、Components、Motion 与 404 按路由加载。入口 JS 从 504.40 kB 降到 296.73 kB，Vite 500 kB 警告消失；路由协议、页面结构、组件 API 与视觉 token 不变。
+
+### Added
+
+- `apps/design/src/v1/V1App.tsx`：`React.lazy` + 一层 `Suspense`，首页 eager，其余页面按路由加载；404 也改为懒加载。
+- `apps/design/src/v1/components.css`：`.bl-route-loading` 静态加载态，`role="status"`、`aria-live="polite"`、60vh 最小高度，只用现有 token。
+- `scripts/design-ui-check.mjs`：新增 5 项 × 3 档视口的路由拆包检查（首页不预载详情、客户端路由、加载残留、详情渲染、详情 chunk 按路由加载），UI 合同从 600 项扩到 615 项。
+- `docs/design-v0.6.1-code-splitting.md`：拆包边界、实现、产物表、复刻步骤、验收与限制。
+
+### Changed
+
+- `apps/design/src/v1/V1App.tsx`：`ColorsCatalogPage`、`ColorsEditorPage`、`ComponentDetailPage`、`ComponentsPage`、`IconsPage`、`MotionPage`、`TokensPage`、`NotFoundPage` 改为动态 `import()`；`HomePage` 保持 eager。
+- `apps/design/vite.config.ts` 未新增 `manualChunks`，也未设置 `chunkSizeWarningLimit`；拆包完全由路由动态入口驱动。
+- 站点版本同步 `0.6.1`：`apps/design/package.json`、桌面 header、移动抽屉、DocsShell、Motion 页头、首页 footer；首页第一张卡改为「路由按需加载 / PERF / v0.6.1」。
+
+### Verified
+
+- `yarn build:design`：75 modules；入口 JS 296.73 kB（gzip 93.98 kB）；CSS 100.60 kB（gzip 15.03 kB）；无 500 kB chunk 警告；首页仅请求入口 JS。
+- `yarn design:rules`：43 项红 0；`yarn design:check`：30 项红 0。
+- `yarn design:ui:check`：615 项通过，0 失败；三档视口 console / pageerror 均为 0。
+- `yarn design:visual:components:check`：54 张组件基线一致；`yarn visual:check`：16 张全页基线一致。
+- `yarn design:check:seo`：34 项红 0；`yarn smoke`：7 项 PASS。
+- 延迟 `ColorsCatalogPage` chunk 900 ms：加载态可见，chunk 返回后从 DOM 移除，页面正常渲染；1440 / 390 / 320 无页面横向溢出。
+- 线上 `design.meark.cn`：615 项 UI 合同通过；54 张组件基线一致；`design:check:seo` 34 项红 0；`yarn smoke` 7 项 PASS；首页仅请求入口 JS，直接打开全部懒加载路由无 pageerror。
+
+### Known limits
+
+- 没有路由 prefetch；慢网会看到短暂加载条。
+- 动态 chunk 加载失败没有 error boundary / 重试按钮；网络中断或部署切换时可能白屏。
+- 全部 chunk 原始大小合计约 510.20 kB，比 v0.6.0 单 chunk 多约 5.80 kB；优化目标是首屏，不是总字节数。
+- 组件元数据 `data/components` 仍在入口，用于渲染前判断详情 slug 是否合法；Demo 与代码片段在详情 chunk。
+
+### Release
+
+- 功能提交：`0510777`
+- Worker：`23049afd-df99-4d90-8124-f2be53228a91`
+- 上一可回滚：`86e24fa4-7720-4cd0-a4ee-41e38039857e`（v0.6.0）
+- Tag：`meark-design-v0.6.1`，annotated
+
 ## 2026-12-07 — MeArk Design v0.6.0（Components v0.3）
 
 把组件库从 12 个扩到 16 个，新增 Badge、Avatar、Alert、Progress，补上数据展示与反馈层的常用原语。版本升到 `0.6.0`，首页更新卡改为 Components v0.3；同时修复窄屏组件 API 表的断字与横向裁切。

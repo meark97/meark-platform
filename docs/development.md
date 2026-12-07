@@ -76,7 +76,7 @@ yarn dev:wiki -- --port 4323
 | `yarn design:rebaseline` | 重写字面量基线 | 确认后使用 |
 | `yarn visual:update` | 重写 16 张全页基线 | 需 Chromium |
 | `yarn visual:check` | 比对全页基线 | 阈值 0.02% |
-| `yarn design:ui:check` | 组件几何、页面审计、动效合同 | 默认本地 5181 |
+| `yarn design:ui:check` | 组件几何、路由拆包、页面审计、动效合同 | 默认本地 5181 |
 | `yarn design:visual:components:check` | 54 张组件级基线 | 字节级比较 |
 | `yarn design:visual:components:update` | 重写组件基线 | 必须先人工确认 |
 | `yarn design:qa` | design:rules + check + UI + 组件视觉 | 发布前 |
@@ -153,10 +153,11 @@ yarn dev:wiki -- --port 4323
 
 ### `design:ui:check` 与组件视觉基线
 
-- `design:ui:check` 用 Playwright 在 1440 / 390 / 320 下检查 Switch 白点几何、Dropdown 菜单对齐、Tooltip 边界、16 个组件页的溢出与点击区域，以及动效 token / 时长 / 属性 / 最终状态 / `prefers-reduced-motion`。
+- `design:ui:check` 用 Playwright 在 1440 / 390 / 320 下检查首页未预载详情 chunk、客户端路由切换、Switch 白点几何、Dropdown 菜单对齐、Tooltip 边界、16 个组件页的溢出与点击区域，以及动效 token / 时长 / 属性 / 最终状态 / `prefers-reduced-motion`。
 - 默认目标是 `http://127.0.0.1:5181`；发布后验证线上显式传 `DESIGN_URL=https://design.meark.cn`。
 - `design:visual:components:check` 只截组件预览画布，共 54 张，做字节级比较。基线在 `docs/ui-baseline/components/`；更新后必须人工检查，不能自动接受当前版本。
 - 两者都不替代审美评审：几何、边界、动效合同和像素回归可自动阻断，气质、层级、动效是否自然仍需人眼。
+- `src/v1/V1App.tsx` 的首页保持 eager，其余页面用 `React.lazy` + 一层 `Suspense` 按路由加载；入口不应再出现组件详情、Colors 工作台等路由代码。
 
 ### pre-commit
 
