@@ -171,6 +171,64 @@ async function setSwitch(page, desired) {
   await page.waitForTimeout(190);
 }
 
+async function runRouteSplit(page, viewport) {
+  await openPage(page, "/", "h1");
+  const initialScripts = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name.split("/").pop() ?? "")
+      .filter((name) => name.endsWith(".js")),
+  );
+  truthy(
+    `${viewport.label} 首页未预载组件详情`,
+    !initialScripts.some((name) => name.includes("ComponentDetailPage")),
+    initialScripts.join(", "),
+  );
+
+  if (viewport.label === "1440") {
+    await page.getByRole("link", { name: "组件", exact: true }).first().click();
+    await page.waitForFunction(
+      () => document.querySelector("h1")?.textContent?.includes("组件总览"),
+      null,
+      { timeout: 15_000 },
+    );
+    truthy(`1440 首页点击可进入组件总览`, true);
+  } else {
+    await page.evaluate(() => {
+      window.history.pushState({}, "", "/components");
+      window.dispatchEvent(new Event("meark:navigate"));
+    });
+    await page.waitForFunction(
+      () => document.querySelector("h1")?.textContent?.includes("组件总览"),
+      null,
+      { timeout: 15_000 },
+    );
+    truthy(`${viewport.label} 客户端路由可进入组件总览`, true);
+  }
+
+  truthy(`${viewport.label} 组件总览无加载残留`, (await page.locator(".bl-route-loading").count()) === 0);
+
+  await page.evaluate(() => {
+    window.history.pushState({}, "", "/components/alert");
+    window.dispatchEvent(new Event("meark:navigate"));
+  });
+  await page.waitForSelector(".bl-component-hero__title", { timeout: 15_000 });
+  const title = (await page.locator("h1").first().textContent())?.trim() ?? "";
+  truthy(`${viewport.label} 懒加载组件详情可渲染`, title.includes("Alert"), title);
+
+  const detailScripts = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name.split("/").pop() ?? "")
+      .filter((name) => name.endsWith(".js")),
+  );
+  truthy(
+    `${viewport.label} 详情代码按路由加载`,
+    detailScripts.some((name) => name.includes("ComponentDetailPage")),
+    detailScripts.join(", "),
+  );
+}
+
 async function runSwitch(page, viewport) {
   await openPage(page, "/components/switch", ".ui-switch");
   await setSwitch(page, false);
@@ -683,6 +741,7 @@ async function main() {
       });
       page.on("pageerror", (error) => errors.push(error.message));
 
+      await runRouteSplit(page, viewport);
       await runSwitch(page, viewport);
       await runDropdown(page, viewport);
       await runTooltip(page, viewport);

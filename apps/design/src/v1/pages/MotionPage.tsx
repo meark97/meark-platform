@@ -142,7 +142,7 @@ export function MotionPage() {
               <span>动效 token</span>
             </div>
             <div>
-              <strong>v0.6.0</strong>
+              <strong>v0.6.1</strong>
               <span>Motion v0.1</span>
             </div>
           </div>

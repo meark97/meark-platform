@@ -17,10 +17,10 @@ interface HomeUpdate {
 const UPDATES: HomeUpdate[] = [
   {
     href: "/components",
-    tag: "NEW",
-    version: "v0.6.0",
-    title: "Components v0.3",
-    description: "新增 Badge、Avatar、Alert、Progress；继续扩充数据展示与反馈层，仍保留实时预览、API 与可复制代码。",
+    tag: "PERF",
+    version: "v0.6.1",
+    title: "路由按需加载",
+    description: "首页只加载入口；组件详情、Colors 工作台与 Motion 按路由拆包，首屏 JS 减少约 200 kB，页面和 API 不变。",
     action: "浏览组件",
   },
   {
@@ -173,7 +173,7 @@ export function HomePage() {
             <a className="bl-text-link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
-            <span>v0.6.0</span>
+            <span>v0.6.1</span>
           </div>
         </div>
       </footer>
