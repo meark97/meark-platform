@@ -83,7 +83,7 @@ blocks.meark.cn → meark-blocks（Redirect Worker）→ 301 design.meark.cn
 
 ```
 浏览器 → design.meark.cn → meark-design Worker
-        → ASSETS（index.html、JS/CSS、/effects/<slug>/demo.html）
+        → ASSETS（index.html、JS/CSS；旧 /effects/* 与 /images/preview/* 301 到 /components）
         → /api/blocks 410；/api/health 200
 
 浏览器 → blocks.meark.cn → meark-blocks 跳转 Worker
@@ -92,7 +92,7 @@ blocks.meark.cn → meark-blocks（Redirect Worker）→ 301 design.meark.cn
 ```
 
 - 设计站是纯静态 SPA，不绑定 D1；Colors / Icons 内容在构建时从 `content/*.json` 生成。
-- `/effects/*` 是旧 20 个 demo，仍随 ASSETS 发布，但 v1 路由不引用。
+- 旧 20 个 `/effects/*` demo 与预览图已在 v0.6.3 删除；Worker 将旧路径 301 到 `/components`，v1 路由不再引用。
 - `meark-blocks` 不再服务旧站，只保留旧链接跳转与 API 下线语义。
 
 ### 4.3 后台（SPA + API + 媒体）
@@ -228,10 +228,11 @@ scripts/             design-check / visual-snapshot / git hooks
 | P14 | MeArk Design v0.6：Components v0.3，新增 Badge / Avatar / Alert / Progress，扩到 16 个组件 | 完成（2026-12-07） |
 | P15 | MeArk Design v0.6.1：非首页路由懒加载，入口 JS 504.40 → 296.73 kB，无 500 kB chunk 警告 | 完成（2026-12-07） |
 | P16 | MeArk Design v0.6.2：删除 12 个不可达旧版文件、清理未使用导出与依赖、补 12 条属性测试 | 完成（2026-12-11） |
+| P17 | MeArk Design v0.6.3：退役 20 个旧特效 demo、41 张旧预览图与 legacy 色彩令牌，旧路径 301 | 完成（2026-12-11） |
 
 ## 9. 已知偏差
 
-1. **旧版积木视觉已退役**：`blocks` 只做 301；旧 20 个 demo 仍随 design 的 ASSETS 发布，但不再有站点入口。设计站 v1 的视觉与合同以 `apps/design` 为准。
+1. **旧版积木视觉已退役**：`blocks` 只做 301；旧 20 个 demo、旧预览图与 legacy 色彩令牌已在 v0.6.3 删除，旧路径 301 到 `/components`。设计站 v1 的视觉与合同以 `apps/design` 为准。
 2. **角色 token 层未落地**：`ui-spec.md` 规定业务只用 `--mk-color-*` / `--mk-type-*`，实际代码直接使用 `--mk-text-2`、`--mk-space-6` 等原子 token；该层仍是目标态。
 3. **缓存失效**：文档与注释里残留“版本号失效”的说法，代码只有 TTL。
 4. **媒体域名**：`/media/*` 由 admin Worker 直出，没有独立 `media.meark.cn`。

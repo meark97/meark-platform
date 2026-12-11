@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 主站 | <https://meark.cn>、<https://www.meark.cn> | Astro 7 SSR | 个人主页：首屏、作品联系表、关于、联系 |
 | 知识库 | <https://wiki.meark.cn> | Astro 7 SSR | 长文笔记：首页、列表、分类、文章、RSS、404 |
-| 设计语言库 | <https://design.meark.cn> | React 19 SPA（静态） | MeArk Design：Colors / Icons / Tokens / Components（16 个基础组件 + 右对齐全站导航 + 顶部搜索 + 三栏组件壳，v0.6.2）；路由按需加载；AntD 式首页与主题下拉；Motion v0.1（动效 token + 反馈 / 进出场 / 顺序出现）；旧 `blocks.meark.cn` 只做 301 |
+| 设计语言库 | <https://design.meark.cn> | React 19 SPA（静态） | MeArk Design：Colors / Icons / Tokens / Components（16 个基础组件 + 右对齐全站导航 + 顶部搜索 + 三栏组件壳，v0.6.3）；路由按需加载；AntD 式首页与主题下拉；Motion v0.1（动效 token + 反馈 / 进出场 / 顺序出现）；旧 `blocks.meark.cn` 只做 301 |
 | 后台 | <https://admin.meark.cn> | React 19 SPA + Worker API | 文章、媒体、资料、设置、审计；**唯一写入口** |
 | 公开 API | <https://api.meark.cn> | Cloudflare Worker | 站群只读接口：文章、分类、主站公开资料；任何写方法 405 |
 | 实验场 | <https://lab.meark.cn> | Astro 7 SSR | 实验性项目占位页；暂不绑定 D1，不参与站群渲染 |
@@ -110,7 +110,7 @@ yarn db:seed:local
 | `yarn db:migrate:remote` | 应用 D1 迁移（线上，需先 `wrangler login`） |
 | `yarn db:seed:local` | 幂等导入 wiki / 历史积木 / settings（需先起 `dev:admin-api`） |
 | `yarn deploy:admin` / `deploy:web` / `deploy:wiki` / `deploy:design` / `deploy:design:redirect` / `deploy:api` / `deploy:lab` | 构建并 `wrangler deploy`；`deploy:design:redirect` 只发旧域名 301 Worker |
-| `yarn design:check` | 设计边界卡点 V-01–V-10（30 项） |
+| `yarn design:check` | 设计边界卡点 V-01–V-10（30 项；V-10 为旧资产退役守卫） |
 | `yarn design:check:seo` | 追加线上 SEO 检查（V-06） |
 | `yarn design:rules` | 7 条设计规则卡点（字号 / 4px 网格 / 渐变 / emoji / 图标 / 假数字 / 品牌色） |
 | `yarn design:rules:update` | 修复后收紧设计规则基线 |

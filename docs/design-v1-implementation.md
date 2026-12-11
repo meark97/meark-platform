@@ -90,7 +90,7 @@ apps/design/
             └── PlaceholderPage.tsx
 ```
 
-旧版 `App.tsx`、`components/*`、`lib/*`、`styles.css` 已在 v0.6.2 删除；入口只保留 `main.tsx` 与 `src/v1`。`public/effects` 仍是可直开的旧 demo 资产，不在 v1 路由内。
+旧版 `App.tsx`、`components/*`、`lib/*`、`styles.css` 已在 v0.6.2 删除；入口只保留 `main.tsx` 与 `src/v1`。`public/effects` 与旧预览图已在 v0.6.3 删除，旧路径 301 到 `/components`。
 
 ## 3. 数据源与生成
 

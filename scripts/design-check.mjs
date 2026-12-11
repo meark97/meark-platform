@@ -10,7 +10,7 @@
  *
  * 退出码：0 全绿 / 1 有红色项
  */
-import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -335,111 +335,34 @@ function checkContrast(site, tokens) {
         if (r < 4.5) problems.push(`${name}: ${fg}/${bg} = ${r.toFixed(2)} < 4.5`);
       }
     }
-    // 第二强调色也要能当文字用：五底全部 ≥4.5
-    const a2 = hexOf("accent-2");
-    if (a2) {
-      for (const bg of ["bg", "bg-sunken", "surface", "surface-2", "surface-3"]) {
-        const bgHex = hexOf(bg);
-        if (!bgHex) continue;
-        const r = contrast(a2, bgHex);
-        if (r < 4.5) problems.push(`${name}: accent-2/${bg} = ${r.toFixed(2)} < 4.5`);
-      }
-    }
   }
   if (problems.length) red(site, "V-05", problems.slice(0, 6).join("；") + (problems.length > 6 ? ` 等 ${problems.length} 处` : ""));
-  else green(site, "V-05", "双主题 token 同步 · 三级文字 + 第二强调色 × 五底 ≥4.5:1");
+  else green(site, "V-05", "双主题 token 同步 · 三级文字 × 五底 ≥4.5:1");
 }
 
 /* ------------------------------------------------------------------- V-10 */
 /**
- * 特效 demo 画布的双主题：blocks 的 20 个 /effects/* 是站点 UI 的一部分，
- * 必须和站点一起跟随系统，不允许「亮色站点里挂 20 个黑窗」。
- * 判两件事：
- *  1) 结构：每个 demo 都引 shared/base.css；<style> 里除 light-dark()/var()/遮罩黑外
- *     不得出现裸色值（裸色值在另一主题下必然错色）；base.css 亮色块键集合与暗色同步。
- *  2) 对比：base.css 的 text/muted/accent 在 bg/panel/card 三底上、两个主题各 ≥4.5。
+ * 旧版特效 demo 与预览图已退役：v1 路由从不引用它们，继续随静态资产发布
+ * 只会让旧 URL 和仓库体积长期悬空。V-10 改为退役守卫：
+ *  1) 源目录不得重新出现 assets；
+ *  2) 设计站源码不得再引用 /effects/；
+ *  3) Worker 必须把旧 /effects/* 与 /images/preview/* 301 到 /components。
  */
-function stripLightDark(s) {
-  let out = "";
-  let i = 0;
-  while (i < s.length) {
-    const at = s.indexOf("light-dark(", i);
-    if (at < 0) { out += s.slice(i); break; }
-    out += s.slice(i, at);
-    let depth = 0;
-    let j = at + "light-dark(".length - 1;
-    for (; j < s.length; j++) {
-      if (s[j] === "(") depth++;
-      else if (s[j] === ")" && --depth === 0) break;
-    }
-    i = j + 1;
-  }
-  return out;
-}
-function tokenBlock(css, selector) {
-  const start = css.indexOf(selector);
-  if (start < 0) return {};
-  const open = css.indexOf("{", start);
-  const end = css.indexOf("\n}", open);
-  const map = {};
-  for (const m of css.slice(open + 1, end).matchAll(/--([a-z0-9-]+)\s*:\s*([^;\n]+)/g)) map[m[1]] = m[2].trim();
-  return map;
-}
-function checkDemoTheme() {
-  const base = join(ROOT, "apps/design/public/effects");
-  const baseCss = read(join(base, "shared/base.css"));
-  const dark = tokenBlock(baseCss, ":root");
-  const light = tokenBlock(baseCss, "@media (prefers-color-scheme: light)");
+function checkLegacyAssetsRetired() {
   const problems = [];
-  const demos = readdirSync(base).filter((d) => statSync(join(base, d)).isDirectory() && d !== "shared");
-  let bare = 0;
-  for (const d of demos) {
-    const html = read(join(base, d, "demo.html"));
-    if (!html.includes("../shared/base.css")) problems.push(`${d} 未引 base.css`);
-    const styles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
-    let stripped = stripLightDark(styles).replace(/rgba\(var\([^)]*\)[^)]*\)/g, "");
-    // 阴影在两个主题下都该是深色，属于合法裸色值：按声明剔除
-    stripped = stripped.split(";").filter((d) => !/shadow/.test(d)).join(";");
-    for (const m of stripped.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d+\s*,/g)) {
-      const hit = m[0];
-      if (/^#0{3,8}$/.test(hit)) continue; // 遮罩用纯黑
-      if (/^rgba?\(\s*0\s*,/.test(hit)) continue; // 阴影保持纯黑
-      // 完全透明的色值 RGB 无关，不算裸色
-      const tail = stripped.slice(m.index, m.index + 60);
-      if (/, *0\s*\)/.test(tail)) continue;
-      bare++;
-      if (bare <= 3) problems.push(`${d}: 裸色值 ${hit}`);
-    }
+  for (const rel of ["apps/design/public/effects", "apps/design/public/images/preview"]) {
+    if (existsSync(join(ROOT, rel))) problems.push(`${rel} 仍存在`);
   }
-  // 同步：画布 --accent 必须等于 tokens 的 --mk-accent-2（第二强调色只服务画布）
-  const tokensCss = read(join(ROOT, "packages/design/src/tokens.css"));
-  const tDark = tokenBlock(tokensCss, ":root");
-  const tLight = tokenBlock(tokensCss, "@media (prefers-color-scheme: light)");
-  for (const [scheme, tk, base2] of [["dark", tDark, dark], ["light", tLight, light]]) {
-    if (!tk["mk-accent-2"] || !base2.accent) problems.push(`accent-2 缺值（${scheme}）`);
-    else if (tk["mk-accent-2"].toLowerCase() !== base2.accent.toLowerCase()) {
-      problems.push(`${scheme} 画布 --accent ${base2.accent} ≠ tokens --mk-accent-2 ${tk["mk-accent-2"]}`);
-    }
+  for (const file of walk(join(ROOT, "apps/design/src"))) {
+    const rel = file.replace(ROOT + "/", "");
+    if (read(file).includes("/effects/")) problems.push(`${rel} 仍引用 /effects/`);
   }
-
-  for (const k of ["bg", "bg-soft", "panel", "card", "line", "line-soft", "text", "muted", "accent"]) {
-    if (!light[k]) problems.push(`base.css 亮色缺 --${k}`);
+  const worker = read(join(ROOT, "apps/design/worker/index.ts"));
+  if (!worker.includes('"/effects"') || !worker.includes('"/images/preview"')) {
+    problems.push("Worker 未处理旧资产路径");
   }
-  const pairs = [["text", "muted", "accent"], ["bg", "panel", "card"]];
-  const off = [];
-  for (const scheme of ["dark", "light"]) {
-    const tk = scheme === "dark" ? dark : light;
-    for (const fg of pairs[0]) for (const bg of pairs[1]) {
-      const c = contrast(tk[fg], tk[bg]);
-      if (c < 4.5) off.push(`${scheme} ${fg}/${bg} ${c.toFixed(2)}`);
-    }
-  }
-  if (off.length) problems.push(...off.slice(0, 4));
-  if (problems.length) red("design", "V-10", `画布双主题：${problems.slice(0, 4).join("；")}`);
-  else {
-    const minLight = Math.min(...pairs[0].map((fg) => Math.min(...pairs[1].map((bg) => contrast(light[fg], light[bg])))));
-    green("design", "V-10", `${demos.length} 个 demo 均引 base.css · <style> 裸色值 ${bare} 处 · 文本/强调 × 三底 亮 ${minLight.toFixed(2)} 起、两主题均 ≥4.5`);
-  }
+  if (problems.length) red("design", "V-10", `旧资产退役：${problems.slice(0, 4).join("；")}`);
+  else green("design", "V-10", "旧特效 demo / 预览图已退役，/effects/* 与 /images/preview/* 301 到 /components");
 }
 
 /* ------------------------------------------------------------------- V-06 */
@@ -507,7 +430,7 @@ for (const site of SITES) {
   baseline[`${site}#control`] = c4.sig ?? baseline[`${site}#control`];
 }
 checkContrast("shared", tokens);
-checkDemoTheme();
+checkLegacyAssetsRetired();
 
 if (CHECK_SEO) for (const site of SITES) await checkSeo(site, contracts[site]);
 

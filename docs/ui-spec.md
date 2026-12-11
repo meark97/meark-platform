@@ -725,11 +725,11 @@ web 原先三处裸 `clamp()`（hero 34–64、分区 26–38、联系 28–52�
 - 降级：无 JS 顺序阅读完整；≤960 轨隐藏、年份列恢复两列（`--mk-timeline-year`）；宽度用 `--mk-shell-rail`。
 - 动效：仅 `color / background` 过渡，`--mk-dur-base` 以内，不做位移。
 
-### 10.3 第二强调色（B3）
+### 10.3 第二强调色（B3，已退役）
 
-- `--mk-accent-2 / -soft / -line` 已进 tokens（暗 `#e8b86d`，亮 `#8a5a12`），仅用于 blocks 特效画布。
-- 机器校验：V-05 校验 accent-2 × 五底 ≥4.5；V-10 校验画布 `--accent` 与 tokens `--mk-accent-2` 逐主题相等。
-- 使用禁区：web / wiki / admin 不得引用 accent-2；需要暖色时用 `--mk-warning` 或 `color-mix`。
+- 旧版 blocks 画布曾使用 `--mk-accent-2 / -soft / -line`；v0.6.3 随旧 demo 删除，不再进入 tokens。
+- 当前唯一强调色是 `--mk-accent`；任何站点都不得重新引入 `accent-2` 或 `--mk-glow*`。
+- 需要暖色时用 `--mk-warning` 或 `color-mix`。
 
 ### 10.4 本地验收口径
 

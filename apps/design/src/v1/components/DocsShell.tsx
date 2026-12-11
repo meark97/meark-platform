@@ -45,7 +45,7 @@ function buildDocsNav(section: DocsSection, pathname: string): DocsNavConfig {
     const current = designItems.find((item) => isCurrent(item.href, pathname));
     return {
       title: "设计",
-      meta: "v0.6.2",
+      meta: "v0.6.3",
       mobileLabel: current?.label ?? "设计",
       groups: [
         { id: "design-foundation", label: "全局样式", items: designItems },

@@ -20,6 +20,14 @@ export default {
       return json({ error: "接口不存在" }, 404);
     }
 
+    if (url.pathname === "/effects" || url.pathname.startsWith("/effects/") ||
+        url.pathname === "/images/preview" || url.pathname.startsWith("/images/preview/")) {
+      return new Response(null, {
+        status: 301,
+        headers: { location: "/components", "cache-control": "public, max-age=86400" },
+      });
+    }
+
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;

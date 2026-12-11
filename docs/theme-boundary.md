@@ -175,7 +175,7 @@
 | F-04 | 网格与密度 | 列数 ∈ {1, 2, 3, 4}（桌面）；断点 ∈ {640, 1024}；卡片密度 ∈ {`compact` 16, `standard` 24} | 改 gutter（固定 24）；用 `auto-fill + minmax` 让列数随窗宽漂移 | `gridColumns`、`cardDensity` |
 | F-05 | 站点专属组件 | 前缀固定：`wb-`(web) / `wk-`(wiki) / `bl-`(blocks) / `ad-`(admin)；组件内必须复用基础件形状与六态；只吃角色 token；抽屉 ≤680、弹窗 ≤720 | 新建基础件的同名变体；自带一套色值；破坏六态；宽度超上限 | `exclusiveComponents[]` |
 | F-06 | 媒体比例 | 主用 ∈ {16:10, 4:5, 1:1, 16:9, 4:3}，次用 ≤1 个；图片圆角固定（卡内 6、独立 12） | 同页 3 种以上比例混排；非集合内比例 | `mediaPrimary`、`mediaSecondary` |
-| F-07 | 装饰与光效 | `--mk-glow` 每页 ≤1 处，覆盖面积 ≤ 首屏 40%；允许 1px 渐变描边（`--mk-highlight-line` 级） | 大面积彩色渐变；第二处 glow；给卡片加彩色投影 | `decoration` |
+| F-07 | 装饰与光效 | 默认禁止装饰性光效 / 渐变；`--mk-glow*` 已随 v0.6.3 删除 | 大面积彩色渐变；新增 glow；给卡片加彩色投影 | `decoration` |
 | F-08 | SEO 模板 | title 分隔符 ∈ {`—`, `·`, `|`}；描述来源 ∈ {摘要, 首段, 手填}；og:image 来源 ∈ {封面, 首图, 默认图} | 删减字段；模板里出现站点内链 | `seoTitlePattern` 等 |
 | F-09 | 文案语汇 | 领域名词自由（"积木/文章/资料/条目"）；语气 ∈ {克制陈述, 第一人称} | 改句式骨架：按钮必须"动词+宾语"、错误必须"发生了什么+为什么+怎么改"、空态必须"结论+出口" | `vocabulary` |
 | F-10 | 表格 / 列表密度 | 行高 ∈ {44, 48}；行操作 ∈ {图标按钮, 文字链}（同一页只用一种）；页脚列数 ∈ {2, 3} | 行高 <44；同页混用两种行操作 | `tableRowHeight`、`rowAction`、`footerColumns` |
@@ -283,7 +283,7 @@
 | V-06 | SEO 字段 | 线上取页，宽松解析 meta（允许属性跨行），检查 9 字段 + h1 计数 + canonical 域名；`spa` 站点 h1 记"待运行时复核"，`seoExempt` 站点（admin）整体豁免 | 是 |
 | V-07 | 例外额度 | `exceptions` ≤3 且 `until` 未过期 | 是 |
 | V-08 | 组件前缀 | `exclusiveComponents` 均在 `wb-/wk-/bl-/ad-` 前缀内 | 是 |
-| V-10 | 特效画布双主题 | blocks 的 `public/effects/*` 每个 demo 引 `shared/base.css`；`<style>` 里除 `light-dark()` / `var()` / 遮罩黑 / 阴影黑 / 全透明外不得有裸色值；`base.css` 亮色键集合与暗色同步；`text`/`muted`/`accent` × `bg`/`panel`/`card` 两主题均 ≥4.5 | 是 |
+| V-10 | 旧资产退役 | `apps/design/public/effects` 与 `public/images/preview` 不存在；设计源码不再引用 `/effects/`；Worker 把 `/effects/*`、`/images/preview/*` 301 到 `/components` | 是 |
 | V-09 | 性能记账 | `perfBudget.target` 含数值 `lcp/cls/inp`；`measured` 有 `sampledAt`（YYYY-MM-DD）、`method`、`1440`/`375` 两档 `lcp`+`cls`。结构缺项即红；实测中位超 `target.lcp` 打 `WARN` 不阻断 | 结构：是 / 超标：否 |
 
 ---
@@ -398,7 +398,7 @@ admin 的解析结果还会同步根节点内联 `color-scheme` 与 `meta[name="
 
 - **B1 一站点一材质**：按 §1.9 执行；web 纯色块（不使用光晕），wiki 深色编辑室，blocks 玻璃，admin 终端。
 - **B2 主站滚动叙事**：经历 + 作品合并为 `wb-journey`，左侧章节轨 sticky，激活项按“滚动读数线”（视口 16%）判定，锚点跳转时先亮目标章节首条；窄屏（≤960）轨隐藏、年份列恢复。
-- **B3 金色升为正式第二强调色**：`--mk-accent-2` 只服务 blocks 特效画布（`--accent` 必须与之逐主题相等，V-10 已加机器校验）；web/wiki/admin 不得使用。
+- **B3 金色升为正式第二强调色**：`--mk-accent-2` 只服务 blocks 特效画布（`--accent` 必须与之逐主题相等，V-10 已加机器校验）；web/wiki/admin 不得使用。**v0.6.3 起旧画布与 `--mk-accent-2*` / `--mk-glow*` 已删除，本条只作历史决策记录。**
 
 ## 8. 一句话总结
 

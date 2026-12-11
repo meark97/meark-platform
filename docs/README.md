@@ -53,6 +53,7 @@
 | [design-v0.6-components.md](design-v0.6-components.md) | 已发布 | 前端 / 设计 | v0.6 Components v0.3 的 Badge / Avatar / Alert / Progress、16 组件统计、窄屏 API 表与 600 项 UI / 54 张基线验收 | 2026-12-07 |
 | [design-v0.6.1-code-splitting.md](design-v0.6.1-code-splitting.md) | 已发布 | 前端 / 设计 | v0.6.1 路由懒加载边界、加载态、首屏 296.73 kB、615 项 UI 与 54 张基线验收 | 2026-12-07 |
 | [design-v0.6.2-safe-deletion.md](design-v0.6.2-safe-deletion.md) | 已发布 | 前端 / 设计 | v0.6.2 安全删码、可证明不可达文件、属性测试反例、发布与线上验收 | 2026-12-11 |
+| [design-v0.6.3-legacy-assets.md](design-v0.6.3-legacy-assets.md) | 已发布 | 前端 / 设计 | v0.6.3 旧特效 demo / 预览图 / legacy token 退役，旧 URL 301 与线上验收 | 2026-12-11 |
 | [design-rules.md](design-rules.md) | 规范 | 设计 / 前端 | 7 条规则的检查口径、基线策略、迁移顺序 | 2026-12-06 |
 | [design-system.md](design-system.md) | 现状 | 设计 / 前端 | 令牌全集、组件配方、六站材质、复刻清单 | 2026-12-06 |
 | [ui-spec.md](ui-spec.md) | 规范 | 设计 / 前端 | 语义层、间距、排版、组件六态、布局硬规则 | 2026-12-06 |

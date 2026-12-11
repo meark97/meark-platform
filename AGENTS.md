@@ -9,7 +9,7 @@
 ## 7 条规则
 
 1. **避免不必要的辅助标签和说明。** 布局、层级、空状态本身能说明的，不再加一行字解释；功能性提示（slug 规则、错误原因、操作后果）保留。
-2. **不用装饰性渐变，只保留一个品牌色。** 品牌色为 `--mk-accent`；`success` / `warning` / `danger` 只用于状态语义，不做装饰。`--mk-accent-2` 只允许出现在 blocks demo 画布，站点 UI 禁用。骨架屏 shimmer 属于加载状态，保留；不得用于静态装饰。
+2. **不用装饰性渐变，只保留一个品牌色。** 品牌色为 `--mk-accent`；`success` / `warning` / `danger` 只用于状态语义，不做装饰。`--mk-accent-2` / `--mk-glow*` 已随旧版 blocks demo 退役，不要再引入；站点 UI 只使用 `--mk-accent`。骨架屏 shimmer 属于加载状态，保留；不得用于静态装饰。
 3. **不用 emoji 当图标。** 除 `apps/design` 设计语言站使用自有 SVG 图标库外，其余站点统一 Lucide 线性图标（React 用 `lucide-react`，Astro 用 `@lucide/astro`）。品牌标志可以自绘 SVG，不算图标。blocks 自有图标库的规范见 `docs/design-v1-acceptance.md`。
 4. **内容站每个站点最多 4 种字号。** 按站点 `apps/<site>/src` 的 `font-size` 去重计；`packages/design` 共享组件的字号单独治理，不重复计入各站。例外：`apps/design` 作为设计语言站，字号不设上限，但必须全部 token 化并在 `/tokens` 登记。间距用 4px 网格；1px 只用于描边 / 发丝线，不作为布局间距。
 5. **不要卡片套卡片。** 分组靠留白；阴影只给菜单、popover、dialog、toast、drawer 等浮层，卡片本身不加阴影。

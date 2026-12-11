@@ -61,30 +61,12 @@
   --mk-accent-soft: rgba(120, 166, 255, 0.12);
   --mk-accent-line: rgba(120, 166, 255, 0.28);
 
-  /* 第二强调色：只服务 blocks 的特效画布（demo 自带金色调），别处不得使用 */
-  --mk-accent-2: #e8b86d;
-  --mk-accent-2-soft: rgba(232, 184, 109, 0.12);
-  --mk-accent-2-line: rgba(232, 184, 109, 0.28);
-
   --mk-success: #59d99a;
   --mk-success-soft: rgba(89, 217, 154, 0.12);
   --mk-warning: #e8c069;
   --mk-warning-soft: rgba(232, 192, 105, 0.12);
   --mk-danger: #f2777a;
   --mk-danger-soft: rgba(242, 119, 122, 0.12);
-
-  /* ---------- 光效（遗留：当前站点未使用；新代码不得引用，见 AGENTS.md 规则 2） ---------- */
-  --mk-glow: radial-gradient(
-    ellipse 70% 55% at 50% -10%,
-    rgba(120, 166, 255, 0.18) 0%,
-    rgba(120, 166, 255, 0.06) 40%,
-    transparent 70%
-  );
-  --mk-glow-warm: radial-gradient(
-    ellipse 60% 50% at 80% 0%,
-    rgba(232, 192, 105, 0.12) 0%,
-    transparent 65%
-  );
 
   /* ---------- 字体 ---------- */
   --mk-font-sans: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC",
@@ -205,28 +187,12 @@
     --mk-accent-soft: rgba(31, 91, 226, 0.1);
     --mk-accent-line: rgba(37, 99, 235, 0.22);
 
-    --mk-accent-2: #8a5a12;
-    --mk-accent-2-soft: rgba(138, 90, 16, 0.1);
-    --mk-accent-2-line: rgba(138, 90, 16, 0.22);
-
     --mk-success: #146b45;
     --mk-success-soft: rgba(20, 107, 69, 0.1);
     --mk-warning: #7f5409;
     --mk-warning-soft: rgba(127, 84, 9, 0.1);
     --mk-danger: #a32a2d;
     --mk-danger-soft: rgba(163, 42, 45, 0.1);
-
-    --mk-glow: radial-gradient(
-      ellipse 70% 55% at 50% -10%,
-      rgba(31, 91, 226, 0.1) 0%,
-      rgba(31, 91, 226, 0.03) 40%,
-      transparent 70%
-    );
-    --mk-glow-warm: radial-gradient(
-      ellipse 60% 50% at 80% 0%,
-      rgba(180, 120, 20, 0.08) 0%,
-      transparent 65%
-    );
 
     --mk-shadow-1: 0 1px 2px rgba(17, 17, 20, 0.06);
     --mk-shadow-2: 0 8px 24px rgba(17, 17, 20, 0.08);
@@ -265,28 +231,12 @@
   --mk-accent-soft: rgba(31, 91, 226, 0.1);
   --mk-accent-line: rgba(37, 99, 235, 0.22);
 
-  --mk-accent-2: #8a5a12;
-  --mk-accent-2-soft: rgba(138, 90, 16, 0.1);
-  --mk-accent-2-line: rgba(138, 90, 16, 0.22);
-
   --mk-success: #146b45;
   --mk-success-soft: rgba(20, 107, 69, 0.1);
   --mk-warning: #7f5409;
   --mk-warning-soft: rgba(127, 84, 9, 0.1);
   --mk-danger: #a32a2d;
   --mk-danger-soft: rgba(163, 42, 45, 0.1);
-
-  --mk-glow: radial-gradient(
-    ellipse 70% 55% at 50% -10%,
-    rgba(31, 91, 226, 0.1) 0%,
-    rgba(31, 91, 226, 0.03) 40%,
-    transparent 70%
-  );
-  --mk-glow-warm: radial-gradient(
-    ellipse 60% 50% at 80% 0%,
-    rgba(180, 120, 20, 0.08) 0%,
-    transparent 65%
-  );
 
   --mk-shadow-1: 0 1px 2px rgba(17, 17, 20, 0.06);
   --mk-shadow-2: 0 8px 24px rgba(17, 17, 20, 0.08);

@@ -1,6 +1,6 @@
 # 旧版积木库（meark-blocks，历史记录）
 
-> 状态：现状 · 最后核对 2026-12-06
+> 状态：历史 · 最后核对 2026-12-06（v0.6.3 已删除 `public/effects` 与旧预览图，本文路径只保留为历史记录）
 > 代码：`apps/design`（旧版：React 19 SPA + 只读 Worker API + 静态 demo）。数据字段见 [data-model](data-model.md) 的 `blocks`。
 > 本文是旧版 20 块积木目录的现状记录；v1 目标、范围与验收见 [design-v1-acceptance](design-v1-acceptance.md)，实现细节与复刻步骤见 [design-v1-implementation](design-v1-implementation.md)。新 v1 不按本文实现。
 
@@ -141,10 +141,10 @@
 
 ## 7. demo 约定
 
-- 路径：`apps/design/public/effects/<slug>/demo.html`；共享样式 `public/effects/shared/base.css`；参数由 HTML 内 `:root` 变量或控件值驱动。
+- 路径（历史）：`apps/design/public/effects/<slug>/demo.html`；共享样式 `public/effects/shared/base.css`；参数由 HTML 内 `:root` 变量或控件值驱动。v0.6.3 已删除。
 - 每个 demo 是独立单文件，不参与 Vite 构建、不 import 站点 JS；iframe 加载。
 - 默认遵循 `prefers-reduced-motion`；加 `?motion=1` 时强制完整动效（`motion-force` 类 + 重写 `matchMedia`）。
-- 颜色用 `light-dark()` / `var(--mk-*)`，必须两套主题都成立；V-10 校验画布与 `--mk-accent-2`。
+- 颜色用 `light-dark()` / `var(--mk-*)`，必须两套主题都成立；旧 V-10 曾校验画布与 `--mk-accent-2`（均已随 v0.6.3 退役）。
 - 不引外部 CDN、字体、图标库；零依赖。
 - 演示里的交互要能用键盘完成；装饰性内容对辅助技术隐藏。
 
@@ -196,7 +196,7 @@
 - [ ] 抽屉 672px，演示、参数、无障碍、规格四段齐全，CTA 可加入 / 移出
 - [ ] 组合面板 896px，左 336px，生成的 prompt 五段顺序正确
 - [ ] 复制成功提示 1.6 秒；非 https 本地也能复制
-- [ ] 20 个 demo 在 `/effects/<slug>/demo.html` 可直接打开，双主题一致
+- [x] 20 个 demo 曾在 `/effects/<slug>/demo.html` 可直接打开；v0.6.3 已删除并 301 到 `/components`
 - [ ] 页脚跨站入口 5 项，页头只有 3 项
 - [ ] 减弱动效下无快门、无淡入、无缩放
 

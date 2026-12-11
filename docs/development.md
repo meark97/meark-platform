@@ -125,7 +125,7 @@ yarn dev:wiki -- --port 4323
 | V-07 | 例外额度 ≤3、≤90 天、必须写理由与复查日 |
 | V-08 | 组件前缀：`mk-` 共享、`wb-` / `wk-` / `bl-` / `ad-` 各站专属，禁止串用 |
 | V-09 | 性能记账：`perfBudget` 的 target / measured 分离，measured 必须有样本与日期 |
-| V-10 | 积木 demo 双主题：画布与 `--mk-accent-2` 在亮暗下一致 |
+| V-10 | 旧资产退役：`public/effects` / `public/images/preview` 不存在，源码不引用，Worker 把 `/effects/*` 与 `/images/preview/*` 301 到 `/components` |
 
 `--update-baseline` 会重写字面量基线；只在确认“新增值符合令牌”时用，不要用它掩盖违规。
 
@@ -141,7 +141,7 @@ yarn dev:wiki -- --port 4323
 | R-04 | 源码不允许 emoji 图标 |
 | R-05 | 图标只用 Lucide（`lucide-react` / `@lucide/astro`）；design 设计语言站使用自有 SVG 图标库例外 |
 | R-06 | JSX/模板里不允许 `|| 数字` / `?? 数字` 的假数据兜底 |
-| R-07 | 站点 UI 不允许引用 `--mk-accent-2` / `--mk-glow*` |
+| R-07 | 站点 UI 不允许引用已退役的 `--mk-accent-2` / `--mk-glow*` |
 
 存量债务在 `docs/design-rules-baseline.json`，新增违规阻断；修复后 `yarn design:rules:update` 收紧。design 只扫描 `apps/design/src/v1`；R-01 按“字号不设上限但必须 token 化”、R-05 按“自有 SVG 图标库”执行，v0.6.2 已删除旧版源码与对应基线项。
 

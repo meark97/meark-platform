@@ -7,6 +7,7 @@
 > **v0.3 状态**：Components 已由占位页升级为 8 个基础组件与一套详情页模板，本文第 3 节的路由表与第 4 节“Components / Motion 占位”只描述 v1 阶段；当前范围见 [design-v0.3-scope](design-v0.3-scope.md)。
 > **v0.6.1 状态**：Components 已扩到 16 个，非首页路由改为按需加载；本文第 2 节路由表与“Components / Motion 占位”只描述 v1 阶段。当前组件范围见 [design-v0.6-components](design-v0.6-components.md)，拆包边界见 [design-v0.6.1-code-splitting](design-v0.6.1-code-splitting.md)。
 > **v0.6.2 状态**：旧版源码已删除，页面结构、路由协议与视觉不变；删码记录见 [design-v0.6.2-safe-deletion](design-v0.6.2-safe-deletion.md)。
+> **v0.6.3 状态**：旧特效 demo 与预览图已退役，`/effects/*` 与 `/images/preview/*` 301 到 `/components`；记录见 [design-v0.6.3-legacy-assets](design-v0.6.3-legacy-assets.md)。
 > 关联：[design-rules](design-rules.md)、[design-system](design-system.md)、[ui-spec](ui-spec.md)。
 
 ## 0. 一句话
@@ -268,4 +269,4 @@ Colors / Icons 每个条目都必须有统一 manifest：
 - 旧版积木的源码与设计规则基线已在 v0.6.2 删除；`scripts/design-rules-check.mjs` 对 `apps/design` 只扫描 `src/v1`。
 - `AGENTS.md`、[design-rules](design-rules.md)、[design-system](design-system.md)、[development](development.md)、[ui-spec](ui-spec.md) 已补设计语言站例外。
 - `scripts/design-rules-check.mjs` 与 `docs/design-rules-baseline.json` 已按 `design` 口径更新：R-01 字号不设上限但必须 token 化，R-05 使用自有 SVG 图标库。
-- 旧版积木的 20 个 effects、Lucide 图标、旧路由与旧数据接口不在 v1 迁移范围。
+- 旧版积木的 20 个 effects、旧预览图与 Lucide 图标不在 v1 迁移范围；effects 与预览图已在 v0.6.3 删除。

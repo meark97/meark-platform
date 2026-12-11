@@ -17,10 +17,10 @@ interface HomeUpdate {
 const UPDATES: HomeUpdate[] = [
   {
     href: "/components",
-    tag: "REFACTOR",
-    version: "v0.6.2",
-    title: "安全删码",
-    description: "删除 12 个不可达文件与未使用导出，新增属性测试；页面结构与 API 行为不变。",
+    tag: "CLEANUP",
+    version: "v0.6.3",
+    title: "旧资产退役",
+    description: "删除 20 个旧特效 demo 与 41 张旧预览图；旧路径 301 到组件页，当前页面与组件不变。",
     action: "浏览组件",
   },
   {
@@ -173,7 +173,7 @@ export function HomePage() {
             <a className="bl-text-link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
-            <span>v0.6.2</span>
+            <span>v0.6.3</span>
           </div>
         </div>
       </footer>

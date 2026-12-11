@@ -6,13 +6,13 @@
 
 | 范围 | 计入 | 不计入 |
 |---|---|---|
-| 站点 UI | `apps/<site>/src/**` 的 `.css` / `.astro` / `.tsx` / `.ts`；design 只扫描 `apps/design/src/v1/**` | `apps/design/public/effects/**` 的 demo 画布（旧 demo 资产，不属于 v1 源码） |
+| 站点 UI | `apps/<site>/src/**` 的 `.css` / `.astro` / `.tsx` / `.ts`；design 只扫描 `apps/design/src/v1/**` | `apps/design/public/effects/**` 已随 v0.6.3 退役，不再有例外 |
 | 字号 | 站点自身 `font-size` 声明去重 | `packages/design` 共享组件（单独统计） |
 | 间距 | `margin` / `padding` / `gap` 的 px / rem 值（含 `inline` / `block` 逻辑属性） | 描边、发丝线、定位偏移、±1px 发丝线补偿 |
 | 品牌色 | 站点 UI 对 `--mk-accent-2` / `--mk-glow*` 的引用 | 品牌 Logo、blocks demo 画布 |
 | 图标 | 依赖里的图标库、内联 SVG 数量（`apps/design` 自有图标库例外） | 品牌标志 |
 
-`apps/design` 旧版源码已在 v0.6.2 删除，扫描根目录只保留 `src/v1`；`public/effects` 只作为旧 demo 资产保留。v1 按 [design-v1-acceptance](design-v1-acceptance.md) 执行，字号与图标例外见 §2.3 / §2.4。
+`apps/design` 旧版源码已在 v0.6.2 删除，扫描根目录只保留 `src/v1`；`public/effects` 与旧预览图已在 v0.6.3 删除。v1 按 [design-v1-acceptance](design-v1-acceptance.md) 执行，字号与图标例外见 §2.3 / §2.4。
 
 ## 2. 7 条口径
 
@@ -26,9 +26,8 @@
 
 - 品牌色只有 `--mk-accent`。
 - `success` / `warning` / `danger` 只出现在状态语义位置。
-- `--mk-accent-2` 是旧版 blocks demo 画布的专用色，站点 UI 不得引用。
 - 装饰性渐变禁用；骨架屏 shimmer 是加载状态，保留。
-- `--mk-glow` / `--mk-glow-warm` 目前无站点使用，视为遗留令牌；新代码不得引用。
+- `--mk-accent-2` 与 `--mk-glow*` 已随旧版 blocks demo 退役并从 tokens 删除；新代码不得重新引入，站点只保留 `--mk-accent`。
 
 ### 2.3 图标
 
