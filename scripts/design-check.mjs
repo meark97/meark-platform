@@ -361,6 +361,10 @@ function checkLegacyAssetsRetired() {
   if (!worker.includes('"/effects"') || !worker.includes('"/images/preview"')) {
     problems.push("Worker 未处理旧资产路径");
   }
+  const wrangler = read(join(ROOT, "apps/design/wrangler.toml"));
+  for (const route of ["/effects/*", "/images/preview/*"]) {
+    if (!wrangler.includes(`"${route}"`)) problems.push(`wrangler 未让 ${route} 先走 Worker`);
+  }
   if (problems.length) red("design", "V-10", `旧资产退役：${problems.slice(0, 4).join("；")}`);
   else green("design", "V-10", "旧特效 demo / 预览图已退役，/effects/* 与 /images/preview/* 301 到 /components");
 }
