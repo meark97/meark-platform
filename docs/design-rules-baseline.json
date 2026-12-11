@@ -68,31 +68,9 @@
       "clamp(18px, 1.4vw, 22px)",
       "clamp(56px, 11vw, 152px)"
     ],
-    "spacing": {
-      "apps/design/src/styles.css|6.4px": 4,
-      "apps/design/src/styles.css|5.6px": 7,
-      "apps/design/src/styles.css|10.4px": 5,
-      "apps/design/src/styles.css|3.2px": 3,
-      "apps/design/src/styles.css|8.8px": 6,
-      "apps/design/src/styles.css|11.2px": 4,
-      "apps/design/src/styles.css|2px": 3,
-      "apps/design/src/styles.css|12.8px": 1,
-      "apps/design/src/styles.css|17.6px": 1,
-      "apps/design/src/styles.css|14.4px": 1,
-      "apps/design/src/styles.css|7.2px": 1,
-      "apps/design/src/styles.css|4.8px": 1,
-      "apps/design/src/styles.css|28.8px": 1,
-      "apps/design/src/styles.css|9.6px": 2,
-      "apps/design/src/styles.css|10px": 1
-    },
-    "gradients": {
-      "apps/design/src/styles.css|.bl-select": 2
-    },
-    "fakeNumbers": {
-      "apps/design/src/App.tsx|{blocks.length || 20}": 2,
-      "apps/design/src/App.tsx|{categories.length || 7}": 1,
-      "apps/design/src/App.tsx|{totalParams || 68}": 1
-    },
+    "spacing": {},
+    "gradients": {},
+    "fakeNumbers": {},
     "brand": {}
   },
   "lab": {

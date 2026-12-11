@@ -308,7 +308,7 @@ for (const site of SITES) {
   // R-05 图标
   if (site === "design") {
     if (icons.banned.length) fail(site, "R-05", `第二套图标库：${icons.banned.join(",")}`);
-    else pass(site, "R-05", "自有 SVG 图标库（v1），旧 Lucide 仅保留在 legacy 代码");
+    else pass(site, "R-05", "自有 SVG 图标库（v1），未引入 Lucide");
   } else if (icons.banned.length) fail(site, "R-05", `第二套图标库：${icons.banned.join(",")}`);
   else if (icons.lucide.length) pass(site, "R-05", icons.lucide.join(","));
   else if (icons.inlineSvg > 0) warn(site, "R-05", `无图标库，内联 SVG ${icons.inlineSvg} 个（待迁移 Lucide）`);

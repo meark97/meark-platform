@@ -6,13 +6,13 @@
 
 | 范围 | 计入 | 不计入 |
 |---|---|---|
-| 站点 UI | `apps/<site>/src/**` 的 `.css` / `.astro` / `.tsx` / `.ts`；design 只扫描 `apps/design/src/v1/**` | `apps/design/public/effects/**` 的 demo 画布；design 旧版 `src/App.tsx`、`src/styles.css` 等 legacy 文件 |
+| 站点 UI | `apps/<site>/src/**` 的 `.css` / `.astro` / `.tsx` / `.ts`；design 只扫描 `apps/design/src/v1/**` | `apps/design/public/effects/**` 的 demo 画布（旧 demo 资产，不属于 v1 源码） |
 | 字号 | 站点自身 `font-size` 声明去重 | `packages/design` 共享组件（单独统计） |
 | 间距 | `margin` / `padding` / `gap` 的 px / rem 值（含 `inline` / `block` 逻辑属性） | 描边、发丝线、定位偏移、±1px 发丝线补偿 |
 | 品牌色 | 站点 UI 对 `--mk-accent-2` / `--mk-glow*` 的引用 | 品牌 Logo、blocks demo 画布 |
 | 图标 | 依赖里的图标库、内联 SVG 数量（`apps/design` 自有图标库例外） | 品牌标志 |
 
-`apps/design` 旧版当前冻结；v1 扫描根目录改为 `src/v1`，旧版文件与旧基线不再参与 v1 判定。v1 按 [design-v1-acceptance](design-v1-acceptance.md) 执行，字号与图标例外见 §2.3 / §2.4。
+`apps/design` 旧版源码已在 v0.6.2 删除，扫描根目录只保留 `src/v1`；`public/effects` 只作为旧 demo 资产保留。v1 按 [design-v1-acceptance](design-v1-acceptance.md) 执行，字号与图标例外见 §2.3 / §2.4。
 
 ## 2. 7 条口径
 
@@ -78,9 +78,9 @@ CI 在 `.github/workflows/ci.yml` 的 `Design gate` 之后执行 `node scripts/d
 
 R-01 只解析 CSS `font-size` 与 `var(--mk-text-*)`，不解析 Tailwind `text-sm` 这类 class；上线前仍需用 Playwright 统计页面 computed `font-size`，确认实际只有 4 档。
 
-R-01 / R-05 已按 design v1 口径落地：R-01 对 design 不设字号档数上限，但每个 `font-size` 必须含 CSS token（`var(--…)`，且去掉变量后不得残留 px/rem 字面量）；R-01 只统计 `src/v1/**/*.css`，导出模板里的 CSS 字符串由 V-03 检查字面量，不计入站点字号档数；R-05 对 design 直接判定自有 SVG 图标库，不把 legacy 依赖里的 `lucide-react` 当 v1 使用。
+R-01 / R-05 已按 design v1 口径落地：R-01 对 design 不设字号档数上限，但每个 `font-size` 必须含 CSS token（`var(--…)`，且去掉变量后不得残留 px/rem 字面量）；R-01 只统计 `src/v1/**/*.css`，导出模板里的 CSS 字符串由 V-03 检查字面量，不计入站点字号档数；R-05 对 design 直接判定自有 SVG 图标库，不引入 `lucide-react`。
 
-基线文件 `docs/design-rules-baseline.json` 按“站点 + 规则 + 签名”记录存量债务。新增违规会红；修复后运行 `design:rules:update` 收紧。不要手工删除基线项来“变绿”。旧版积木条目仅作历史保留，`scanRoot` 已切到 `src/v1`，不会命中。
+基线文件 `docs/design-rules-baseline.json` 按“站点 + 规则 + 签名”记录存量债务。新增违规会红；修复后运行 `design:rules:update` 收紧。不要手工删除基线项来“变绿”。v0.6.2 已清理 legacy 文件对应的过期基线项。
 
 ## 4. 当前迁移状态
 
@@ -91,7 +91,7 @@ R-01 / R-05 已按 design v1 口径落地：R-01 对 design 不设字号档数�
 | admin | 4 | 0 | 本轮清零，全部通过 |
 | web | 4 | 0 | 本轮清零，全部通过 |
 | wiki | 4 | 0 | 本轮清零，全部通过 |
-| design | 19（全部 token 化） | 0 | v1 通过；旧版 22 / 41 基线保留但不再扫描 |
+| design | 15（全部 token 化） | 0 | v1 通过；旧版源码与对应基线已在 v0.6.2 删除 |
 | lab | 4 | 0 | 本轮清理 |
 | api | 4 | 0 | 本轮清理 |
 

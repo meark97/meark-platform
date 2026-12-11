@@ -198,14 +198,14 @@ key 生成规则：`YYYY/MM/<uuid8>-<slug化文件名>.<safeExt>`；扩展名去
 
 | 操作 | 函数 | 文件 |
 |---|---|---|
-| 文章列表 / 详情 / 按 slug 查 | `listPosts` / `getPost` / `getPostBySlug` / `getPostBySiteSlug` | `packages/db/src/queries.ts` |
-| 文章写 | `createPost` / `updatePost` / `updatePostMeta` / `deletePost` / `publishPost` | 同上 |
-| 设计资产 | `upsertBlock`（历史导入；无公开读） | 同上 |
-| 资料 | `listProfile` / `replaceProfile` | 同上 |
-| 设置 | `listSettings` / `setSetting` | 同上 |
-| 媒体 | `listMedia` / `createMedia` / `deleteMedia` | 同上 |
-| 分类 | `listCategories` / `getCategoryByKey` / `createCategory` / `updateCategory` / `deleteCategory` / `countPostsByCategory` | 同上 |
-| 统计 / 审计 | `getStats` / `writeAudit` / `recentAudit` | 同上 |
+| 文章列表 / 详情 / 按 slug 查 | `listPosts` / `getPost` / `getPostBySlug` / `getPostBySiteSlug` | `packages/db/src/posts.ts` |
+| 文章写 | `createPost` / `updatePost` / `updatePostMeta` / `deletePost` / `publishPost` | `packages/db/src/posts.ts` |
+| 设计资产 | `upsertBlock`（历史导入；无公开读） | `packages/db/src/blocks.ts` |
+| 资料 | `listProfile` / `replaceProfile` | `packages/db/src/profile.ts` |
+| 设置 | `listSettings` / `setSetting` | `packages/db/src/settings.ts` |
+| 媒体 | `listMedia` / `createMedia` / `deleteMedia` | `packages/db/src/media.ts` |
+| 分类 | `listCategories` / `getCategoryByKey` / `createCategory` / `updateCategory` / `deleteCategory` / `countPostsByCategory` | `packages/db/src/categories.ts` |
+| 统计 / 审计 | `getStats` / `writeAudit` / `recentAudit` | `packages/db/src/stats.ts` / `audit.ts` |
 
 路由层不直接写 SQL；公开站也只调这些查询函数。
 

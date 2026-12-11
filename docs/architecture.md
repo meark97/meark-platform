@@ -201,7 +201,7 @@ apps/
   lab/               Astro 实验场占位（index / Base / lab.css）
 packages/
   design/            tokens.css / base.css / recipes.css / tailwind.css / fonts
-  db/                schema.ts / migrations / queries.ts / client.ts
+  db/                schema.ts / migrations / client.ts / posts.ts / categories.ts / profile.ts / settings.ts / media.ts / blocks.ts / stats.ts / audit.ts
   content/           render.ts（Markdown → HTML + TOC + 阅读时长）
 docs/                技术与设计文档
 scripts/             design-check / visual-snapshot / git hooks

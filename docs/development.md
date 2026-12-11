@@ -143,7 +143,7 @@ yarn dev:wiki -- --port 4323
 | R-06 | JSX/模板里不允许 `|| 数字` / `?? 数字` 的假数据兜底 |
 | R-07 | 站点 UI 不允许引用 `--mk-accent-2` / `--mk-glow*` |
 
-存量债务在 `docs/design-rules-baseline.json`，新增违规阻断；修复后 `yarn design:rules:update` 收紧。design 只扫描 `apps/design/src/v1`；R-01 按“字号不设上限但必须 token 化”、R-05 按“自有 SVG 图标库”执行，旧版基线保留但不再命中。
+存量债务在 `docs/design-rules-baseline.json`，新增违规阻断；修复后 `yarn design:rules:update` 收紧。design 只扫描 `apps/design/src/v1`；R-01 按“字号不设上限但必须 token 化”、R-05 按“自有 SVG 图标库”执行，v0.6.2 已删除旧版源码与对应基线项。
 
 ### `visual:check`
 
@@ -158,6 +158,12 @@ yarn dev:wiki -- --port 4323
 - `design:visual:components:check` 只截组件预览画布，共 54 张，做字节级比较。基线在 `docs/ui-baseline/components/`；更新后必须人工检查，不能自动接受当前版本。
 - 两者都不替代审美评审：几何、边界、动效合同和像素回归可自动阻断，气质、层级、动效是否自然仍需人眼。
 - `src/v1/V1App.tsx` 的首页保持 eager，其余页面用 `React.lazy` + 一层 `Suspense` 按路由加载；入口不应再出现组件详情、Colors 工作台等路由代码。
+
+### `test:properties`
+
+- `yarn test:properties` 用 fast-check 跑纯函数属性测试：TOC 脏数据、颜色解析/OKLCH 往返/对比度、预设导入导出、主题亮色推导、Wiki 导航激活态、slug/整数参数、SQL 单引号转义。
+- 默认随机 300–500 轮；失败时 fast-check 会给出最小反例和可复现种子。新增纯函数不变量时先加属性测试，再接 UI。
+- 属性测试不替代浏览器合同：布局、裁切、动效和主题仍需 `design:ui:check` / 组件视觉基线。
 
 ### pre-commit
 

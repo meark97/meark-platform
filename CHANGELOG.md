@@ -2,6 +2,37 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-11 — MeArk Design v0.6.2（安全删码 / 属性测试）
+
+清理已证明不可达的旧版代码与未使用导出，不改变 v1 页面结构、路由协议和 API 契约；同时补上纯函数属性测试，并把分页参数的隐式边界不变量收紧。入口 bundle 296.70 kB（gzip 90.47 kB），减少的是仓库维护面，不是首屏传输量。
+
+### Changed
+
+- 删除 design 旧版 `App.tsx`、`components/*`、`lib/*`、`styles.css`、`types.ts`，以及 wiki `TagFilter.astro`、`packages/db/src/queries.ts` 兼容层；共 12 个文件、3,145 行。
+- 清理 admin / api / design / web / wiki 的未使用导出、死 CSS 和 4 个未使用依赖；design 移除已无 CSS 入口的 Tailwind 插件，Tailwind 依赖归到 `packages/design`。
+- 修复 `SelectDemo` 的站点字面量守卫失败：option 值改为 `wiki-site` / `web-home`，显示文本不变。
+- `parseIntegerParam` 的 `fallback` 现在必须在 `[min,max]` 内，否则返回 `null`；现有调用方传值不变。
+- 新增 `tests/properties/core.test.mjs` 与 `yarn test:properties`，12 条 fast-check 属性覆盖 TOC、颜色、预设、主题、Wiki 导航、slug/整数参数和 SQL 转义。
+
+### Verified
+
+- `yarn typecheck:all`、`yarn test:all`、`yarn guard:all`、`yarn build:*` 全部通过。
+- `yarn design:qa`：43 项规则红 0、30 项检查红 0、615 项 UI 合同通过、54 张组件视觉基线一致。
+- `npx knip --no-progress --reporter compact`：exit 0；`git diff --check`：exit 0。
+- 线上 `design.meark.cn`：`/api/health` 返回 `{"ok":true}`；615 项 UI 合同全部通过，0 失败。
+- 工作树 tracked diff：59 文件，+112 / −3,566，净 −3,454。
+
+### Known limits
+
+- `apps/design/public/effects/` 的 8,268 行旧 demo 仍保留；`/effects/*` 直链和 V-10 检查未退役。
+- 没有把“快 100 倍 / 删一半”作为验收承诺；详见 `docs/design-v0.6.2-safe-deletion.md`。
+
+### Release
+
+- 代码提交：`84cb2a1`
+- Worker：`c56789ac-f842-409e-81a9-e707a198bcb3`
+- Tag：`meark-design-v0.6.2`，annotated
+
 ## 2026-12-07 — MeArk Design v0.6.1（路由级拆包）
 
 把非首页页面从入口 bundle 中拆出去：首页只保留入口与统计信息，组件详情、Colors 工作台、Icons、Tokens、Components、Motion 与 404 按路由加载。入口 JS 从 504.40 kB 降到 296.73 kB，Vite 500 kB 警告消失；路由协议、页面结构、组件 API 与视觉 token 不变。

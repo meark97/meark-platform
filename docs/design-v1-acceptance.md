@@ -130,7 +130,7 @@ MeArk Design v1 是个人设计语言站的第一版：只上线 Colors / Icons�
 
 ### 4.1 来源与规范
 
-- 全部为自定义 SVG；v1 站点 UI 不引入 Lucide、第三方图标库、emoji。旧版依赖中的 `lucide-react` 只服务未挂载的 legacy 代码，v1 不引用。
+- 全部为自定义 SVG；v1 站点 UI 不引入 Lucide、第三方图标库、emoji。旧版 legacy 代码与 `lucide-react` 依赖已在 v0.6.2 移除。
 - 站点自身 UI 图标也必须来自该库。
 - 24×24 viewBox；仅线性；1.5px 描边；圆头端点；圆角连接；无填充；`currentColor`。
 - 不引用外部图片、字体或 CDN。
@@ -264,7 +264,7 @@ Colors / Icons 每个条目都必须有统一 manifest：
 
 - 本文是 v1 的验收源；旧版 `docs/blocks.md` 只作为 legacy 参考；本地应用目录为 `apps/design`。
 - 实现细节、文件树、数据流与复刻步骤见 [design-v1-implementation](design-v1-implementation.md)。
-- 旧版积木的设计规则基线仍保留在 `docs/design-rules-baseline.json`，但 `scripts/design-rules-check.mjs` 对 `apps/design` 只扫描 `src/v1`，旧基线不再参与 v1 判定。
+- 旧版积木的源码与设计规则基线已在 v0.6.2 删除；`scripts/design-rules-check.mjs` 对 `apps/design` 只扫描 `src/v1`。
 - `AGENTS.md`、[design-rules](design-rules.md)、[design-system](design-system.md)、[development](development.md)、[ui-spec](ui-spec.md) 已补设计语言站例外。
 - `scripts/design-rules-check.mjs` 与 `docs/design-rules-baseline.json` 已按 `design` 口径更新：R-01 字号不设上限但必须 token 化，R-05 使用自有 SVG 图标库。
 - 旧版积木的 20 个 effects、Lucide 图标、旧路由与旧数据接口不在 v1 迁移范围。

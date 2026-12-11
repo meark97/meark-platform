@@ -314,7 +314,7 @@ max-inline-size: none; margin: 0; padding: 0;
 1. 首页搜索是客户端过滤，不是服务端全文搜索；只覆盖 `title + description + category + tags`，不覆盖 `body_html`。
 2. 归档 `/knowledge` 仍保留序号行与分类计数，没有按首页做减法；首页已不再引用 `PostIndex`。
 3. 移动端没有 TOC，只有文章索引折叠；这是刻意的减法，不是遗漏。
-4. `TagFilter.astro`、`lib/covers.ts` 已不被新页面引用，属于待清理代码，不在本轮删除范围。
+4. `TagFilter.astro` 已在 v0.6.2 删除；`lib/covers.ts` 仍未被新页面引用，属于待清理代码。
 5. `site.contract.json` 已改为 `footerColumns:null`、`themeMode:"dark"`、`entryMotion:"rise-400ms"`、三栏、无媒体主图；`perfBudget.measured` 仍是 2026-11-30 旧采样，本轮 UI 重做后未重新采样，不能当作新基线。
 6. Astro 7 升级已完成本地验证，但尚未提交或部署；线上仍运行旧构建。本次 demo 化减法同样未提交。
 7. 当前工作树还有 admin / web / wiki 的未提交改动；不要把 `dist/` 或 `.wrangler/` 当成交付物。

@@ -56,7 +56,6 @@ apps/design/
 │   └── generated-catalog.md           # 自动生成的颜色 / 图标目录
 └── src/
     ├── main.tsx                       # 挂载 V1App + v1/styles.css
-    ├── App.tsx / components/ / lib/    # 旧版 20 块代码，legacy，不参与 v1 路由
     └── v1/
         ├── V1App.tsx                  # Shell + 路由出口
         ├── router.tsx                 # History API 路由
@@ -91,7 +90,7 @@ apps/design/
             └── PlaceholderPage.tsx
 ```
 
-旧版 `App.tsx`、`components/BlockCard.tsx`、`lib/*`、`styles.css` 保留但不再被 `main.tsx` 引用；v1 的 Design 规则扫描也只扫描 `src/v1`。
+旧版 `App.tsx`、`components/*`、`lib/*`、`styles.css` 已在 v0.6.2 删除；入口只保留 `main.tsx` 与 `src/v1`。`public/effects` 仍是可直开的旧 demo 资产，不在 v1 路由内。
 
 ## 3. 数据源与生成
 
@@ -430,7 +429,7 @@ ZIP 用自写 store-only writer（`lib/zip.ts`），不依赖 JSZip；下载用 
 ## 12. 已知限制
 
 - v0.2 已部署 `design.meark.cn`，旧 `blocks.meark.cn` 301；v1 功能范围仍是 Colors / Icons，Components / Motion 占位。
-- 旧版 `lucide-react` 依赖仍留在 `apps/design/package.json`，只服务未挂载的 legacy 代码；v1 不引用，R-05 对 design 判定自有图标库。
+- 旧版 `lucide-react` 依赖已随 legacy 代码一起移除；v1 只使用自有 SVG 图标库，R-05 对 design 判定自有图标库。
 - 原始色阶与 alpha 固定沿用暗色值；如果未来要让它们在亮色主题下翻转，需要同时改 `data/tokens.ts`、`theme.ts` 与验收标准。
 - 自定义 semantic token 会做亮色镜像推导，但不进入固定 37 组对比度检查；自定义 scale/alpha 固定亮色。
 - 预设 JSON 的 `name` 上限 40 字符；导入规则比 v1 初版更严格（必须含全部内置 token）。
