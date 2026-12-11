@@ -2,6 +2,41 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。产品作用域使用 semver tag（如 `meark-design-v0.2.0`）；未打 tag 的站点继续用发布日期作为版本标识。
 
+## 2026-12-11 — MeArk Design v0.6.3（旧特效资产退役）
+
+删除 v1 从不引用的旧版特效 demo、旧预览图与 legacy 色彩令牌，把旧 `/effects/*` 与 `/images/preview/*` 统一 301 到 `/components`。当前页面、组件、路由协议与视觉不变；这轮减少的是静态资产、旧 URL 与维护面。
+
+### Changed
+
+- 删除 `apps/design/public/effects/` 的 20 个 demo 与 `shared/base.css`，共 21 个文件、8,268 行。
+- 删除 20 张 design 旧预览图与 21 张 web 旧积木截图；当前 `work-blocks-current.jpg` 保留。
+- 删除 `--mk-accent-2*` 与 `--mk-glow*` 共 15 条 legacy token 声明；品牌色只保留 `--mk-accent`。
+- V-10 从“画布双主题”改为“旧资产退役守卫”：检查源目录、源码引用、Worker 与 `run_worker_first`。
+- design Worker 对 `/effects`、`/effects/*`、`/images/preview`、`/images/preview/*` 返回 301 `/components`；首次部署发现 SPA 回退会吞掉路径，已用 `run_worker_first` 修复并纳入守卫。
+- web 旧积木截图随 `meark-web` 重新部署下线，`work-blocks-current.jpg` 仍可访问。
+
+### Verified
+
+- `yarn typecheck:all`、`yarn test:all`、`yarn guard:all`、`npx knip`、`yarn build:admin|web|wiki|design|api|lab` 全部通过。
+- `yarn design:qa`：43 项规则红 0、30 项检查红 0、615 项 UI 合同通过、54 张组件视觉基线一致。
+- 线上 `design.meark.cn`：615 项 UI 合同通过，`design:check:seo` 34 项红 0，`yarn smoke` 7 项 PASS。
+- 旧 `/effects/*` 与 `/images/preview/*` 线上 301；web 旧截图线上 404。
+- design 静态资产从 86 个降到 21 个；入口 JS 296.71 kB（gzip 93.98 kB），CSS 99.79 kB（gzip 14.89 kB）。
+
+### Known limits
+
+- `blocks` 表与后台 `/api/blocks` 兼容入口仍保留，本次只退役静态资产。
+- 历史文档中的旧 demo 路径仍是历史记录，不代表线上可访问。
+- 没有把“快 100 倍 / 删一半”作为验收承诺；详见 `docs/design-v0.6.3-legacy-assets.md`。
+
+### Release
+
+- 清理提交：`ae659d6`
+- 路由修复：`04bcb13`
+- design Worker：`08041b02-3363-4a93-a8ec-8b80b3d0dc84`
+- web Worker：`f2f9effb-4df4-4198-9d95-3dcf677673fd`
+- Tag：`meark-design-v0.6.3`，annotated
+
 ## 2026-12-11 — MeArk Design v0.6.2（安全删码 / 属性测试）
 
 清理已证明不可达的旧版代码与未使用导出，不改变 v1 页面结构、路由协议和 API 契约；同时补上纯函数属性测试，并把分页参数的隐式边界不变量收紧。入口 bundle 296.70 kB（gzip 90.47 kB），减少的是仓库维护面，不是首屏传输量。
