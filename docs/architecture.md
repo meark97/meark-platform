@@ -227,6 +227,7 @@ scripts/             design-check / visual-snapshot / git hooks
 | P13 | MeArk Design v0.5.2：UI 几何 / 动效门禁与窄屏 Tooltip 修复 | 完成（2026-12-07） |
 | P14 | MeArk Design v0.6：Components v0.3，新增 Badge / Avatar / Alert / Progress，扩到 16 个组件 | 完成（2026-12-07） |
 | P15 | MeArk Design v0.6.1：非首页路由懒加载，入口 JS 504.40 → 296.73 kB，无 500 kB chunk 警告 | 完成（2026-12-07） |
+| P16 | MeArk Design v0.6.2：删除 12 个不可达旧版文件、清理未使用导出与依赖、补 12 条属性测试 | 完成（2026-12-11） |
 
 ## 9. 已知偏差
 

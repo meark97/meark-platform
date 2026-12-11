@@ -6,6 +6,7 @@
 >
 > **v0.3 状态**：Components 已由占位页升级为 8 个基础组件与一套详情页模板，本文第 3 节的路由表与第 4 节“Components / Motion 占位”只描述 v1 阶段；当前范围见 [design-v0.3-scope](design-v0.3-scope.md)。
 > **v0.6.1 状态**：Components 已扩到 16 个，非首页路由改为按需加载；本文第 2 节路由表与“Components / Motion 占位”只描述 v1 阶段。当前组件范围见 [design-v0.6-components](design-v0.6-components.md)，拆包边界见 [design-v0.6.1-code-splitting](design-v0.6.1-code-splitting.md)。
+> **v0.6.2 状态**：旧版源码已删除，页面结构、路由协议与视觉不变；删码记录见 [design-v0.6.2-safe-deletion](design-v0.6.2-safe-deletion.md)。
 > 关联：[design-rules](design-rules.md)、[design-system](design-system.md)、[ui-spec](ui-spec.md)。
 
 ## 0. 一句话
