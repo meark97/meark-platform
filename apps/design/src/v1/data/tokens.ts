@@ -121,16 +121,8 @@ export const TOKEN_COUNTS = {
   total: TOKEN_DEFINITIONS.length,
 } as const;
 
-export function baseDraft(): PresetDraft {
-  return { tokens: { ...BASE_TOKENS }, custom: [] };
-}
-
 export function tokensByGroup(group: TokenGroup): TokenDefinition[] {
   return TOKEN_DEFINITIONS.filter((token) => token.group === group);
-}
-
-export function subgroupTokens(group: TokenGroup, subgroup: string): TokenDefinition[] {
-  return TOKEN_DEFINITIONS.filter((token) => token.group === group && token.subgroup === subgroup);
 }
 
 export const SEMANTIC_SUBGROUPS = Object.keys(source.semantic).reduce<string[]>((list, key) => {

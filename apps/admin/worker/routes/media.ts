@@ -14,7 +14,7 @@ const ALLOWED_MIME = new Set([
   "application/pdf",
 ]);
 
-export function mediaUrl(env: Env, key: string): string {
+function mediaUrl(env: Env, key: string): string {
   const base = env.PUBLIC_MEDIA_BASE?.replace(/\/$/, "") ?? "";
   return base ? `${base}/${key}` : `/media/${key}`;
 }

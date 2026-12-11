@@ -5,7 +5,7 @@ export type SiteTheme = "system" | "light" | "dark";
 const STORAGE_KEY = "meark-design-site-theme";
 const THEME_EVENT = "meark-design-theme-change";
 
-export function readSiteTheme(): SiteTheme {
+function readSiteTheme(): SiteTheme {
   if (typeof window === "undefined") return "system";
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
@@ -15,7 +15,7 @@ export function readSiteTheme(): SiteTheme {
   }
 }
 
-export function applySiteTheme(theme: SiteTheme): void {
+function applySiteTheme(theme: SiteTheme): void {
   if (theme === "system") {
     delete document.documentElement.dataset.theme;
     return;

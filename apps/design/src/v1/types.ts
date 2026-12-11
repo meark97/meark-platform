@@ -49,19 +49,19 @@ export interface ContrastPair {
   pass: boolean;
 }
 
-export interface IconElementPath {
+interface IconElementPath {
   tag: "path";
   d: string;
 }
 
-export interface IconElementCircle {
+interface IconElementCircle {
   tag: "circle";
   cx: number;
   cy: number;
   r: number;
 }
 
-export interface IconElementRect {
+interface IconElementRect {
   tag: "rect";
   x: number;
   y: number;
@@ -70,7 +70,7 @@ export interface IconElementRect {
   rx?: number;
 }
 
-export interface IconElementLine {
+interface IconElementLine {
   tag: "line";
   x1: number;
   y1: number;
@@ -100,12 +100,12 @@ export interface IconFile {
   icons: IconDefinition[];
 }
 
-export interface ComponentState {
+interface ComponentState {
   name: string;
   label: string;
 }
 
-export interface ComponentApiRow {
+interface ComponentApiRow {
   name: string;
   type: string;
   default: string;

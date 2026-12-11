@@ -9,8 +9,8 @@ import type {
   TokenGroup,
 } from "../types";
 
-export const PRESET_STORAGE_KEY = "meark-design-colors-v1";
-export const STORAGE_VERSION = 1;
+const PRESET_STORAGE_KEY = "meark-design-colors-v1";
+const STORAGE_VERSION = 1;
 
 const CUSTOM_TOKEN_PATTERN = /^--mk-custom-(semantic|scale|alpha)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -28,11 +28,7 @@ export function cloneDraft(draft: PresetDraft): PresetDraft {
   };
 }
 
-export function clonePreset(preset: ColorPreset): ColorPreset {
-  return { ...cloneDraft(preset), id: preset.id, name: preset.name, builtIn: preset.builtIn, updatedAt: preset.updatedAt };
-}
-
-export function makeDefaultPreset(): ColorPreset {
+function makeDefaultPreset(): ColorPreset {
   return {
     id: "default",
     name: "MeArk Dark",
@@ -51,19 +47,6 @@ export function makePreset(name: string, draft: PresetDraft, builtIn = false): C
     updatedAt: new Date().toISOString(),
     tokens: { ...draft.tokens },
     custom: draft.custom.map((token) => ({ ...token })),
-  };
-}
-
-export function duplicatePreset(preset: ColorPreset): ColorPreset {
-  return makePreset(`${preset.name} 副本`, cloneDraft(preset));
-}
-
-export function resetPreset(preset: ColorPreset): ColorPreset {
-  return {
-    ...clonePreset(preset),
-    updatedAt: new Date().toISOString(),
-    tokens: { ...BASE_TOKENS },
-    custom: [],
   };
 }
 
@@ -229,20 +212,4 @@ export function parseImportedPreset(source: string): ImportedPreset | string {
   const missingCustom = custom.find((token) => !(token.name in tokensSource));
   if (missingCustom) return `tokens 缺少自定义 token：${missingCustom.name}`;
   return { name, draft: { tokens: { ...tokensSource }, custom } };
-}
-
-export function buildPresetExportJson(tokens: Record<string, string>, custom: CustomToken[]): string {
-  return JSON.stringify(
-    {
-      name: "MeArk Colors",
-      version: 1,
-      cssVars: {
-        dark: tokens,
-        light: buildLightValues(tokens, custom.map((token) => token.name)),
-      },
-      custom,
-    },
-    null,
-    2,
-  );
 }

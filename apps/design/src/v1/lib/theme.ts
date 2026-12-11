@@ -31,7 +31,7 @@ const BACKGROUND_KEYS = [
 const INVERSE_FOREGROUND_KEYS = ["--mk-inverse-ink", "--mk-inverse-muted"] as const;
 const INVERSE_BACKGROUND_KEY = "--mk-inverse-bg";
 
-export const CONTRAST_PAIR_KEYS: Array<{ foreground: string; background: string }> = [
+const CONTRAST_PAIR_KEYS: Array<{ foreground: string; background: string }> = [
   ...FOREGROUND_KEYS.flatMap((foreground) =>
     BACKGROUND_KEYS.map((background) => ({ foreground, background })),
   ),
@@ -208,11 +208,4 @@ export function tokenContrastPairs(name: string, pairs: ContrastPair[]): Contras
 
 export function formatRatio(ratio: number): string {
   return `${ratio.toFixed(2)}:1`;
-}
-
-export function tokenLightValue(
-  token: TokenDefinition,
-  lightTokens: Record<string, string>,
-): string {
-  return lightTokens[token.name] ?? token.dark;
 }

@@ -353,39 +353,6 @@ export function Field({ label, hint, error, required, children, className, full 
   );
 }
 
-/** 设置类表单：左侧标签列 + 右侧控件列，行间一条 1px */
-export function FormRow({ label, hint, error, required, children, className }: FieldProps) {
-  const { controlId, hintId, errorId, control } = useControl(children, hint, error, required);
-
-  return (
-    <div className={cn("ad-row", className)}>
-      <div className="ad-row__label">
-        <label className="ad-field__label" htmlFor={controlId}>
-          {label}
-          {required ? (
-            <span className="ad-field__req" aria-hidden="true">
-              *
-            </span>
-          ) : null}
-        </label>
-      </div>
-      <div className="ad-row__control">
-        {control}
-        {hint && !error ? (
-          <span id={hintId} className="ad-field__hint">
-            {hint}
-          </span>
-        ) : null}
-        {error ? (
-          <span id={errorId} className="ad-field__error" role="alert">
-            {error}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ 状态 */
 
 type StatusTone = "success" | "warning" | "danger" | "muted";
@@ -428,40 +395,6 @@ export function Switch({
 }
 
 /* ---------------------------------------------------------------- 容器 */
-
-export function Panel({
-  title,
-  note,
-  actions,
-  children,
-  footer,
-  className,
-  bodyClassName,
-}: {
-  title?: string;
-  note?: string;
-  actions?: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
-  className?: string;
-  bodyClassName?: string;
-}) {
-  return (
-    <section className={cn("ad-panel", className)}>
-      {title || actions ? (
-        <header className="ad-panel__head">
-          <div className="min-w-0">
-            {title ? <h2 className="ad-panel__title">{title}</h2> : null}
-            {note ? <p className="ad-panel__note">{note}</p> : null}
-          </div>
-          {actions ? <div className="flex items-center gap-1.5">{actions}</div> : null}
-        </header>
-      ) : null}
-      <div className={bodyClassName}>{children}</div>
-      {footer ? <footer className="ad-panel__foot">{footer}</footer> : null}
-    </section>
-  );
-}
 
 export function Empty({
   icon,
@@ -1054,7 +987,7 @@ export function Tabs({
 
 /* ---------------------------------------------------------------- 指标 */
 
-export function Sparkline({
+function Sparkline({
   values,
   width = 96,
   height = 26,
@@ -1103,7 +1036,7 @@ export function Sparkline({
   );
 }
 
-export function MiniBars({ values, label }: { values: number[]; label?: string }) {
+function MiniBars({ values, label }: { values: number[]; label?: string }) {
   const max = Math.max(...values, 1);
   return (
     <div

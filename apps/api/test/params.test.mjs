@@ -5,6 +5,8 @@ import { parseIntegerParam, parseSlug } from "../src/lib/params.ts";
 test("parseIntegerParam falls back only for absent or blank input", () => {
   assert.equal(parseIntegerParam(null, 20, 1, 50), 20);
   assert.equal(parseIntegerParam("  ", 20, 1, 50), 20);
+  assert.equal(parseIntegerParam(null, 0, 1, 50), null);
+  assert.equal(parseIntegerParam("", 51, 1, 50), null);
 });
 
 test("parseIntegerParam rejects out-of-range, non-integer and signed input", () => {

@@ -4,7 +4,7 @@ import { pinyin } from "pinyin-pro";
 import YAML from "yaml";
 import type { PostStatus } from "./api";
 
-export interface LocalAsset {
+interface LocalAsset {
   /** zip 内的完整路径，用于 Markdown 相对路径匹配 */
   path: string;
   filename: string;
@@ -54,7 +54,7 @@ export async function parseUpload(file: File): Promise<ParsedDocument> {
   return parseMarkdownDocument(filename, await file.text());
 }
 
-export function parseMarkdownDocument(filename: string, rawInput: string): ParsedDocument {
+function parseMarkdownDocument(filename: string, rawInput: string): ParsedDocument {
   const raw = rawInput.replace(/\r\n/g, "\n").replace(/^\uFEFF/, "");
   const { data, body } = splitFrontMatter(raw);
   const warnings: string[] = [];

@@ -14,8 +14,8 @@ export function SelectDemo() {
         <label className="ui-field__label" htmlFor="demo-select-focus">聚焦状态</label>
         <select id="demo-select-focus" className="ui-select is-focus" defaultValue="design" aria-describedby="demo-select-focus-hint">
           <option value="design">design.meark.cn</option>
-          <option value="wiki">wiki.meark.cn</option>
-          <option value="web">meark.cn</option>
+          <option value="wiki-site">wiki.meark.cn</option>
+          <option value="web-home">meark.cn</option>
         </select>
         <p id="demo-select-focus-hint" className="ui-field__hint">原生选择器保留系统键盘行为。</p>
       </div>
@@ -33,7 +33,7 @@ export function SelectDemo() {
         <select id="demo-select-empty" className="ui-select" defaultValue="">
           <option value="" disabled>请选择一个站点</option>
           <option value="design">design.meark.cn</option>
-          <option value="wiki">wiki.meark.cn</option>
+          <option value="wiki-site">wiki.meark.cn</option>
         </select>
       </div>
     </div>

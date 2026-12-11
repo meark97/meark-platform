@@ -4,7 +4,7 @@ import type { IconDefinition, IconElement, IconFile } from "../types";
 const source = rawIcons as unknown as IconFile;
 
 export const ICON_LIBRARY = source.icons;
-export const ICON_VIEW_BOX = source.viewBox;
+const ICON_VIEW_BOX = source.viewBox;
 export const ICON_STROKE_WIDTH = source.strokeWidth;
 export const ICON_MAP: Record<string, IconDefinition> = Object.fromEntries(
   ICON_LIBRARY.map((icon) => [icon.slug, icon]),
@@ -93,8 +93,4 @@ ${body}
   );
 }
 `;
-}
-
-export function iconFileName(icon: IconDefinition): string {
-  return `${icon.slug}.svg`;
 }

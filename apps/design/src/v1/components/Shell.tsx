@@ -82,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <SearchDialog />
           <NavList route={route} />
           <div className="bl-header__actions">
-            <span className="bl-header__version">v0.6.1</span>
+            <span className="bl-header__version">v0.6.2</span>
             <a className="bl-header__link" href="https://github.com/meark97" target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
@@ -133,7 +133,7 @@ export function Shell({ children }: { children: ReactNode }) {
             GitHub <Icon name="arrow-up-right" size={14} />
           </a>
           <ThemeToggle />
-          <p className="bl-mobile-nav__version">MeArk Design v0.6.1 · 2026</p>
+          <p className="bl-mobile-nav__version">MeArk Design v0.6.2 · 2026</p>
         </div>
       </dialog>
     </div>

@@ -7,7 +7,7 @@ export const COMPONENT_LIBRARY = source.components;
 export const COMPONENT_CATEGORIES = Array.from(
   new Set(COMPONENT_LIBRARY.map((component) => component.category)),
 );
-export const COMPONENT_MAP: Record<string, ComponentDefinition> = Object.fromEntries(
+const COMPONENT_MAP: Record<string, ComponentDefinition> = Object.fromEntries(
   COMPONENT_LIBRARY.map((component) => [component.slug, component]),
 );
 export const COMPONENT_COUNTS = {
@@ -21,7 +21,7 @@ export function componentBySlug(slug: string): ComponentDefinition | undefined {
   return COMPONENT_MAP[slug];
 }
 
-export function componentIndex(slug: string): number {
+function componentIndex(slug: string): number {
   return COMPONENT_LIBRARY.findIndex((component) => component.slug === slug);
 }
 

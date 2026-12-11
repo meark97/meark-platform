@@ -11,5 +11,8 @@
     "./base.css": "./src/base.css",
     "./recipes.css": "./src/recipes.css",
     "./tailwind.css": "./src/tailwind.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.3.5"
   }
 }

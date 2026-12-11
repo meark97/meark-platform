@@ -53,7 +53,8 @@
     "smoke": "node scripts/smoke.mjs",
     "sync:blocks": "yarn workspace @meark/admin blocks:sync",
     "sync:blocks:remote": "yarn workspace @meark/admin blocks:sync",
-    "test:all": "yarn workspace @meark/admin test && yarn workspace @meark/content test && yarn workspace @meark/api test && yarn workspace @meark/web test && yarn workspace @meark/wiki test",
+    "test:all": "yarn workspace @meark/admin test && yarn workspace @meark/content test && yarn workspace @meark/api test && yarn workspace @meark/web test && yarn workspace @meark/wiki test && yarn test:properties",
+    "test:properties": "tsx --test tests/properties/*.test.mjs",
     "typecheck": "yarn workspace @meark/admin typecheck",
     "typecheck:all": "yarn workspace @meark/admin typecheck && yarn workspace @meark/web typecheck && yarn workspace @meark/wiki typecheck && yarn workspace @meark/design-app typecheck && yarn workspace @meark/api typecheck && yarn workspace @meark/lab typecheck",
     "visual:check": "node scripts/visual-snapshot.mjs",
@@ -64,7 +65,9 @@
     "design:qa": "yarn design:rules && yarn design:check && yarn design:ui:check && yarn design:visual:components:check"
   },
   "devDependencies": {
+    "fast-check": "^4.11.0",
     "playwright-core": "^1.65.1",
+    "tsx": "^4.23.15",
     "typescript": "5.9.3"
   }
 }

@@ -25,7 +25,7 @@ export interface PostSummary {
   updatedAt: string;
 }
 
-export interface TocItem {
+interface TocItem {
   id: string;
   text: string;
   level: number;
@@ -116,7 +116,7 @@ export const setDevEmail = (email: string): void => {
   localStorage.setItem(DEV_EMAIL_KEY, email);
 };
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,

@@ -15,7 +15,6 @@
     "@meark/design": "0.1.0",
     "@meark/observability": "0.1.0",
     "@meark/shell": "0.1.0",
-    "@meark/sites": "0.1.0",
     "astro": "^7.4.14"
   },
   "devDependencies": {

@@ -13,5 +13,3 @@ export function createDb(d1: D1Database): Db {
 export async function pingDb(db: Db): Promise<void> {
   await db.run(sql`select 1`);
 }
-
-export { schema };

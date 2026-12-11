@@ -1,4 +1,4 @@
-export type NavId = "notes" | "archive" | "rss";
+type NavId = "notes" | "archive" | "rss";
 
 export interface NavItem {
   readonly id: NavId;

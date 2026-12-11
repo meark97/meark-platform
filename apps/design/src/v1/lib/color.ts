@@ -222,18 +222,7 @@ function oklchToLinearRgb(l: number, c: number, hueRadians: number): { r: number
   };
 }
 
-export function withLightness(color: Rgba, lightness: number): Rgba {
-  const oklch = rgbaToOklch(color);
-  return oklchToRgba({ ...oklch, l: clamp(lightness, 0, 1) });
-}
-
 export function mirrorLightness(color: Rgba, min = 0.08, max = 0.97): Rgba {
   const oklch = rgbaToOklch(color);
   return oklchToRgba({ ...oklch, l: clamp(1 - oklch.l, min, max) });
-}
-
-export function colorDistance(a: Rgba, b: Rgba): number {
-  const da = rgbaToOklch(a);
-  const db = rgbaToOklch(b);
-  return Math.abs(da.l - db.l) + Math.abs(da.c - db.c) * 0.5 + Math.abs(da.h - db.h) / 360;
 }

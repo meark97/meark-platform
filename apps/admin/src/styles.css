@@ -570,88 +570,6 @@ body {
   flex-direction: column;
 }
 
-.ad-row {
-  display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
-  gap: 0.75rem 1.25rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--mk-line);
-  align-items: start;
-}
-
-.ad-row:last-child {
-  border-bottom: 0;
-}
-
-.ad-row__label {
-  padding-top: 0.5rem;
-}
-
-.ad-row__label .ad-field__label {
-  color: var(--mk-text);
-}
-
-.ad-row__control {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 38rem;
-  min-width: 0;
-}
-
-/* ---------- 面板 ---------- */
-
-.ad-panel {
-  border: 1px solid var(--mk-line);
-  border-radius: var(--mk-radius-md);
-  background: var(--mk-surface);
-  overflow: hidden;
-}
-
-.ad-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--mk-line);
-}
-
-.ad-panel__head > :first-child {
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-
-.ad-panel__title {
-  font-size: var(--ad-text-2);
-  font-weight: 600;
-  color: var(--mk-text);
-}
-
-.ad-panel__note {
-  margin-top: 0.25rem;
-  font-size: var(--ad-text-1);
-  line-height: 1.5;
-  color: var(--mk-text-3);
-}
-
-.ad-panel__body {
-  padding: 1rem;
-}
-
-.ad-panel__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--mk-line);
-  font-size: var(--ad-text-1);
-  color: var(--mk-text-3);
-}
-
 /* ---------- 工具条 ---------- */
 
 .ad-toolbar {
@@ -1694,15 +1612,6 @@ a.ad-table__title:hover {
 @media (max-width: 40rem) {
   .ad-page__title {
     font-size: var(--ad-text-3);
-  }
-
-  .ad-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-
-  .ad-row__label {
-    padding-top: 0;
   }
 
   .ad-stats {

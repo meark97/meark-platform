@@ -6,9 +6,9 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { SITE_KEY, type SiteKey } from "@meark/sites";
 
-export type BlockSourceStatus = "published" | "archived";
+type BlockSourceStatus = "published" | "archived";
 
-export interface RawBlockMeta {
+interface RawBlockMeta {
   id: string;
   name: string;
   category?: string;
@@ -36,7 +36,7 @@ export interface ReadBlockSourcesOptions {
   blocksDir?: string;
 }
 
-export function defaultBlocksDir(): string {
+function defaultBlocksDir(): string {
   return path.resolve(process.cwd(), "../../../meark-blocks/effects");
 }
 

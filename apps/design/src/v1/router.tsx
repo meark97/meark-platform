@@ -23,7 +23,7 @@ function normalizePath(pathname: string): string {
   return pathname;
 }
 
-export function getPathname(): string {
+function getPathname(): string {
   if (typeof window === "undefined") return "/";
   return normalizePath(window.location.pathname);
 }

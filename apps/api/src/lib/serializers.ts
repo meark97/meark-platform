@@ -2,8 +2,6 @@ import { parseToc, type TocItem } from "@meark/content/toc";
 import type { PostSummary as DbPostSummary, ProfileEntryRow, PostRow } from "@meark/db";
 
 export { parseToc };
-export type { TocItem } from "@meark/content/toc";
-
 export interface PostSummary {
   id: number;
   site: string;

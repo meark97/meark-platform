@@ -1,0 +1,7 @@
+{
+  "workspaces": {
+    "apps/design": {
+      "ignoreDependencies": ["@meark/design"]
+    }
+  }
+}

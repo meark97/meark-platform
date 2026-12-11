@@ -1,4 +1,4 @@
-export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function parseIntegerParam(
   raw: string | null,
@@ -6,7 +6,9 @@ export function parseIntegerParam(
   min: number,
   max: number,
 ): number | null {
-  if (raw === null || raw.trim() === "") return fallback;
+  if (raw === null || raw.trim() === "") {
+    return Number.isInteger(fallback) && fallback >= min && fallback <= max ? fallback : null;
+  }
   if (!/^\d+$/.test(raw)) return null;
 
   const value = Number(raw);

@@ -61,7 +61,7 @@ import {
  * 后台图标登记表：页面只从这里取名字，不直接依赖 lucide 的导出名。
  * 未用到的图标保留在表里（可以不用，不能到用时没有）。
  */
-export const ICONS = {
+const ICONS = {
   dashboard: LayoutDashboard,
   posts: FileText,
   blocks: Blocks,

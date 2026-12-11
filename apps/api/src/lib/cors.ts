@@ -18,7 +18,7 @@ export function parseAllowedOrigins(raw: string | undefined): Set<string> {
   return new Set(configured && configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS);
 }
 
-export function isAllowedOrigin(origin: string, raw: string | undefined): boolean {
+function isAllowedOrigin(origin: string, raw: string | undefined): boolean {
   return parseAllowedOrigins(raw).has(origin) || LOCAL_ORIGIN_PATTERN.test(origin);
 }
 

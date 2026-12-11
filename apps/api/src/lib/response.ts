@@ -9,7 +9,7 @@ function responseHeaders(cors: HeaderMap, extra: HeaderMap): HeaderMap {
   return { ...BASE_HEADERS, ...cors, ...extra };
 }
 
-export function jsonResponse(
+function jsonResponse(
   request: Request,
   payload: unknown,
   status = 200,

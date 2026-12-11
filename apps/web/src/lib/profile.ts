@@ -3,12 +3,12 @@ import { createDb, listProfile } from "@meark/db";
 import { SITE_KEY } from "@meark/sites";
 import { readWikiNotes } from "./wiki-contract";
 
-export const SITE = SITE_KEY.WEB;
+const SITE = SITE_KEY.WEB;
 export const SITE_NAME = "MeArk";
 export const SITE_TAGLINE = "前端开发 · 个人站点";
 export const SITE_DESCRIPTION = "Meark 的个人站点：主站、知识库、积木库，以及海边、书和打字机。";
 
-export interface HeroValue {
+interface HeroValue {
   display: string;
   displayTail: string;
   accent: string;
@@ -23,22 +23,22 @@ interface LegacyHeroValue extends Partial<HeroValue> {
   photoAlt?: string;
 }
 
-export interface SkillItem {
+interface SkillItem {
   name: string;
   level?: number;
 }
 
-export interface NowItem {
+interface NowItem {
   name: string;
   meta: string;
 }
 
-export interface TimelineValue {
+interface TimelineValue {
   title: string;
   desc: string;
 }
 
-export interface WorkValue {
+interface WorkValue {
   desc: string;
   url: string;
   host: string;
@@ -47,33 +47,33 @@ export interface WorkValue {
   stack: string;
 }
 
-export interface AboutValue {
+interface AboutValue {
   intro: string;
 }
 
-export interface ContactValue {
+interface ContactValue {
   note: string;
 }
 
-export interface ProfileRow<T> {
+interface ProfileRow<T> {
   key: string;
   label: string;
   value: T;
 }
 
-export interface SkillGroup extends ProfileRow<{ items: SkillItem[] }> {}
+interface SkillGroup extends ProfileRow<{ items: SkillItem[] }> {}
 
-export interface NowCard extends ProfileRow<{ items: NowItem[] }> {}
+interface NowCard extends ProfileRow<{ items: NowItem[] }> {}
 
-export interface TimelineEntry extends ProfileRow<TimelineValue> {}
+interface TimelineEntry extends ProfileRow<TimelineValue> {}
 
-export interface WorkEntry extends ProfileRow<WorkValue> {}
+interface WorkEntry extends ProfileRow<WorkValue> {}
 
-export interface LikeTag extends ProfileRow<{ kind: "tag" }> {}
+interface LikeTag extends ProfileRow<{ kind: "tag" }> {}
 
-export interface LikePhoto extends ProfileRow<{ kind: "photo"; img: string; caption: string }> {}
+interface LikePhoto extends ProfileRow<{ kind: "photo"; img: string; caption: string }> {}
 
-export interface Contact extends ProfileRow<ContactValue> {}
+interface Contact extends ProfileRow<ContactValue> {}
 
 export interface HomeData {
   hero: HeroValue;
@@ -120,7 +120,7 @@ const heroFallback = (value: unknown): HeroValue => {
   };
 };
 
-export function dbFrom() {
+function dbFrom() {
   return createDb(env.DB);
 }
 

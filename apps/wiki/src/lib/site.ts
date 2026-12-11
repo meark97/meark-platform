@@ -1,14 +1,14 @@
 import { env } from "cloudflare:workers";
-import { createDb, getPostBySlug, getPostBySiteSlug, listCategories, listPosts, parseTags } from "@meark/db";
+import { createDb, getPostBySlug, getPostBySiteSlug, listCategories, listPosts } from "@meark/db";
 
-import { parseToc, type TocItem } from "@meark/content/toc";
+import { parseToc } from "@meark/content/toc";
 import { SITE_KEY } from "@meark/sites";
 
-export const SITE = SITE_KEY.WIKI;
+const SITE = SITE_KEY.WIKI;
 export const SITE_NAME = "Meark Wiki";
 export const SITE_DESCRIPTION = "数字花园与开发笔记：前端工程、AI 工具与通用方法的长期记录";
 
-export function dbFrom() {
+function dbFrom() {
   return createDb(env.DB);
 }
 
@@ -37,13 +37,6 @@ export function categoryLabel(labels: CategoryLabels, key: string): string {
   return labels.get(key) ?? key;
 }
 
-export function formatDate(value: string | null): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
-}
-
 /** 编辑部目录用点分隔日期，同时给 <time datetime> 一个 ISO 值 */
 export function dateParts(value: string | null): { iso: string; label: string } {
   if (!value) return { iso: "", label: "" };
@@ -56,6 +49,3 @@ export function dateParts(value: string | null): { iso: string; label: string } 
 }
 
 export { parseToc };
-export type { TocItem };
-
-export { parseTags };
